@@ -1263,17 +1263,36 @@ static const char *find_field(const char *header, const char *name)
 }
 
 /**
+ * @brief  Set the receive or send timeout of a socket. The generated LwIP
+ *         configuration sets LWIP_SO_SNDRCVTIMEO_NONSTANDARD, so the option
+ *         takes an int in ms instead of a struct timeval.
+ * @param  sock    Socket descriptor.
+ * @param  option  SO_RCVTIMEO or SO_SNDTIMEO.
+ * @param  ms      Timeout in ms.
+ * @return None
+ */
+static void set_socket_timeout(int sock, int option, uint32_t ms)
+{
+#if LWIP_SO_SNDRCVTIMEO_NONSTANDARD
+  int timeout = (int)ms;
+#else
+  struct timeval timeout;
+
+  timeout.tv_sec = (long)(ms / 1000U);
+  timeout.tv_usec = (long)((ms % 1000U) * 1000U);
+#endif
+
+  (void)lwip_setsockopt(sock, SOL_SOCKET, option, &timeout, sizeof(timeout));
+}
+
+/**
  * @brief  Set the receive timeout of the connection that is served.
  * @param  ms  Timeout in ms.
  * @return None
  */
 static void set_recv_timeout(uint32_t ms)
 {
-  struct timeval timeout;
-
-  timeout.tv_sec = (long)(ms / 1000U);
-  timeout.tv_usec = (long)((ms % 1000U) * 1000U);
-  (void)lwip_setsockopt(s_sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+  set_socket_timeout(s_sock, SO_RCVTIMEO, ms);
 }
 
 /**
@@ -1553,7 +1572,6 @@ void http_server_task(void *argument)
 
   for (;;)
   {
-    struct timeval timeout;
     int client;
 
     if (listener < 0)
@@ -1584,10 +1602,8 @@ void http_server_task(void *argument)
       continue;
     }
 
-    timeout.tv_sec = (long)(CFG_HTTP_RECV_TIMEOUT_MS / 1000U);
-    timeout.tv_usec = (long)((CFG_HTTP_RECV_TIMEOUT_MS % 1000U) * 1000U);
-    (void)lwip_setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
-    (void)lwip_setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
+    set_socket_timeout(client, SO_RCVTIMEO, CFG_HTTP_RECV_TIMEOUT_MS);
+    set_socket_timeout(client, SO_SNDTIMEO, CFG_HTTP_RECV_TIMEOUT_MS);
 
     s_sock = client;
     s_tx_len = 0U;

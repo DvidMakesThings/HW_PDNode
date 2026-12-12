@@ -50,6 +50,9 @@ struct timeval
 #define SO_SNDTIMEO  2  /**< Socket option: send timeout. */
 #define SHUT_WR      1  /**< Shutdown direction: sending. */
 
+/** As in the generated lwipopts.h: SO_RCVTIMEO and SO_SNDTIMEO take an int in ms. */
+#define LWIP_SO_SNDRCVTIMEO_NONSTANDARD 1
+
 /**
  * @brief  Convert a 16-bit value from host to network byte order. The tests
  *         never put the value on a network, so it is returned unchanged.

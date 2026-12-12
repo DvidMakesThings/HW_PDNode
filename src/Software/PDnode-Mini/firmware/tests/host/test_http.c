@@ -288,17 +288,26 @@ int lwip_shutdown(int s, int h)
   return 0;
 }
 
+/** Last receive timeout option given to lwip_setsockopt(): value as an int and size of the value. */
+static int setsockopt_rcvtimeo_value = -1;
+static unsigned setsockopt_rcvtimeo_size;
+
 /**
- * @brief  Stand-in for the socket layer: no effect.
+ * @brief  Stand-in for the socket layer: records the receive timeout.
  * @param  s  Socket descriptor; not used.
  * @param  l  Option level; not used.
- * @param  o  Option name; not used.
- * @param  v  Option value; not used.
- * @param  n  Size of the option value; not used.
+ * @param  o  Option name.
+ * @param  v  Option value.
+ * @param  n  Size of the option value.
  * @return 0.
  */
 int lwip_setsockopt(int s, int l, int o, const void *v, unsigned n)
 {
+  if (o == SO_RCVTIMEO)
+  {
+    memcpy(&setsockopt_rcvtimeo_value, v, sizeof(setsockopt_rcvtimeo_value));
+    setsockopt_rcvtimeo_size = n;
+  }
   return 0;
 }
 
@@ -771,6 +780,8 @@ int main(int argc, char **argv)
   /* Protection off. */
   http("GET", "/", "Accept-Encoding: gzip, deflate\r\n", NULL);
   CHECK("page", status(200) && has("<html>page</html>") && has("text/html") && has("Content-Encoding: gzip"));
+  CHECK("socket timeout is passed in ms as LwIP is configured (LWIP_SO_SNDRCVTIMEO_NONSTANDARD)",
+        (setsockopt_rcvtimeo_size == sizeof(int)) && (setsockopt_rcvtimeo_value == (int)CFG_HTTP_RECV_TIMEOUT_MS));
   http("GET", "/", NULL, NULL);
   CHECK("page is not sent to a client without gzip", status(406) && !has("<html>page</html>"));
   CHECK("page is checked by the browser at every load", (http("GET", "/", "Accept-Encoding: gzip\r\n", NULL), 1) &&

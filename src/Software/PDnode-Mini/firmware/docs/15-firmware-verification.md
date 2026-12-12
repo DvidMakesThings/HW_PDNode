@@ -5,7 +5,7 @@ State: 2026-12-07, firmware 1.0.0.
 | Level | State |
 |---|---|
 | 1. Build of the complete firmware | Done, with one condition (section 1) |
-| 2. PC-side tests of the hardware-independent code | Done: 419 checks, all passing (run of 2026-12-12; section 2 lists the run of 2026-12-07) |
+| 2. PC-side tests of the hardware-independent code | Done: 420 checks, all passing (run of 2026-12-12; section 2 lists the run of 2026-12-07) |
 | 2a. Web interface in a browser environment against a stand-in for the device | Done (section 2) |
 | 3. Checks of the generated configuration | Done by reading the generated code (section 3) |
 | 4. Tests on the hardware | **Not done.** Procedures and expected results are listed in section 4 |
