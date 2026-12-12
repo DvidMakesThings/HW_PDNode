@@ -730,7 +730,7 @@ function renderShell() {
   setPill(health, faults.length ? faults.length + (faults.length > 1 ? ' faults' : ' fault') : 'no faults',
     faults.length ? 'bad' : 'good');
   byId('sHealthH').hidden = !faults.length;
-  byId('sHealthH').textContent = faults.length ? faults.join(', ') + '. Details: Diagnostics, Fault history.' : '';
+  byId('sHealthH').textContent = faults.length ? faults.join(', ') : '';
   byId('rSave').hidden = !params['sys.unsaved'];
   byId('rRst').hidden = !params['sys.restart_required'];
   byId('logout').hidden = !params['auth.enabled'];
@@ -1097,6 +1097,57 @@ function onNavClick(event) {
   showPage(event.currentTarget.dataset.p);
 }
 
+/** Key of the stored colour set in the browser storage; the head of index.html reads the same key. */
+const THEME_KEY = 'pdnmTheme';
+/** Icons of the colour set button: a sun switches to the light set, a moon to the dark set. */
+const THEME_ICONS = {
+  light: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3"/>' +
+    '<path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/></svg>',
+  dark: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">' +
+    '<path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>'
+};
+
+/**
+ * @brief  Colour set in use: the one chosen with the button, otherwise the setting of the browser or system.
+ * @param  None
+ * @return 'dark' or 'light'.
+ */
+function themeCurrent() {
+  return document.documentElement.dataset.theme ||
+    (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+}
+
+/**
+ * @brief  Show on the colour set button the set a click switches to.
+ * @param  None
+ * @return None
+ */
+function themeShow() {
+  const next = themeCurrent() == 'dark' ? 'light' : 'dark';
+  const button = byId('theme');
+  button.innerHTML = THEME_ICONS[next];
+  button.title = 'Switch to ' + next + ' mode';
+  button.setAttribute('aria-label', button.title);
+}
+
+/**
+ * @brief  Click handler of the colour set button: switch between dark and light and keep the choice in the browser.
+ *         Pages that draw with colours of the style sheet redraw on the event 'themechange'.
+ * @param  None
+ * @return None
+ */
+function toggleTheme() {
+  const next = themeCurrent() == 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch (error) {
+    /* Storage blocked: the choice holds until the page is loaded again. */
+  }
+  themeShow();
+  window.dispatchEvent(new Event('themechange'));
+}
+
 for (const name of Object.keys(PAGE_TITLES)) {
   const button = document.createElement('button');
   button.dataset.p = name;
@@ -1108,6 +1159,12 @@ byId('lGo').onclick = login;
 byId('lPw').onkeydown = onLoginKey;
 byId('logout').onclick = logout;
 byId('allOff').onclick = allOutputsOff;
+byId('theme').onclick = toggleTheme;
+themeShow();
+window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+  themeShow();
+  window.dispatchEvent(new Event('themechange'));
+});
 byId('hamb').onclick = toggleMenu;
 byId('sClear').onclick = clearHistory;
 document.querySelectorAll('#sidebar [data-history]')

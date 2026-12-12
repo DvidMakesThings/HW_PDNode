@@ -34,28 +34,31 @@ function dashPdTotalCurrent() {
  * @param  caption  Caption above the number.
  * @param  id       Id of the element that shows the number.
  * @param  unit     Unit text.
+ * @param  hidden   true keeps the box out of view; its number is still filled.
  * @return HTML text.
  */
-function dashReadoutHtml(caption, id, unit) {
-  return '<div><span class="cap">' + caption + '</span><span class="val"><span class="num" id="' + id +
-    '">--</span><span class="unit">' + unit + '</span></span></div>';
+function dashReadoutHtml(caption, id, unit, hidden) {
+  return '<div' + (hidden ? ' hidden' : '') + '><span class="cap">' + caption + '</span><span class="val">' +
+    '<span class="num" id="' + id + '">--</span><span class="unit">' + unit + '</span></span></div>';
 }
 
 /**
  * @brief  Build the HTML of one row of value boxes: voltage, current and power.
- * @param  id  Prefix of the ids of the numbers; V, A and W are appended.
+ * @param  id           Prefix of the ids of the numbers; V, A and W are appended.
+ * @param  voltageOnly  true hides current and power, for a PD port without a current measurement.
  * @return HTML text.
  */
-function dashValuesHtml(id) {
+function dashValuesHtml(id, voltageOnly) {
   return '<div class="readout">' + dashReadoutHtml('Voltage', id + 'V', 'V') + dashReadoutHtml('Current', id + 'A',
-    'A') + dashReadoutHtml('Power', id + 'W', 'W') + '</div>';
+    'A', voltageOnly) + dashReadoutHtml('Power', id + 'W', 'W', voltageOnly) + '</div>';
 }
 
 /**
  * @brief  Build the HTML of the card of one port: status dot, port name and the name the user gave it, switch,
  *         measured voltage, current and power, for a PD port also the negotiated contract, a state line and status
  *         labels. The ids of the elements are the kind, the port number and D, N, S, V, A, W, H or T; the contract
- *         row of a PD port uses C (its heading), CV, CA and CW.
+ *         row of a PD port uses C (its heading), CV, CA and CW. Measured current and power of a PD port are not shown
+ *         while the hardware has no measurement for them (dashPdTotalCurrent()).
  * @param  kind    'pd' or 'usba'.
  * @param  number  Port number, starting at 1.
  * @return HTML text of the card.
@@ -67,8 +70,9 @@ function dashOutputHtml(kind, number) {
   return '<div class="card"><div class="phead"><span class="dot" id="' + id + 'D"></span><div class="pname">' +
     portLabel(kind, number) + '<span class="alias" id="' + id + 'N"></span></div><div class="sw" id="' + id +
     'S"></div></div>' + (kind == 'pd' ? '<div class="rohead"><span>Measured</span></div>' : '') +
-    dashValuesHtml(id) + contract + '<div class="hint" id="' + id + 'H"></div><div class="tags" id="' + id +
-    'T"></div>' + historyHtml(kind == 'pd' ? number - 1 : number + 3) + '</div>';
+    dashValuesHtml(id, kind == 'pd' && dashPdTotalCurrent()) + contract + '<div class="hint" id="' + id +
+    'H"></div><div class="tags" id="' + id + 'T"></div>' + historyHtml(kind == 'pd' ? number - 1 : number + 3) +
+    '</div>';
 }
 
 /**
@@ -98,10 +102,8 @@ function dashBuild(root) {
   for (let number = 1; number <= params['usba.count']; number++) {
     usba += dashOutputHtml('usba', number);
   }
-  root.innerHTML = '<div class="sec"><h2>PD ports</h2><span class="hint">' + (dashPdTotalCurrent() ?
-    'This hardware revision does not measure the current and power of each PD port; the graph of a port that is ' +
-    'on shows the total current of the unit (supply input) in red. ' : '') + 'The contract row shows what the port ' +
-    'controller negotiated with the device.</span></div>' +
+  root.innerHTML = '<div class="sec"><h2>PD ports</h2><span class="hint" id="historyNote" aria-live="polite">' +
+    '</span></div>' +
     '<div class="grid two">' + pd + '</div>' +
     '<div class="sec"><h2>USB-A ports</h2></div><div class="grid two">' + usba + '</div>' +
     '<div class="sec"><h2>Interfaces</h2></div><div class="grid two">' +
@@ -278,6 +280,8 @@ async function dashRender() {
 const historyChannels = Array.from({ length: 7 }, () => ({ cursor: 0, boot: 0, now: 0, records: [] }));
 /** Channel of the supply input in historyChannels. */
 const HISTORY_SUPPLY = 6;
+/** Height of a graph in CSS pixels; the same value is in app.css (.history canvas). */
+const HISTORY_HEIGHT = 85;
 
 /**
  * @brief  Tell whether a graph shows the total current line: PD ports while pd.current_source selects the total.
@@ -289,23 +293,20 @@ function historyShowsTotal(channel) {
 }
 
 /**
- * @brief  Build a graph and export controls within the original output card.
+ * @brief  Build a graph and export controls within the original output card. The status next to the export button
+ *         stays empty while the graph is current; it reports late or missed samples of this channel.
  * @param  channel  Zero-based measurement channel of a port (0..5).
  * @return HTML text.
  */
 function historyHtml(channel) {
   const controls = '<div class="row"><button class="btn" type="button" data-history="' + channel +
     '">Download history CSV</button><span class="hint" id="historyStatus' + channel +
-    '" aria-live="polite">Loading history...</span></div>';
-  return '<div class="history"><div class="rohead"><span>Measured - last 5 minutes</span>' +
-    '<span>5-second average</span></div><canvas id="history' + channel + '" height="170" role="img" ' +
-    'aria-label="Measured voltage and current over five minutes, independently scaled axes"></canvas>' +
+    '" aria-live="polite"></span></div>';
+  return '<div class="history"><canvas id="history' + channel + '" height="' + HISTORY_HEIGHT +
+    '" role="img" aria-label="Measured voltage and current over five minutes, independently scaled axes"></canvas>' +
     '<div class="history-legend"><span class="lv">Voltage (V)</span>' +
     (historyShowsTotal(channel) ? '<span class="lt">Total current of the unit (A)</span>' : '') +
-    '<span class="la">Current (A)</span></div>' +
-    (historyShowsTotal(channel) ?
-      '<div class="hint">Per-port current and power: not measured on this hardware revision.</div>' : '') +
-    controls + '</div>';
+    '<span class="la">Current (A)</span></div>' + controls + '</div>';
 }
 
 /**
@@ -333,6 +334,15 @@ function historySmooth(rows, field) {
 }
 
 /**
+ * @brief  Read a colour of the style sheet, so the graphs follow the light or dark colour set.
+ * @param  name  Name of the CSS variable, for example '--g-volt'.
+ * @return Colour text.
+ */
+function historyColour(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/**
  * @brief  Draw voltage and signed current with separate scales and explicit gaps.
  * @param  channel  Channel whose browser history is drawn.
  * @return None
@@ -344,33 +354,38 @@ function historyDraw(channel) {
   }
   const data = historyChannels[channel];
   const width = canvas.clientWidth;
-  const height = 170;
+  const height = HISTORY_HEIGHT;
   const ratio = window.devicePixelRatio || 1;
   canvas.width = Math.round(width * ratio);
   canvas.height = height * ratio;
   const ctx = canvas.getContext('2d');
   ctx.scale(ratio, ratio);
-  const left = 51, right = width - 51, top = 19, bottom = 140;
-  ctx.font = '10px monospace';
-  ctx.strokeStyle = 'rgba(255,255,255,.12)';
-  ctx.fillStyle = '#9aa9bd';
+  const left = 51, right = width - 51, top = 6, bottom = height - 21;
+  const volt = historyColour('--g-volt');
+  const amp = historyColour('--g-amp');
+  const text = historyColour('--g-text');
+  ctx.font = '11px ' + historyColour('--mono');
+  ctx.strokeStyle = historyColour('--g-grid');
+  ctx.fillStyle = text;
   ctx.textAlign = 'center';
   for (let i = 0; i <= 2; i++) {
     const y = top + (bottom - top) * i / 2;
     ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
     const x = left + (right - left) * i / 2;
-    ctx.fillText(['-5 min', '-2.5 min', 'now'][i], x, 161);
+    /* The outer labels align with the plot edges, clear of the axis values. */
+    ctx.textAlign = ['left', 'center', 'right'][i];
+    ctx.fillText(['-5 min', '-2.5 min', 'now'][i], x, height - 5);
   }
-  const series = [{ points: historySmooth(data.records, 2), color: '#60baff', axis: 'V' },
-    { points: historySmooth(data.records, 3), color: '#ffbd69', axis: 'A' }];
+  const series = [{ points: historySmooth(data.records, 2), color: volt, axis: 'V' },
+    { points: historySmooth(data.records, 3), color: amp, axis: 'A' }];
   if (historyShowsTotal(channel)) {
     /* Total current of the unit only at the seconds this port was logged, that is while it was on. */
     const times = new Set(data.records.map(row => row[1]));
     const total = historyChannels[HISTORY_SUPPLY].records.filter(row => row[0] == data.boot && times.has(row[1]));
-    series.push({ points: historySmooth(total, 3), color: '#ff5d73', axis: 'A' });
+    series.push({ points: historySmooth(total, 3), color: historyColour('--g-total'), axis: 'A' });
   }
   const scales = {};
-  for (const [axis, color, side] of [['V', '#60baff', 'left'], ['A', '#ffbd69', 'right']]) {
+  for (const [axis, color, side] of [['V', volt, 'left'], ['A', amp, 'right']]) {
     const numbers = series.filter(item => item.axis == axis)
       .flatMap(item => item.points.filter(p => p[1] !== null).map(p => p[1]));
     const low = Math.min(0, ...numbers);
@@ -382,10 +397,10 @@ function historyDraw(channel) {
     ctx.fillStyle = color;
     ctx.textAlign = side == 'left' ? 'right' : 'left';
     const labelX = side == 'left' ? left - 6 : right + 6;
-    ctx.fillText(axis, labelX, 10);
+    /* The unit follows the top value; a separate title row would need more height. */
     for (let i = 0; i <= 2; i++) {
-      ctx.fillText(numbers.length ? (max - (max - min) * i / 2).toFixed(2) : '--',
-        labelX, top + (bottom - top) * i / 2 + 3);
+      const value = numbers.length ? (max - (max - min) * i / 2).toFixed(2) : '--';
+      ctx.fillText(i == 0 ? value + ' ' + axis : value, labelX, top + (bottom - top) * i / 2 + 4);
     }
   }
   for (const item of series) {
@@ -411,8 +426,9 @@ function historyDraw(channel) {
     ctx.stroke(); ctx.restore();
   }
   if (!data.records.length) {
-    ctx.textAlign = 'center'; ctx.fillStyle = '#9aa9bd';
-    ctx.fillText(historyPortOn(channel) ? 'Waiting for measured samples' : 'Port off: nothing logged', width / 2, 80);
+    ctx.textAlign = 'center'; ctx.fillStyle = text;
+    ctx.fillText(historyPortOn(channel) ? 'Waiting for samples' : 'Port off', width / 2,
+      (top + bottom) / 2 + 4);
   }
 }
 
@@ -454,11 +470,10 @@ async function historyRefresh() {
   for (const button of PAGES.dashboard.root.querySelectorAll('[data-history]')) {
     button.onclick = () => historyDownload(Number(button.dataset.history), button);
   }
+  const note = byId('historyNote') || {};
   if (params['sys.meas_clearing']) {
     historyReset();
-    PAGES.dashboard.root.querySelectorAll('[id^="historyStatus"]').forEach(status => {
-      status.textContent = 'Clearing the history...';
-    });
+    note.textContent = 'Clearing the history...';
     return;
   }
   const order = [0, 1, 2, 3, 4, 5];
@@ -494,12 +509,11 @@ async function historyRefresh() {
         data.cursor = page.next;
         end = page.end;
         const latest = data.records[data.records.length - 1];
-        let text = latest && page.now - latest[1] > 3 ? 'Waiting for latest samples' : '1-second samples';
-        if (!on) {
-          text = 'Port off: nothing logged';
-        }
+        const late = on && latest && page.now - latest[1] > 3;
+        note.textContent = '';
         status.textContent = page.dropped || page.errors ?
-          page.dropped + ' missed samples; ' + page.errors + ' storage errors' : text;
+          page.dropped + ' missed samples; ' + page.errors + ' storage errors' :
+          (late ? 'Waiting for latest samples' : '');
         if (data.cursor >= end) {
           break;
         }
@@ -507,21 +521,20 @@ async function historyRefresh() {
       historyDraw(channel);
     } catch (error) {
       /* Keep the curves and cursors: the device keeps logging on its own, so the next refresh fetches the samples
-         missed meanwhile and the graph catches up. Only the status tells that the shown data is not current. */
-      const text = error.message == 'Login required' ? error.message :
-        'Connection interrupted; showing the last data, retrying';
-      historyChannels.forEach((state, number) => {
-        const element = byId('historyStatus' + number);
-        if (element) {
-          element.textContent = text;
-        }
-      });
+         missed meanwhile and the graph catches up. One note on the page tells that the shown data is not current. */
+      note.textContent = error.message == 'Login required' ? error.message :
+        'Connection interrupted; graphs show the last data, retrying';
       break;
     }
   }
 }
 
-/** Redraw after viewport changes without sampling hardware or changing stored data. */
+/** Redraw after a change of the colour set or of the viewport, without sampling hardware or changing stored data. */
+window.addEventListener('themechange', () => {
+  if (current === PAGES.dashboard) {
+    historyChannels.forEach((value, channel) => historyDraw(channel));
+  }
+});
 window.addEventListener('resize', () => {
   if (current === PAGES.dashboard) {
     historyChannels.forEach((value, channel) => historyDraw(channel));

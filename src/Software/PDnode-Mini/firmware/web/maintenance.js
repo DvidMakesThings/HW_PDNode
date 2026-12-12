@@ -124,20 +124,14 @@ function maintBuild(root) {
       '<div class="row"><span>Last result</span><span id="fRes">-</span></div>' +
       '<div class="row"><span>Running version</span><span class="mono" id="fVer">-</span></div>' +
       '<div class="row"><span>Bootloader version</span><span class="mono" id="fBoot">-</span></div>') +
-    cardHtml('Upload image', '<div class="hint" style="margin-bottom:12px">Select the image file ' +
-      '(PDNMINI_Firmware_vXYZ.bin). It is stored and checked; nothing is installed until you press Install. The ' +
-      'same file on a USB stick in the front port is taken over automatically.</div>' +
-      '<div class="file"><label class="btn" for="fFile">Choose file</label><input type="file" id="fFile" ' +
-      'accept=".bin,.BIN"><span class="hint" id="fName">No file selected</span>' +
+    cardHtml('Upload image', '<div class="file"><label class="btn" for="fFile">Choose file</label><input type="file" ' +
+      'id="fFile" accept=".bin,.BIN"><span class="hint" id="fName">No file selected</span>' +
       '<button class="btn pri" id="fUp">Upload</button></div><div class="bar"><i id="fUpBar"></i></div>' +
       '<div class="row"><span>Uploaded image</span><span class="mono" id="fImg">-</span></div>' +
-      '<div class="btns"><button class="btn ok" id="fInst">Install and restart</button></div>' +
-      '<div class="hint" style="margin-top:10px">Installing keeps the running firmware as a fallback and restarts ' +
-      'the device, which then replaces its firmware and verifies it. The connection is lost for that time.</div>') +
+      '<div class="btns"><button class="btn ok" id="fInst">Install and restart</button></div>') +
     '</div>' +
-    '<div class="sec"><h2>Calibration</h2></div><div class="card"><div class="hint" style="margin-bottom:8px">' +
-    'calibrated = raw &times; gain / 1000000 + offset. The negotiated values of the PD ports are not ' +
-    'calibrated.</div><div class="scroll"><table><thead><tr><th>Channel</th><th>Raw</th><th>Calibrated</th>' +
+    '<div class="sec"><h2>Calibration</h2></div><div class="card">' +
+    '<div class="scroll"><table><thead><tr><th>Channel</th><th>Raw</th><th>Calibrated</th>' +
     '<th>Gain [ppm]</th><th>Offset</th></tr></thead><tbody id="gCal"></tbody></table></div><div class="btns">' +
     '<button class="btn" data-act="cal.restore_factory" data-confirm="Replace the calibration by the factory ' +
     'calibration?">Restore factory calibration</button><span class="pill" id="calF">-</span></div></div>';

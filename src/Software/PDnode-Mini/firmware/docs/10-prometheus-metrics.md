@@ -6,7 +6,7 @@ A scrape reads the parameter registry, i.e. the results of the last measurement 
 
 ## 1. Naming rules
 
-Every numeric, readable parameter of the application API is one metric. The rule is applied by the firmware to the whole parameter table, so a new parameter appears as a metric without further code.
+Every numeric, readable parameter of the application API is one metric. The firmware applies the rule to the whole parameter table, so a new parameter appears as a metric without further code.
 
 | Rule | Detail |
 |---|---|
@@ -15,7 +15,7 @@ Every numeric, readable parameter of the application API is one metric. The rule
 | Type | `counter` with suffix `_total` for parameters whose name ends in `_frames`, `_events`, `fault_count`, `_writes`, `recoveries`, `_dropped`, `i2c_errors` or `smbus_errors`; `gauge` for everything else |
 | Label `port` | Per-port parameters, value 1..n |
 | Label `slot` | Firmware slots, value = slot number + 1 |
-| Label `channel` | Calibration channels, value 1..8 in the order of the Calibration specification |
+| Label `channel` | Calibration channels, value 1..12 in the order of the Calibration specification |
 | Label `flag` | History of the health flags (`sys.fault_count`, `sys.fault_set_time`, `sys.fault_clear_time`), value = bit number + 1 |
 | Label `task` | Task list (`sys.task_stack_free`), value = position in the list, 1..n |
 | Left out | Text and IPv4 parameters, secrets (SNMP communities), actions |
@@ -30,7 +30,7 @@ Booleans are gauges with the values 0 and 1.
 | `pdnode_info` | gauge | `name`, `vendor`, `hw_version`, `fw_version`, `serial`, `label` | always 1; carries the identity as labels |
 | `pdnode_health_flag` | gauge | `flag` | 1 while the condition is present, one sample per flag |
 
-Values of the `flag` label: `pgood_low`, `vin_under`, `vin_over`, `pd_comm`, `pd_fault`, `usba_fault`, `usb_host_fault`, `expander`, `settings`, `ext_flash`, `ethernet`, `can_bus_off`, `usb_stack`, `power_monitor`, `adc`, `task_stalled`, `pd_profile`, `eeprom`, `phy`, `usba_limit`. Their meaning is defined in the Fault specification. The history metrics (`pdnode_sys_fault_count_total` and the two times) carry the bit number + 1 in the `flag` label, not the name; `pdnode_health_flag` is the metric with names. The same flags are available as one bit mask in `pdnode_sys_health`.
+Values of the `flag` label: `pgood_low`, `vin_under`, `vin_over`, `pd_comm`, `pd_fault`, `usba_fault`, `usb_host_fault`, `expander`, `settings`, `ext_flash`, `ethernet`, `can_bus_off`, `usb_stack`, `power_monitor`, `adc`, `task_stalled`, `pd_profile`, `eeprom`, `phy`, `usba_limit`. Their meaning is defined in the Fault specification. The history metrics (`pdnode_sys_fault_count_total` and the two times) carry the bit number + 1 in the `flag` label, not the name. `pdnode_health_flag` is the metric with names. The same flags are available as one bit mask in `pdnode_sys_health`.
 
 ## 3. Metric list
 
@@ -49,16 +49,16 @@ The full list with type, unit, label and source parameter is section 3 of [param
 
 ## 4. Semantics to be aware of
 
-- **Measured and reported values have different names.** `pdnode_pd_measured_voltage_volts` is the VBUS voltage measured by the board. `pdnode_pd_contract_voltage_volts`, `pdnode_pd_contract_current_amperes` and `pdnode_pd_contract_power_watts` describe the contract the controller negotiated; they are not measurements and say nothing about the load. `pdnode_pd_sink_max_current_amperes` is a current the sink asked for.
+- **Measured and reported values have different names.** `pdnode_pd_measured_voltage_volts` is the VBUS voltage measured by the board. `pdnode_pd_contract_voltage_volts`, `pdnode_pd_contract_current_amperes` and `pdnode_pd_contract_power_watts` describe the contract the controller negotiated. They are not measurements and say nothing about the load. `pdnode_pd_sink_max_current_amperes` is a current the sink asked for.
 - **PD port current and power are not measured on hardware 1.0.0.** The MPQ4242 has no output current register and the board has no current sensor in the USB-C outputs. The metrics `pdnode_pd_measured_current_amperes` and `pdnode_pd_measured_power_watts` exist in the list but have no samples. The measured power of the unit is `pdnode_in_power_watts`.
-- **Validity.** A value whose source does not answer has no sample; it is not exported as 0. A query therefore sees a gap, and `absent()` can be used to alarm on it. `pdnode_pd_comm_ok{port="n"}` and `pdnode_health_flag{flag="pd_comm"|"power_monitor"|"adc"|"expander"}` name the cause.
-- **`pdnode_can_power_watts`** is calculated from the supply voltage and the CAN supply current; the connector voltage itself is not measured.
+- **Validity.** A value whose source does not answer has no sample, so a query sees a gap. `absent()` can be used to alarm on it. `pdnode_pd_comm_ok{port="n"}` and `pdnode_health_flag{flag="pd_comm"|"power_monitor"|"adc"|"expander"}` name the cause.
+- **`pdnode_can_power_watts`** is calculated from the supply voltage and the CAN supply current. The connector voltage itself is not measured.
 - **`pdnode_cal_raw` / `pdnode_cal_value`** are in mV or mA depending on the channel and carry no unit suffix.
-- **Counters** restart at 0 with the device.
+- **Counters** restart at 0 when the device restarts.
 
 ## 5. Access
 
-The endpoint is switched with `net.metrics` (default 1). While it is 0 the request is answered with `404 Not Found`.
+The endpoint is switched with `net.metrics` (default 1). While it is 0, the endpoint answers `404 Not Found`.
 
 While the password protection of the web interface is off, the endpoint is open. While it is on, the endpoint answers `401` with `WWW-Authenticate: Basic` unless the request carries
 
@@ -78,7 +78,7 @@ scrape_configs:
       password: <web password>
 ```
 
-The connection is plain HTTP; with Basic authorization the password crosses the network unencrypted. After a wrong password further attempts are refused for 2 s.
+The connection is plain HTTP. With Basic authorization the password crosses the network unencrypted. After a wrong password, the device refuses further attempts for 2 s.
 
 ## 6. Example output
 

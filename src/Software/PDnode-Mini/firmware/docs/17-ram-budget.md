@@ -2,17 +2,17 @@
 
 ## Measurement logging update, 2026-12-08
 
-The current release ELF has `.data` 520 bytes, `.bss` 259592 bytes, `.heap` 512 bytes and `.stack` 1024 bytes: **261648 bytes reserved**, ending at `0x2003FE10`. There are **480 unassigned bytes** before the boot request reservation at `0x2003FFF0`. The figures in the older sections below are historical and are not the current link budget.
+The current release ELF has `.data` 520 bytes, `.bss` 259592 bytes, `.heap` 512 bytes and `.stack` 1024 bytes: 261648 bytes reserved, ending at `0x2003FE10`. There are 480 unassigned bytes before the boot request reservation at `0x2003FFF0`. The figures in the older sections below are historical and are not the current link budget.
 
-The measurement service adds approximately 92 static bytes. Its worker, 64-sample queue and mutex are allocated from the existing 98304-byte FreeRTOS heap: approximately 10.1 KiB including control structures and allocation overhead. One HTTP history page temporarily consumes 1576 bytes plus allocation overhead. Graph arrays and complete CSV downloads live in the browser. Allocation failure is reported and does not block acquisition or output control. No existing heap, pool or stack was reduced.
+The measurement service adds about 92 static bytes. Its worker, 64-sample queue and mutex are allocated from the existing 98304-byte FreeRTOS heap: about 10.1 KiB including control structures and allocation overhead. One HTTP history page temporarily uses 1576 bytes plus allocation overhead. Graph arrays and complete CSV downloads are held in the browser. Allocation failure is reported and does not block acquisition or output control. No existing heap, pool or stack was reduced.
 
-The logger is registered as `measure-log` in the existing stack diagnostics. A combined-load board run must check its stack high-water mark and `sys.heap_min_free` with USB, networking, CAN, firmware uploads and history export. Link success does not establish runtime headroom. See [Measurement logging](19-measurement-logging.md) for the allocation breakdown and required hardware validation.
+The logger is registered as `measure-log` in the existing stack diagnostics. A combined-load board run must check its stack high-water mark and `sys.heap_min_free` with USB, networking, CAN, firmware uploads and history export. A successful link does not show the runtime headroom. See [Measurement logging](19-measurement-logging.md) for the allocation breakdown and required hardware validation.
 
 ## Historical budget, 2026-12-07
 
 State: 2026-12-07, release build of the application of firmware 1.0.0 (`release_GCC_STM32C5A3VGT6`), figures from the section table of the ELF file. Only the release configuration is built.
 
-All figures are what the linker reserved. **None of them is a measurement of what is used at run time.** How much of the FreeRTOS heap, the pools and the stacks is used is only known after a run on the hardware; the parameters for that are listed in section 4.
+All figures are what the linker reserved. **None of them is a measurement of what is used at run time.** How much of the FreeRTOS heap, the pools and the stacks is used is only known after a run on the hardware. The parameters for that are listed in section 4.
 
 ## 1. Overview
 
@@ -26,7 +26,11 @@ SRAM: 262144 bytes at 0x20000000 (linker script of the device pack).
 | Not assigned | 0x2003F5B0 - 0x2003FFEF | 2624 | 1.0 % |
 | Boot request word (not used by any image, Internal flash layout section 5) | 0x2003FFF0 - 0x2003FFFF | 16 | 0.0 % |
 
-The size printed at the end of a build (`arm-none-eabi-size`: data 520, bss 258984) counts the C library heap and the main stack as part of `bss`; it is the first three rows together, 259504 bytes. The detailed tables of section 2 were made on 2026-12-06; since then the static data grew (task list for 24 tasks, fault recovery and protection settings; then the profile library, which makes a copy of the configuration 912 bytes (944 with the PD voltage calibration) and the record buffer 1024 bytes, and the causes of the health flags, 960 bytes; then four more TCP connections, `MEMP_NUM_TCP_PCB` 8 instead of 4).
+The size printed at the end of a build (`arm-none-eabi-size`: data 520, bss 258984) counts the C library heap and the main stack as part of `bss`. It is the first three rows together, 259504 bytes. The detailed tables of section 2 were made on 2026-12-06. Since then the static data grew in three steps:
+
+1. Task list for 24 tasks, fault recovery and protection settings.
+2. The profile library, which makes a copy of the configuration 912 bytes (944 with the PD voltage calibration) and the record buffer 1024 bytes, and the causes of the health flags, 960 bytes.
+3. Four more TCP connections, `MEMP_NUM_TCP_PCB` 8 instead of 4.
 
 The static data is almost completely made of memory blocks that are handed out at run time: the FreeRTOS heap, the USBX pool, the LwIP pools and heap and the task stacks are 223092 bytes, 87 percent of the static data. That the linker reports the RAM as nearly full therefore says how much was reserved for these blocks, not how much the firmware uses.
 
@@ -74,7 +78,7 @@ The stack sizes are estimates and have not been measured.
 
 ## 3. Memory taken from the FreeRTOS heap at run time
 
-The following objects are created at run time by the middleware and take their memory from the 98304-byte FreeRTOS heap. The units were checked in the source of the packs.
+The middleware creates these objects at run time and takes their memory from the 98304-byte FreeRTOS heap. The units were checked in the source of the packs.
 
 | Consumer | Configured size | Bytes | Source |
 |---|---|---:|---|
@@ -94,7 +98,7 @@ The stacks with a known size take about 32 percent of the heap. The remaining co
 
 ## 4. Measuring the real use
 
-No stack, heap or pool is reduced on an estimate. The firmware measures the use at run time and reports it on every interface; the Diagnostics page of the web interface shows all of it.
+No stack, heap or pool is reduced on an estimate. The firmware measures the use at run time and reports it on every interface. The Diagnostics page of the web interface shows all of it.
 
 | Quantity | Parameter | Meaning |
 |---|---|---|
@@ -133,7 +137,7 @@ Memory the host stack takes from the 49152-byte USBX pool with one memory stick,
 | Configuration, interface, three endpoints and descriptor buffers of the stick | 48 + 56 + 3 x 116 + about 600 | about 1050 |
 | **Sum** | | **about 29800** |
 
-This is 61 percent of the pool, without the block headers of the pool. With the earlier values (`UX_MAX_DEVICES` 127, `UX_MAX_ED` 80) the device table and the endpoint list alone were 40812 bytes. The figure is a calculation; the real value is `usb.pool_min_free` after a USB stick was used, which has not been measured. The threads of the host stack take their stacks from the FreeRTOS heap (section 3).
+This is 61 percent of the pool, without the block headers of the pool. With the earlier values (`UX_MAX_DEVICES` 127, `UX_MAX_ED` 80) the device table and the endpoint list alone were 40812 bytes. The figure is a calculation. The real value is `usb.pool_min_free` after a USB stick was used, and it has not been measured. The threads of the host stack take their stacks from the FreeRTOS heap (section 3).
 
 ## 5. Findings
 
@@ -150,7 +154,7 @@ No stack, heap or pool size has been changed on the basis of these findings: wit
 
 ## 6. Steps after the measurement
 
-Steps 3 and 4 are a proposal; they need the measurement and a decision.
+Steps 3 and 4 are a proposal. They need the measurement and a decision.
 
 1. Done: USB host configuration for one memory stick, memory statistics of USBX, LwIP and FreeRTOS, stack measurement of all tasks.
 2. Run the procedure of section 4 and read `sys.heap_min_free`, `sys.task_stack_free`, `usb.pool_min_free`, `net.heap_max_used` and `net.pbuf_max_used`.

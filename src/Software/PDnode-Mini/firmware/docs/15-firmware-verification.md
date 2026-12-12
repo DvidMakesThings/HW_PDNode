@@ -1,11 +1,11 @@
 # PDNode-Mini - Firmware verification
 
-This document separates what has been verified from what has not. State: 2026-12-07, firmware 1.0.0.
+State: 2026-12-07, firmware 1.0.0.
 
 | Level | State |
 |---|---|
 | 1. Build of the complete firmware | Done, with one condition (section 1) |
-| 2. PC-side tests of the hardware-independent code | Done: 351 checks, all passing (section 2) |
+| 2. PC-side tests of the hardware-independent code | Done: 419 checks, all passing (run of 2026-12-12; section 2 lists the run of 2026-12-07) |
 | 2a. Web interface in a browser environment against a stand-in for the device | Done (section 2) |
 | 3. Checks of the generated configuration | Done by reading the generated code (section 3) |
 | 4. Tests on the hardware | **Not done.** Procedures and expected results are listed in section 4 |
@@ -14,17 +14,17 @@ Nothing in this firmware has been run on a PDNode-Mini board. The hardware bring
 
 ## Measurement logging verification, 2026-12-08
 
-The application, bootloader and hardware test firmware build successfully with GNU Arm 14.3.1. The application reserves 261648 bytes of SRAM including the existing main stack and C heap; [RAM budget](17-ram-budget.md) gives the current figures. The change was not flashed to hardware.
+The application, bootloader and hardware test firmware build without errors with GNU Arm 14.3.1. The application reserves 261648 bytes of SRAM including the existing main stack and C heap. [RAM budget](17-ram-budget.md) gives the current figures. The change was not flashed to hardware.
 
-`tests/host/run_tests.py` passes **409 checks**: measurement store 18, measurement service 14, shared flash driver 7, SHA 8, conversions 85, NVM 82, firmware update 67, CAN 16, CAN firmware transfer 18, SNMP 23, HTTP 71. New coverage includes byte-level interrupted header/record commits, partially erased sectors, complete ring wrap, reboot recovery, independent flash regions, raw values, missing fields, fixed export snapshots, queue overflow, stale measurements, large/malformed cursors and history authentication. Existing firmware update tests remain passing.
+`tests/host/run_tests.py` passes 409 checks: measurement store 18, measurement service 14, shared flash driver 7, SHA 8, conversions 85, NVM 82, firmware update 67, CAN 16, CAN firmware transfer 18, SNMP 23, HTTP 71. New coverage includes byte-level interrupted header/record commits, partially erased sectors, complete ring wrap, reboot recovery, independent flash regions, raw values, missing fields, fixed export snapshots, queue overflow, stale measurements, large/malformed cursors and history authentication. The existing firmware update tests still pass.
 
-`python firmware/tests/host/test_outputs.py` passes eight Chromium browser checks using simulated measurements: seven graphs, independent axes, smoothing/gaps without mutation, explicit unavailable PD measurements, unchanged output controls, chronological multi-page CSV assembly, cancellation without a partial download, and mobile layout without horizontal overflow or script errors. Optional argument: screenshot output directory. This needs the Python Playwright package and its Chromium runtime.
+`python firmware/tests/host/test_outputs.py` passes 15 Chromium browser checks (run of 2026-12-12) using simulated measurements: six port graphs, PD current and power not shown while not measured, supply input and history download in the side menu, smoothing/gaps without mutation, total supply current in the PD graphs, independent axes, unchanged output controls, a port that is off clears its graph, interrupted connection and resume, cancellation without a partial download, chronological multi-page CSV assembly, download retries, Clear of the history, mobile layout without horizontal overflow or script errors, and the sun/moon colour set button. Optional argument: screenshot output directory. This needs the Python Playwright package and its Chromium runtime.
 
 These host results do not validate physical flash brownouts, scheduling latency, runtime stack/heap margin or long-duration operation on the board. The hardware procedure is in [Measurement logging](19-measurement-logging.md). The older figures and verification status below describe the preceding implementation.
 
 ## 1. Build
 
-Toolchain: GNU Arm toolchain 14.3.1 from the STM32Cube bundle, CMake presets of the STM32CubeMX2 export. Only the release configuration is built; it is compiled with `-Os -g`, so the ELF files hold the debug information.
+Toolchain: GNU Arm toolchain 14.3.1 from the STM32Cube bundle, CMake presets of the STM32CubeMX2 export. Only the release configuration is built. It is compiled with `-Os -g`, so the ELF files hold the debug information.
 
 ```
 cd PDnode-Mini_cmake
@@ -37,7 +37,7 @@ cmake --build --preset release_GCC_STM32C5A3VGT6
 | Build | Result |
 |---|---|
 | Export as generated (HAL drivers and device pack 2.1.0, `USE_HAL_ETH_REGISTER_CALLBACKS` 0); kept for reference, no longer the state of the repository | All application files compile. One middleware file does not: `middleware/lwip/interfaces/ethernet/eth_interface_freertos.c` of the LwIP pack 2.5.1. It needs the register-callback functions of the Ethernet driver, which are compiled only with `USE_HAL_ETH_REGISTER_CALLBACKS` = 1, and the member `vlan_tag` of `hal_eth_tx_pkt_config_t` and `hal_eth_rx_cb_pkt_data_t`, which HAL 2.1.0 does not have (its members are `vlan_tag_id` and `vlan_tag_ids`). The project does not link in that state. |
-| Export in the repository: generated code of 2026-12-06 with the sources of HAL drivers and device pack 2.2.0 and the values of `PDnode-Mini.ioc2` copied in by hand (`USE_HAL_ETH_REGISTER_CALLBACKS` 1, `USE_HAL_HCD_USER_DATA` 1, `configUSE_TRACE_FACILITY` 1, `UX_MAX_DEVICES` 2, `UX_MAX_ED` 8, I2C2 timing `0xC021080D` for 400 kHz) | Builds and links without errors and without warnings in the application code (`-Wall -Wextra -Wshadow`). Vendor packs and STM32CubeMX2 code are compiled with `-w`, and their `#pragma message` deprecation notes are removed through renamed-pragma copies in the build folder (`pdnm_quiet_vendor_sources()` in `cmake/firmware.cmake`); the compiled code is unchanged, so a build prints only its progress lines. Every figure and every output file named in the documents comes from this build |
+| Export in the repository: generated code of 2026-12-06 with the sources of HAL drivers and device pack 2.2.0 and the values of `PDnode-Mini.ioc2` copied in by hand (`USE_HAL_ETH_REGISTER_CALLBACKS` 1, `USE_HAL_HCD_USER_DATA` 1, `configUSE_TRACE_FACILITY` 1, `UX_MAX_DEVICES` 2, `UX_MAX_ED` 8, I2C2 timing `0xC021080D` for 400 kHz) | Builds and links without errors and without warnings in the application code (`-Wall -Wextra -Wshadow`). Vendor packs and STM32CubeMX2 code are compiled with `-w`, and their `#pragma message` deprecation notes are removed through renamed-pragma copies in the build folder (`pdnm_quiet_vendor_sources()` in `cmake/firmware.cmake`). The compiled code is unchanged, so a build prints only its progress lines. Every figure and every output file named in the documents comes from this build |
 
 Sizes of this build:
 
@@ -47,9 +47,15 @@ Sizes of this build:
 | Application | 262896 | 851904 | 258680 of 262144 |
 | Test firmware | 97872 | 163776 | 173200 |
 
-The RAM figure is what the linker reserved, not what is used; in the application 87 percent of it are memory blocks handed out at run time (FreeRTOS heap, USBX pool, LwIP pools, task stacks). The breakdown is in [17-ram-budget.md](17-ram-budget.md).
+The RAM figure is what the linker reserved, not what is used. In the application, 87 percent of it are memory blocks handed out at run time (FreeRTOS heap, USBX pool, LwIP pools, task stacks). The breakdown is in [17-ram-budget.md](17-ram-budget.md).
 
-Checked on the output files with a script: the production file covers 0x08000000 - 0x080FFFFF without overlapping data; the bootloader carries its information word at 0x08000040; the image headers at the end of the application and of the test firmware partition are valid, name the address of their partition and their CRC matches the content of the partition; the update image is identical to the content of the application partition and its header to the header in the partition; the ELF files hold debug information.
+A script checked the output files:
+
+- The production file covers 0x08000000 - 0x080FFFFF without overlapping data.
+- The bootloader carries its information word at 0x08000040.
+- The image headers at the end of the application and of the test firmware partition are valid and name the address of their partition. Their CRC matches the content of the partition.
+- The update image is identical to the content of the application partition, and its header to the header in the partition.
+- The ELF files hold debug information.
 
 ## 2. PC-side tests
 
@@ -74,11 +80,15 @@ Requirements: Python 3 and clang or gcc. Expected result: every test reports `ok
 | `snmp` | `interfaces/snmp/snmp_agent.c`, `param.c` | 23 | BER coding of all types; Get, GetNext walk order, GetBulk; SNMPv1 and v2c error and exception behaviour; community check; Set with type and range errors; malformed messages; message size limit |
 | `http` | `interfaces/http/http_server.c`, `param.c`, `auth.c` | 63 | Files of the web interface, their cache handling (tag, 304), selection of parameters in `/api/params` and `/api/meta`, JSON API, parameter write; Prometheus output (units, labels, counters, health flags, no secrets); every request refused without login when protection is on, including the firmware upload before any data is taken; login, cookie handling, foreign tokens, session expiry, logout, password change, Basic authorization for `/metrics`, throttle; oversized header |
 
-Result of the last run (2026-12-07): `sha` 8, `conv` 86, `nvm` 70, `fw` 67, `can` 16, `canfw` 18, `snmp` 23, `http` 63 - 351 checks passed, 0 failed.
+Result of the last run (2026-12-07): `sha` 8, `conv` 86, `nvm` 70, `fw` 67, `can` 16, `canfw` 18, `snmp` 23, `http` 63. In total 351 checks passed, 0 failed.
 
-Added since the first version of this document: a value that is not available is reported as such on every interface and never as 0 (`can`: status 6 and the markers of the status broadcast; `snmp`: noSuchInstance, skipped in a walk; `http`: `null` in JSON, no sample in the metrics); upgrade of a version 1 configuration record (`nvm`); the page is sent gzip-compressed and refused with 406 for a client without gzip (`http`).
+Added since the first version of this document:
 
-Limits of these tests: they do not cover the drivers, the BSP, the start-up sequence, RTOS timing, stack usage, LwIP, USBX or FileX. The `fw` test runs the code of the bootloader that validates, installs and selects an image (`fw_boot.c`) against stand-ins for both flash memories; the start-up code of the bootloader and the start of an image (`boot/boot.c`) are not covered. The parameter table used by the `can`, `snmp` and `http` tests is a small test table, not the product table.
+- A value that is not available is reported as such on every interface and never as 0 (`can`: status 6 and the markers of the status broadcast; `snmp`: noSuchInstance, skipped in a walk; `http`: `null` in JSON, no sample in the metrics). A port whose output is off reports 0 (Measurement logging).
+- Upgrade of a version 1 configuration record (`nvm`).
+- The page is sent gzip-compressed and refused with 406 for a client without gzip (`http`).
+
+Limits of these tests: they do not cover the drivers, the BSP, the start-up sequence, RTOS timing, stack usage, LwIP, USBX or FileX. The `fw` test runs the code of the bootloader that validates, installs and selects an image (`fw_boot.c`) against stand-ins for both flash memories. The start-up code of the bootloader and the start of an image (`boot/boot.c`) are not covered. The parameter table used by the `can`, `snmp` and `http` tests is a small test table, not the product table.
 
 Further checks:
 
@@ -91,9 +101,16 @@ Further checks:
 
 ### Web interface in a browser
 
-The files of `firmware/web/` were run in Chrome on a PC against a small program that serves them and answers `/api/meta`, `/api/params`, `/api/set` and `/api/log`. Its parameters are those of the parameter table; the values are invented and include values that are not available (`null`) and negative currents. Checked: all six pages are built and filled without a script error and were looked at in desktop and narrow width; a value that is not available is shown as "--" and not as 0; currents are shown as magnitudes; Save profile writes a power data object with one request in the order type 0, voltage, lowest voltage, current, type and then `pdlib.apply` after the confirmation; Apply to the selected ports, the choice of what a PD port offers and the link to the Advanced options page send or show what is documented; the fault history shows the recorded cause.
+The files of `firmware/web/` were run in Chrome on a PC against a small program that serves them and answers `/api/meta`, `/api/params`, `/api/set` and `/api/log`. Its parameters are those of the parameter table. The values are invented and include values that are not available (`null`) and negative currents. Checked:
 
-This shows that the pages work against the documented API. It does not show the login, the firmware upload or that the firmware delivers these answers on the hardware; the JSON output of the firmware is covered by the `http` test with the test table.
+- All six pages are built and filled without a script error and were looked at in desktop and narrow width.
+- A value that is not available is shown as "--" and not as 0.
+- Currents are shown as magnitudes.
+- Save profile writes a power data object with one request in the order type 0, voltage, lowest voltage, current, type and then `pdlib.apply` after the confirmation.
+- Apply to the selected ports, the choice of what a PD port offers and the link to the Advanced options page send or show what is documented.
+- The fault history shows the recorded cause.
+
+This shows that the pages work against the documented API. It does not show the login, the firmware upload or that the firmware delivers these answers on the hardware. The JSON output of the firmware is covered by the `http` test with the test table.
 
 ## 3. Generated configuration
 
@@ -130,13 +147,13 @@ Preconditions: board supplied with 18 V, production file (bootloader, applicatio
 | 5 | `set pd.enable.1 0`, `set pd.enable.1 1` | Port 1 loses and regains VBUS; state survives `reboot` |
 | 6 | Attach a PD sink to each port | `pd.attached` 1; `pd.measured_voltage` within the tolerance of `pd.contract_voltage`; `pd.contract_power` plausible for the sink; `pd.measured_current` and `pd.measured_power` "not available" |
 | 6a | Switch a port off (`set pd.enable.1 0`), `get pd.contract_power.1` | "not available", not 0; `pd.comm_ok.1` 0; no `pd_comm` flag |
-| 6b | Power profile: on the Port setup page change the current of object 1 of one port, Apply | `pd.profile_state` 1; `pd.advertised1` shows the new object; the sink negotiates again. After a restart the profile is in effect again. Back to "factory configuration", Apply: the controller is restarted and reports its factory objects (this relies on the controller reloading its configuration when its enable input is low, which has not been verified) |
-| 6c | Profile above 45 W on one port with a 100 W sink and an electronic load | Only after the thermal behaviour of the board has been assessed; this is the validation the 45 W default waits for |
+| 6b | Power profile: on the Port setup page change the current of object 1 of one port, Apply | `pd.profile_state` 1; `pd.advertised1` shows the new object; the sink negotiates again. After a restart the profile is in effect again. Back to "factory configuration", Apply: the controller is restarted and reports its factory objects. This relies on the controller reloading its configuration when its enable input is low, which has not been verified |
+| 6c | Profile above 45 W on one port with a 100 W sink and an electronic load | Only after the thermal behaviour of the board has been assessed. This is the validation the 45 W default waits for |
 | 7 | `set usba.enable.1 1`, load the port | `usba.voltage` about 5000 mV, `usba.current` follows the load; default after factory reset is off |
 | 7a | Set `usba.current_high.1` below the load current | `usba.limit_status.1` not 0, health flag `usba_limit`, `usba.limit_events.1` counts; clears when the limit is raised |
 | 8 | Short a USB-A port briefly | `usba.fault` 1, health flag 32, fast heartbeat. With fault recovery manual (default) the port stays off, `usba.fault_state` shows the latched state, and the port comes back with `set usba.fault_clear.<n> 1` or by switching it off and on |
 | 8a | `set usba.fault_recovery.1 1`, short the port again, remove the short | The port is switched on again after `usba.fault_retry_delay`; `usba.fault_retries` counts. With the short left in place the port stays off after `usba.fault_retry_limit` retries |
-| 8b | The same with a USB-C PD port (`pd.fault_recovery`), fault made with an overload | Port restarted after the delay; latched after the retry limit; `pd.fault_clear` releases it |
+| 8b | The same with a PD port (`pd.fault_recovery`), fault made with an overload | Port restarted after the delay; latched after the retry limit; `pd.fault_clear` releases it |
 | 8c | Port setup page: change one protection setting of a PD port (for example the over-temperature warning), Apply; restart | `pd.prot_state` 1; the register of the controller on the Diagnostics page holds the value; in effect again after a restart. Back to "factory configuration": the controller is restarted and holds its factory values |
 | 9 | Connect Ethernet | Link LED on; log shows link and address; web page opens at the address and at `pdnode-mini.local` |
 | 10 | Web page: switch outputs, change the label, restart | State and label kept |
@@ -145,9 +162,9 @@ Preconditions: board supplied with 18 V, production file (bootloader, applicatio
 | 13 | Scrape `/metrics` with Prometheus | Target up, metrics as documented |
 | 14 | CAN: send a GET for `in.voltage` from a CAN adapter | Response as in the CAN protocol; status broadcast every second; `can.peer` 1 |
 | 14a | `set can.nominal_bitrate 250000`, `reboot`, adapter at 250 kbit/s | `sys.restart_required` 1 before the restart; afterwards `can.active_nominal_bitrate` 250000, `can.bitrate_fallback` 0, communication at the new rate |
-| 14b | Disconnect the bus while the unit transmits (bus-off), reconnect | `can.bus_off` 1, then 0; `can.recoveries` counts |
+| 14b | Disconnect the bus while the device transmits (bus-off), reconnect | `can.bus_off` 1, then 0; `can.recoveries` counts |
 | 15 | `set can.termination 0/1`, `set can.supply 1` | Termination measurable on the bus (about 60 ohm with a second terminator, 120 ohm alone); supply on the connector, `can.current` follows the load |
-| 16 | Detach the management USB-C cable, plug a FAT stick with `PDNMINI_Firmware_vXYZ.bin` into the front USB-A | Web page: role host, stick mounted; the image is stored and installed, the unit restarts with the new version; plugging the same stick in again installs nothing |
+| 16 | Detach the management USB-C cable, plug a FAT stick with `PDNMINI_Firmware_vXYZ.bin` into the front USB-A | Web page: role host, stick mounted; the image is stored and installed, the device restarts with the new version; plugging the same stick in again installs nothing |
 | 17 | Upload an image on the web page, Install | Device restarts; after about the time of an erase and a copy of the image the application starts; `sys.fw_version` is the new version; `fw.result` 0; log entry of the installation; rollback slot holds the previous version; `fw.boot_version` unchanged |
 | 18 | Install, and remove the supply while the bootloader copies (1 to 5 s after the restart) | After power-up the bootloader repeats the installation; the new version runs; `fw.result` 0 |
 | 18a | Read the flash with the debugger before and after an installation | Bootloader partition (0x08000000 - 0x08007FFF) and test firmware partition (0x080D8000 - 0x080FFFFF) unchanged |

@@ -14,7 +14,7 @@ calibrated = raw x gain / 1000000 + offset
 - **gain**: in parts per million; 1000000 = 1.0. Accepted range 500000..2000000.
 - **offset**: in mV or mA. Accepted range -100000..100000.
 
-The calculation uses 64-bit integer arithmetic. The calibration is applied inside the measurement services, once, so every interface shows the same calibrated value. A new unit has gain 1000000 and offset 0 on all channels.
+The calculation uses 64-bit integer arithmetic. The measurement services apply the calibration once, so every interface shows the same calibrated value. A new unit has gain 1000000 and offset 0 on all channels.
 
 ## 2. Channels
 
@@ -35,10 +35,10 @@ The calculation uses 64-bit integer arithmetic. The calibration is applied insid
 
 Notes on the raw values:
 
-- ADC readings are averages of 16 conversions, scaled with `CFG_ADC_VREF_MV` (3400 mV, measured during bring-up). An error of this reference is a gain error and is removed by the gain coefficient. The two currents (channels 2 and 3) are averages of 1024 conversions, read in turn with the reference in one ADC start (about 30 ms).
+- ADC readings are averages of 16 conversions, scaled with `CFG_ADC_VREF_MV` (3400 mV, measured during bring-up). An error of this reference is a gain error, which the gain coefficient removes. The two currents (channels 2 and 3) are averages of 1024 conversions, read in turn with the reference in one ADC start (about 30 ms).
 - The 1.25 V reference of the INA190A1 amplifiers is measured in every cycle and subtracted before the calibration is applied.
 - The 500 mA added to the USB-A current is the board-specific correction `CFG_PAC_CURRENT_OFFSET_MA` for the series resistors in the PAC1720 sense lines (measured during bring-up). The USB-A current is 0 while the port is switched off.
-- Calibrated voltages are not allowed to become negative; a negative result is reported as 0.
+- A negative calibrated voltage is reported as 0.
 
 Derived values use the calibrated values: `in.power` = `in.voltage` x `in.current`, `usba.power` = voltage x current, `can.power` = `in.voltage` x `can.current`.
 
@@ -87,7 +87,7 @@ Example for the supply voltage: `ref1` = 16000 mV gives `raw1` = 15890; `ref2` =
 
 ### One-point calibration
 
-Where only one reference point is available: for a voltage channel set offset 0 and gain = ref x 1000000 / raw; for a zero correction of a current channel leave the gain and set offset = -raw with no current flowing.
+Use this where only one reference point is available. For a voltage channel, set offset 0 and gain = ref x 1000000 / raw. For a zero correction of a current channel, leave the gain and set offset = -raw with no current flowing.
 
 ### Suggested reference points
 
@@ -100,7 +100,7 @@ Where only one reference point is available: for a voltage channel set offset 0 
 | USB-A voltage | - | port on, no load, measured at the connector (one point) |
 | USB-A current | port on, no load | known load |
 
-The reference points are suggestions; they are not derived from a measured error budget of the board.
+The reference points are suggestions. They are not derived from a measured error budget of the board.
 
 ## 5. Storage
 
@@ -112,7 +112,7 @@ The reference points are suggestions; they are not derived from a measured error
 - Active coefficients are stored with the configuration (2 s after the last change, or at once with `sys.save`).
 - **Save as factory calibration** (manufacturing step): calibrate, verify, then `mfg calstore`. The command writes the active coefficients into the factory calibration record.
 - **Restore factory calibration**: `cal.restore_factory` on any interface, and automatically as part of a factory reset. A unit without a factory calibration gets gain 1000000 and offset 0.
-- Coefficients found outside their range in a loaded record are not used; the channel runs with gain 1000000 and offset 0.
+- Coefficients found outside their range in a loaded record are not used. The channel runs with gain 1000000 and offset 0.
 
 Record layout: EEPROM memory map, sections 5 and 7.
 

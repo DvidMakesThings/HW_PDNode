@@ -32,7 +32,7 @@
 | TP1305 | `+3.3V` | C176+ / L7 output | MCU, I/O and I2C supply | PAD |
 | TP1306 | `+5V` | C187+ / L8 output | CAN transceiver and USB-A supply | PAD |
 | TP1307 | `+2V5` | IC25 LM4050 cathode | Reference precursor, nominal 2.5 V | PAD |
-| TP1308 | `+1V25_REF` | IC27B output / IC26 REF | Current measurement offset reference | PAD |
+| TP1308 | `+1V25_REF` | IC27 output / IC26 REF | Current measurement offset reference | PAD |
 | TP1309 | `PG_3V3` | IC23 PGOOD / R192 | 3.3 V good state | PAD |
 | TP1310 | `PG_5V` | IC28 PGOOD / R212 | 5 V good state | PAD |
 | TP1311 | `PGOOD_COMBINED` | IC24 output / R198 | Combined power-ready condition | PAD |

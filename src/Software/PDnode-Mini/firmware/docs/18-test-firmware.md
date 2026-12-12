@@ -6,7 +6,7 @@ Specification: section 20. Code: `firmware/test/test_main.c`. Partition, build a
 
 ## 1. What it is
 
-A second firmware in its own flash partition (0x080D8000, 160 KB). It is built from the same sources as the application and uses the same drivers and board support; `test_main.c` takes the place of the application layer. It runs two tasks: the USB device stack and the test console. Network, web server, SNMP, CAN protocol, parameter registry and the configuration service are not started.
+A second firmware in its own flash partition (0x080D8000, 160 KB). It is built from the same sources as the application and uses the same drivers and board support. `test_main.c` takes the place of the application layer. It runs two tasks: the USB device stack and the test console. Network, web server, SNMP, CAN protocol, parameter registry and the configuration service are not started.
 
 It is programmed through SWD only (`tools/build.py flash`, or `--image test`). A firmware update of the application does not write it.
 
@@ -14,7 +14,7 @@ It is programmed through SWD only (`tools/build.py flash`, or `--image test`). A
 
 | Step | Action |
 |---|---|
-| Enter | On the USB console of the application: `testmode PDNM-HARDWARE-TEST <password>`. The activation string is `CFG_TEST_MODE_MAGIC`; the password is the one of the web interface. The command is refused when no password has been set or the password is wrong: the activation string alone gives no access (specification 20.6) |
+| Enter | On the USB console of the application: `testmode PDNM-HARDWARE-TEST <password>`. The activation string is `CFG_TEST_MODE_MAGIC`. The password is the one of the web interface. The command is refused when no password has been set or the password is wrong: the activation string alone gives no access (specification 20.6) |
 | | The application stores the request in the boot request word and resets the MCU. The bootloader clears the request and starts the test firmware. The request is valid for one start |
 | Leave | `exit` on the console of the test firmware: all outputs are set to their safe state and the MCU is reset. The bootloader starts the application |
 | Reset or power cycle in test mode | The application starts: it is the default boot target |
@@ -42,7 +42,7 @@ USB CDC on the management port, the same port as the console of the application.
 | `reg tca <mask>` | Select channels of the TCA9548A |
 | `meas [count] [period ms]` | Continuous acquisition of the supply measurements |
 | `out gpio <signal> 0|1` | Drive an MCU output signal |
-| `out pd <port> 0|1` | Switch the enable signal of a USB-C PD port |
+| `out pd <port> 0|1` | Switch the enable signal of a PD port |
 | `out hb <permille>` | Brightness of the heartbeat LED |
 | `init` | Reset the I2C switch and initialise the port expander again |
 | `exit` | Outputs to their safe state, restart into the application |
@@ -54,7 +54,7 @@ RESULT <test> PASS|FAIL|ERROR [text]
 SUMMARY passed=<n> failed=<n>
 ```
 
-`ERROR` means that the test could not be carried out (for example `not authorised`); `FAIL` that it was carried out and the hardware did not answer as expected.
+`ERROR` means that the test could not be carried out (for example `not authorised`). `FAIL` means that it was carried out and the hardware did not answer as expected.
 
 ## 4. Tests
 
@@ -74,7 +74,7 @@ SUMMARY passed=<n> failed=<n>
 | `canterm` | yes | CAN termination control | |
 | `cansupply` | yes | CAN connector supply: control and current monitoring | |
 | `cdc` | yes | USB serial port: the command arrived over it | |
-| `msc` | yes | USB host port with a memory stick | Host and device role share one controller. The stick is mounted while no host is attached to the management port; the result is read after the host is attached again |
+| `msc` | yes | USB host port with a memory stick | Host and device role share one controller. The stick is mounted while no host is attached to the management port. The result is read after the host is attached again |
 | `gpio` | yes | MCU signals: every level printed; the supply monitor input has to be active | |
 | `tim2` | yes | Heartbeat PWM: off, half and full brightness for one second each | Judged by the operator |
 | `eeprom-write` | no | Two patterns written and read back, region set to FFh afterwards | Needs `auth`; test region only |
@@ -97,9 +97,9 @@ Specification 20.6.
 
 | No. | Limit |
 |---:|---|
-| 1 | No Ethernet frame test. The test firmware does not contain the network stack; `phy` tests the management interface of the PHY and the link status, not the data path |
+| 1 | No Ethernet frame test. The test firmware does not contain the network stack. `phy` tests the management interface of the PHY and the link status, not the data path |
 | 2 | `can` cannot pass without a second node on the bus |
 | 3 | `msc` needs the operator to change the cabling: stick in, host away, host back |
 | 4 | `tim2` and the indicator outputs are judged by the operator; the firmware cannot measure light |
 | 5 | The test firmware starts the watchdog only in the test `wdg` |
-| 6 | The activation string `PDNM-HARDWARE-TEST`, the test region of the EEPROM and the test sector of the external flash are values chosen during implementation; the specification asks for them without naming them |
+| 6 | The activation string `PDNM-HARDWARE-TEST`, the test region of the EEPROM and the test sector of the external flash are values chosen during implementation. The specification asks for them without naming them |

@@ -112,12 +112,13 @@ def main():
         page.goto("http://pdnode.test/")
         page.wait_for_function("typeof historyChannels !== 'undefined' && historyChannels.every(c => c.records.length === 300)")
         assert page.locator("canvas").count() == 6
-        assert page.locator("#dpd1A").inner_text() == "--"
-        assert page.locator("#dpd1W").inner_text() == "--"
+        assert page.locator("#dpd1A").inner_text() == "--" and page.locator("#dpd1A").is_hidden()
+        assert page.locator("#dpd1W").inner_text() == "--" and page.locator("#dpd1W").is_hidden()
         assert page.locator("#dpd1CA").inner_text() == "3.00"
-        assert page.get_by_text("Per-port current and power: not measured on this hardware revision.").count() == 4
+        assert page.locator("#dusba1A").is_visible()
+        assert page.get_by_text("not measured on this hardware revision").count() == 0
         assert page.get_by_text("axis").count() == 0
-        print("PASS six port graphs, PD current box stays unavailable, measured/negotiated values")
+        print("PASS six port graphs, PD current/power not shown while not measured, measured/negotiated values")
         sidebar = page.locator("#sidebar")
         assert page.locator("main").get_by_text("Supply input", exact=True).count() == 0
         assert sidebar.locator("#sInV").inner_text() != "-" and sidebar.locator("#sInS").inner_text() == "normal"
@@ -139,7 +140,7 @@ def main():
         assert page.evaluate("historyChannels.slice(0,4).every(c => c.records.every(r => r[3] === null && r[4] === null))")
         colored = page.evaluate("""() => {
           const canvas = document.getElementById('history4');
-          const pixels = canvas.getContext('2d').getImageData(55,20,canvas.width-110,115).data;
+          const pixels = canvas.getContext('2d').getImageData(55,0,canvas.width-110,canvas.height-18).data;
           let blue=0, orange=0;
           for(let i=0;i<pixels.length;i+=4){
             if(pixels[i+2]>pixels[i]*1.3 && pixels[i+3]>100) blue++;
@@ -149,15 +150,25 @@ def main():
         }""")
         assert min(colored) > 100, colored
         def line_colours(channel):
+            """!
+            @brief  Count the pixels of a graph drawn in the current colour and in the total-current colour of the
+                    style sheet (--g-amp, --g-total), so the check follows the light and the dark colour set.
+            @param  channel  Graph channel number.
+            @return [pixels in the current colour, pixels in the total-current colour].
+            """
             return page.evaluate("""(channel) => {
+              const parse = name => { const hex = historyColour(name).replace('#', '');
+                return [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16)); };
+              const near = (pixel, colour) => colour.every((value, i) => Math.abs(pixel[i] - value) < 40);
+              const amp = parse('--g-amp'), total = parse('--g-total');
               const canvas = document.getElementById('history' + channel);
-              const pixels = canvas.getContext('2d').getImageData(55,20,canvas.width-110,115).data;
+              const pixels = canvas.getContext('2d').getImageData(55,0,canvas.width-110,canvas.height-18).data;
               let orange=0, red=0;
               for(let i=0;i<pixels.length;i+=4){
-                const [r,g,b,a] = [pixels[i],pixels[i+1],pixels[i+2],pixels[i+3]];
-                if (a < 100 || r < 200) continue;
-                if (g > 150 && b < 140) orange++;
-                if (g < 130 && b > 80 && b < 160) red++;
+                const pixel = [pixels[i],pixels[i+1],pixels[i+2]];
+                if (pixels[i+3] < 200) continue;
+                if (near(pixel, amp)) orange++;
+                if (near(pixel, total)) red++;
               }
               return [orange, red];
             }""", channel)
@@ -178,30 +189,31 @@ def main():
         params["pd.measured_current"][1] = 0
         params["pd.measured_power"][1] = 0
         page.evaluate("refresh()")
-        page.wait_for_function("document.getElementById('historyStatus1').textContent === 'Port off: nothing logged'")
+        page.wait_for_function("historyChannels[1].records.length === 0 && historyChannels[0].records.length === 300")
+        page.wait_for_function("[...Array(6).keys()].every(c => byId('historyStatus' + c).textContent === '')")
         assert [page.locator(f"#dpd2{field}").inner_text() for field in "VAW"] == ["0.00", "0.00", "0.0"]
-        assert page.evaluate("historyChannels[1].records.length === 0 && historyChannels[0].records.length === 300")
         params["pd.enable"][1] = 1
         params["pd.state"][1] = 1
         page.evaluate("refresh()")
-        page.wait_for_function("document.getElementById('historyStatus1').textContent !== 'Port off: nothing logged'")
+        page.wait_for_timeout(1500)
         assert page.evaluate("historyChannels[1].records.length === 0")
         print("PASS a port that is off shows 0, clears its graph, and old samples do not return when it is on again")
         history_down[0] = True
         page.evaluate("refresh()")
-        page.wait_for_function("document.getElementById('historyStatus0').textContent.startsWith('Connection interrupted')")
+        page.wait_for_function("byId('historyNote').textContent.startsWith('Connection interrupted')")
+        assert page.evaluate("[...Array(6).keys()].every(c => byId('historyStatus' + c).textContent === '')")
         assert page.evaluate("historyChannels.every((c, i) => (i == 1 || c.records.length === 300) && c.cursor > 0)")
         page.evaluate("historyDraw(4)")
         assert page.evaluate("""() => {
           const canvas = document.getElementById('history4');
-          const pixels = canvas.getContext('2d').getImageData(55,20,canvas.width-110,115).data;
+          const pixels = canvas.getContext('2d').getImageData(55,0,canvas.width-110,canvas.height-18).data;
           let blue = 0;
           for (let i = 0; i < pixels.length; i += 4) if (pixels[i+2] > pixels[i]*1.3 && pixels[i+3] > 100) blue++;
           return blue > 100;
         }""")
         history_down[0] = False
         page.evaluate("refresh()")
-        page.wait_for_function("document.getElementById('historyStatus0').textContent === '1-second samples'")
+        page.wait_for_function("byId('historyNote').textContent === ''")
         assert page.evaluate("historyChannels.every((c, i) => i == 1 || c.records.length === 300)")
         print("PASS an interrupted connection keeps the graphs and resumes from the last cursor")
         downloads = []
@@ -238,7 +250,7 @@ def main():
         dialogs = []
         page.on("dialog", lambda dialog: (dialogs.append(dialog.message), dialog.accept()))
         page.locator("#sClear").click()
-        page.wait_for_function("document.getElementById('historyStatus0').textContent === 'Clearing the history...'")
+        page.wait_for_function("byId('historyNote').textContent === 'Clearing the history...'")
         assert dialogs and "Erase the measurement history" in dialogs[0]
         assert any("sys.clear_meas_history=1" in write for write in writes)
         assert page.evaluate("historyChannels.every(c => c.records.length === 0 && c.cursor === 0)")
@@ -259,6 +271,17 @@ def main():
             page.screenshot(path=str(screenshots / "outputs-mobile.png"), full_page=True)
         assert not errors, errors
         print("PASS mobile layout has no horizontal overflow; browser has no script errors")
+        start = page.evaluate("themeCurrent()")
+        other = "light" if start == "dark" else "dark"
+        page.locator("#theme").click()
+        assert page.evaluate("document.documentElement.dataset.theme") == other
+        assert page.evaluate("localStorage.getItem('pdnmTheme')") == other
+        page.reload()
+        page.wait_for_function("typeof themeCurrent === 'function'")
+        assert page.evaluate("themeCurrent()") == other
+        assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == other
+        assert not errors, errors
+        print("PASS the sun/moon button switches the colour set and the browser keeps the choice")
         browser.close()
 
 

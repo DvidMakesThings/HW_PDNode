@@ -12,13 +12,13 @@ Standard 11-bit identifiers. `node` is the parameter `can.node_id` (1..127, defa
 | 0x180 + node | device -> controller | Response |
 | 0x200 + node | device -> all | Status broadcast, every `can.status_period` ms (default 1000, 0 = off) |
 
-The base identifiers are `CFG_CAN_ID_*_BASE` in `CONFIG.h`. Requests are accepted as Classic CAN and as CAN FD frames. Responses and the broadcast use Classic CAN, or CAN FD when `can.tx_fd` = 1; CAN FD frames are sent with bit-rate switching when `can.tx_brs` = 1 (default) and without it otherwise.
+The base identifiers are `CFG_CAN_ID_*_BASE` in `CONFIG.h`. Requests are accepted as Classic CAN and as CAN FD frames. Responses and the broadcast use Classic CAN, or CAN FD when `can.tx_fd` = 1. CAN FD frames are sent with bit-rate switching when `can.tx_brs` = 1 (default) and without it otherwise.
 
-Every request is answered with exactly one response. Multi-byte numbers are little endian.
+The device answers every request with exactly one response. Multi-byte numbers are little endian.
 
 ## 2. Parameter access
 
-Group, item and instance address a parameter of the registry; see [parameter-reference.md](parameter-reference.md). Instance is 0 for single values and the port, slot or channel number otherwise.
+Group, item and instance address a parameter of the registry, see [parameter-reference.md](parameter-reference.md). Instance is 0 for single values and the port, slot or channel number otherwise.
 
 ### Requests
 
@@ -31,7 +31,7 @@ Group, item and instance address a parameter of the registry; see [parameter-ref
 | 4 | - | value, byte 0 | offset | offset |
 | 5.. | - | value, bytes 1..3 | - | characters |
 
-Numbers, booleans and IPv4 addresses are four bytes (IPv4: first octet first). A SET request has 8 data bytes; a shorter one is answered with status 4. An unknown command is answered with status 3. In a CAN FD frame the text of a SET_TEXT piece ends at the first zero byte, so frame padding is not taken as text.
+Numbers, booleans and IPv4 addresses are four bytes (IPv4: first octet first). A SET request has 8 data bytes. The device answers a shorter one with status 4 and an unknown command with status 3. In a CAN FD frame the text of a SET_TEXT piece ends at the first zero byte, so frame padding is not taken as text.
 
 ### Response
 
@@ -43,14 +43,14 @@ Numbers, booleans and IPv4 addresses are four bytes (IPv4: first octet first). A
 | 3 | item |
 | 4.. | GET: value, 4 bytes. GET_TEXT: characters starting at the offset |
 
-Status 6 answers a GET of a parameter that has no value at present, for example a value of a USB-PD controller that does not answer or the measured current of a USB-C PD port. The value bytes of such a response are 0 and have no meaning; a value is only valid with status 0.
+Status 6 answers a GET of a parameter that has no value at present, for example a value of a USB-PD controller that does not answer or the measured current of a PD port. The value bytes of such a response are 0 and have no meaning. A value is only valid with status 0.
 
 ### Text parameters
 
 Text is transferred in pieces.
 
 - GET_TEXT returns up to 4 characters per Classic frame (60 per CAN FD frame) starting at the requested offset. A piece shorter than that ends the text.
-- SET_TEXT sends pieces of up to 3 characters per Classic frame (59 per CAN FD frame) in ascending offset order. A piece that does not fill its frame completes the text and writes the parameter; a text whose length is a multiple of the piece size is completed by an empty piece.
+- SET_TEXT sends pieces of up to 3 characters per Classic frame (59 per CAN FD frame) in ascending offset order. A piece that does not fill its frame completes the text and writes the parameter. An empty piece completes a text whose length is a multiple of the piece size.
 
 ### Example
 
@@ -80,7 +80,7 @@ response  ID 0x181   81 00 02 01 5C 46 00 00
 | 6 | `pd.enable`, bit 0 = port 1 |
 | 7 | `pd.attached`, bit 0 = port 1; 0 for a port whose controller does not answer |
 
-A measured voltage of 65535 mV or more is sent as 65534, a current of -32768 mA or less as -32767, so that a measurement cannot be taken for the marker.
+A measured voltage of 65535 mV or more is sent as 65534, a current of -32768 mA or less as -32767, so that a measurement is not mistaken for the marker.
 
 ## 4. Firmware transfer
 
@@ -107,7 +107,7 @@ Rules:
 
 - The sequence number starts at 0 after FW_BEGIN and is incremented with every accepted FW_DATA frame, modulo 256.
 - The sender waits for the response before it sends the next frame. A response can take up to 3 s while the flash is being erased.
-- A FW_DATA frame with an unexpected sequence number is not taken (result 11). The expected number in the response shows whether the previous frame has to be repeated or was already accepted.
+- The device rejects a FW_DATA frame with an unexpected sequence number (result 11). The expected number in the response shows whether the previous frame has to be repeated or was already accepted.
 - Data is collected into blocks of 256 bytes before it is written to the flash.
 - FW_END checks size, header and CRC of the stored image. Only then is the image available for installation.
 - A transfer without a frame for 10 s (`CFG_CAN_FW_TIMEOUT_MS`) is aborted. An aborted or rejected transfer leaves no installable image in the download slot.
@@ -125,15 +125,15 @@ Rules:
 | Bit rates and sample points in use | `can.active_nominal_bitrate`, `can.active_data_bitrate`, `can.nominal_sample_point`, `can.data_sample_point` | - |
 | Error state and counters | `can.bus_off`, `can.error_passive`, `can.error_warning`, `can.tx_errors`, `can.rx_errors`, `can.recoveries`, `can.rx_dropped` | - |
 
-**Device detection**: a CAN device counts as detected while frames are received from the bus; `can.peer` returns to 0 when no frame has arrived for 3 s (`CFG_CAN_PEER_TIMEOUT_MS`). Any valid frame counts, also frames that are not addressed to this unit.
+**Device detection**: a CAN device counts as detected while frames are received from the bus. `can.peer` returns to 0 when no frame has arrived for 3 s (`CFG_CAN_PEER_TIMEOUT_MS`). Any valid frame counts, including frames that are not addressed to this unit.
 
 **Connector indicator** (`CAN_LINKDET`, active high): on while a device is detected; blinking with 500 ms on / 500 ms off while the connector supply is on and no device is detected; otherwise off. The signal is not connected on hardware revision 1.0.0.
 
-**Bus-off**: reported as health flag `can_bus_off` and `can.bus_off`; the firmware restarts the controller, which rejoins the bus after the recovery sequence. `can.recoveries` counts the restarts.
+**Bus-off**: reported as health flag `can_bus_off` and `can.bus_off`. The firmware restarts the controller, which rejoins the bus after the recovery sequence. `can.recoveries` counts the restarts.
 
-**Bit rates**: a bit rate is accepted when the firmware finds a bit timing that gives it exactly at the kernel clock of the FDCAN (144 MHz in the current project); the nominal rate is limited to 1 Mbit/s, the data rate to 8 Mbit/s and must not be below the nominal rate. A change is stored and used at the next start, because the HAL accepts a new bit timing only before the controller is started; `sys.restart_required` is 1 until then. This behaviour is accepted. All nodes of a bus must use the same rates: after the change this unit cannot be reached with the old rates. When a stored rate cannot be set at the start, the generated timing is used, `can.bitrate_fallback` is 1 and the event log holds a message.
+**Bit rates**: the firmware accepts a bit rate when it finds a bit timing that gives the rate exactly at the kernel clock of the FDCAN (144 MHz in the current project). The nominal rate is limited to 1 Mbit/s. The data rate is limited to 8 Mbit/s and must not be below the nominal rate. A change is stored and used at the next start, because the HAL accepts a new bit timing only before the controller is started. `sys.restart_required` is 1 until then. This behaviour is accepted. All nodes of a bus must use the same rates: after the change this unit cannot be reached with the old rates. When a stored rate cannot be set at the start, the firmware uses the generated timing, sets `can.bitrate_fallback` to 1 and writes a message to the event log.
 
-Operating ranges and their state of validation. Nothing has been run on the hardware; "calculated" means that the bit timing is covered by the PC-side test of `bsp_can_timing`.
+Operating ranges and their state of validation. Nothing has been run on the hardware. "Calculated" means that the bit timing is covered by the PC-side test of `bsp_can_timing`.
 
 | Range | State |
 |---|---|

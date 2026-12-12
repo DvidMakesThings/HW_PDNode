@@ -100,7 +100,7 @@ invalid value
 
 ## 5. Use from scripts
 
-Send one command per line and read until the next prompt `> `. The echo of the command is the first line of the answer. Values are plain decimal integers in the unit given by the parameter reference, so no locale handling is needed. A line with ` : ` in place of ` = ` carries no value; a script must not take it as 0.
+Send one command per line and read until the next prompt `> `. The echo of the command is the first line of the answer. Values are plain decimal integers in the unit given by the parameter reference, so no locale handling is needed. A line with ` : ` in place of ` = ` carries no value. A script must not take it as 0.
 
 ## 6. Recovery of the web interface password
 

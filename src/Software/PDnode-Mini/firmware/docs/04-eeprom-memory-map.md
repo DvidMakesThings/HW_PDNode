@@ -31,11 +31,11 @@ The firmware never writes to the reserved regions. The application never writes 
 | 4 | 4 | version | 1 |
 | 8 | 4 | crc | CRC of bytes 0..7 |
 
-Written when the EEPROM holds no valid header. A valid header with another version is reported in the event log; the records are still loaded by their own magic, version and CRC.
+The firmware writes the header when the EEPROM holds no valid header. A valid header with another version is reported in the event log. The records are still loaded by their own magic, version and CRC.
 
 ## 3. Record format
 
-Every region with two copies holds one record. The two copies alternate: a write replaces the older copy and is read back, the newest valid copy is used at start-up. A write interrupted by a power loss therefore leaves the previous record intact.
+Every region with two copies holds one record. The two copies alternate: a write replaces the older copy and is read back. At start-up the firmware uses the newest valid copy. A write interrupted by a power loss therefore leaves the previous record intact.
 
 | Offset | Size | Field | Content |
 |---:|---:|---|---|
@@ -48,7 +48,7 @@ Every region with two copies holds one record. The two copies alternate: a write
 
 A copy is valid when magic and CRC match and the version is not higher than the firmware knows.
 
-Layout changes: a payload only grows at its end and its version is incremented. A record written by an older firmware is shorter; it is loaded and the members it does not contain keep their defaults. No conversion step is needed after a firmware update.
+Layout changes: a payload only grows at its end and its version is incremented. A record written by an older firmware is shorter. It is loaded, and the members it does not contain keep their defaults. No conversion step is needed after a firmware update.
 
 | Record | Magic | Version | Payload size |
 |---|---|---:|---:|
@@ -66,20 +66,20 @@ Layout changes: a payload only grows at its end and its version is incremented. 
 | 32 | 6 | bytes | MAC address | created at the first start | `02:50:44` and the six digits of the serial number in BCD |
 | 38 | 2 | bytes | Reserved | 0 | 0 |
 
-At the first start, and whenever no valid record is found, the record is created: the serial number is the CRC-32 of the 96-bit unique ID of the MCU modulo 1000000, written as `SN` and six decimal digits with leading zeros. The MAC address is the locally administered address `02:50:44` followed by the six digits in BCD: `SN123456` gives `02:50:44:12:34:56`. The same MCU always gives the same record. The record is not touched by a factory reset or by a firmware update. Two units can get the same number (one million numbers); the number is not checked against other units.
+At the first start, and whenever no valid record is found, the firmware creates the record. The serial number is the CRC-32 of the 96-bit unique ID of the MCU modulo 1000000, written as `SN` and six decimal digits with leading zeros. The MAC address is the locally administered address `02:50:44` followed by the six digits in BCD: `SN123456` gives `02:50:44:12:34:56`. The same MCU always gives the same record. A factory reset or a firmware update does not touch the record. Two units can get the same number (one million numbers). The number is not checked against other units.
 
 The Ethernet controller gets the stored MAC address before the network interface is added. Not verified on the board.
 
 ## 5. Factory calibration (payload 96 bytes)
 
-Twelve channels, 8 bytes each, in the order of the calibration channels (see Calibration specification). A record of version 1 holds the first eight channels (64 bytes); it is loaded and the channels 9 to 12 (PD port voltages) get gain 1, offset 0:
+Twelve channels, 8 bytes each, in the order of the calibration channels (see Calibration specification):
 
 | Offset in channel | Size | Type | Field | Valid range |
 |---:|---:|---|---|---|
 | 0 | 4 | i32 | Gain in ppm | 500000..2000000 |
 | 4 | 4 | i32 | Offset in mV or mA | -100000..100000 |
 
-A record with a coefficient outside the range is treated as absent.
+A record of version 1 holds the first eight channels (64 bytes). It is loaded, and the channels 9 to 12 (PD port voltages) get gain 1, offset 0. A record with a coefficient outside the range is treated as absent.
 
 ## 6. Authentication (payload 56 bytes)
 
@@ -96,7 +96,7 @@ The password itself is never stored. The record is independent of the user confi
 
 ## 7. User configuration (payload 944 bytes)
 
-Structure `settings_t` in `firmware/services/settings/settings.h`. Defaults: `CONFIG.h` part A. The record with payload and frame is 960 bytes of the 1024 bytes of a copy; the work buffer of the storage code (`CFG_NVM_RECORD_MAX_BYTES`) is 1024 bytes.
+Structure `settings_t` in `firmware/services/settings/settings.h`. Defaults: `CONFIG.h` part A. The record with payload and frame is 960 bytes of the 1024 bytes of a copy. The work buffer of the storage code (`CFG_NVM_RECORD_MAX_BYTES`) is 1024 bytes.
 
 Layout version 1 (offsets 0 to 363):
 
@@ -123,7 +123,7 @@ Layout version 1 (offsets 0 to 363):
 | 268 | 2 x 16 | text | Names of USB-A ports 1..2 | "USBA-Portn" | 0..15 characters each |
 | 300 | 8 x 8 | i32 pairs | Active calibration: gain (ppm), offset per channel | 1000000, 0 | as factory calibration |
 
-Layout version 2 adds the offsets 364 to 599. A record of version 1 is loaded as it is and these members get their defaults:
+Layout version 2 adds the offsets 364 to 599:
 
 | Offset | Size | Type | Field | Default | Valid range |
 |---:|---:|---|---|---|---|
@@ -160,7 +160,7 @@ Layout version 3 adds the offsets 600 to 751:
 | 634 | 2 x 1 | u8 | Largest number of automatic retries of USB-A ports 1..2 | `CFG_FAULT_RETRY_LIMIT_DEFAULT` | 0..255 |
 | 636 | 2 x 2 | u16 | Retry delay of USB-A ports 1..2 in s | `CFG_FAULT_RETRY_DELAY_DEFAULT_S` | 1..`CFG_FAULT_RETRY_DELAY_MAX_S` |
 | 640 | 8 x 1 | u8 | Protection mode of PD ports 1..8 | 0 | 0 factory settings of the controller, 1 stored settings |
-| 648 | 8 x 13 | u8 | Stored protection settings of PD ports 1..8 as register codes (see Hardware drivers) | factory values of the controller | per field, see `pd.prot_*` |
+| 648 | 8 x 13 | u8 | Stored protection settings of PD ports 1..8 as register codes (see Hardware drivers) | datasheet defaults (`mpq4242_protection_default()`) | per field, see `pd.prot_*` |
 
 Layout version 4 adds the offsets 752 to 911, the profile library:
 
@@ -176,16 +176,23 @@ Layout version 5 adds the offsets 912 to 943:
 |---|---:|---|---|---|---|
 | 912 | 4 x 8 | i32 pairs | Active calibration of the VBUS voltage of PD ports 1..4 (calibration channels 9 to 12): gain (ppm), offset (mV) | 1000000, 0 | as factory calibration |
 
-A record of an earlier version is loaded as it is and the members it does not contain get their defaults. Values that are still the default of an earlier firmware are replaced by the present default when the record is loaded; values the user chose are kept: port names "USB-C n" and "USB-A n"; USB-A warning limits that are exactly the power-on limits of the PAC1720 (39843 mV, 0 mV, 3970 mA, -4002 mA); library profile names "Profile 1" (becomes "Default") and "Profile 2" to "Profile 4" when no port follows them (removed). A port that follows a profile without a name uses its own table.
+When the firmware loads a record, it replaces values that are still the default of an earlier firmware by the present default. Values the user chose are kept. These old defaults are replaced:
 
-The USB-A sampling defaults are the power-on values of the PAC1720; the warning limit defaults are those of a USB 2.0 port (5 V +/-10 %, up to 0.7 A). The names and profiles of the ports 5 to 8 are stored but not used on this hardware, which has four USB-C PD ports.
+- port names "USB-C n" and "USB-A n"
+- USB-A warning limits that are exactly the power-on limits of the PAC1720 (39843 mV, 0 mV, 3970 mA, -4002 mA)
+- library profile name "Profile 1" (becomes "Default")
+- library profile names "Profile 2" to "Profile 4" when no port follows them (removed)
 
-Ranges are enforced by the parameter registry when a value is written; coefficients outside their range found in a loaded record are replaced by gain 1, offset 0.
+A port that follows a profile without a name uses its own table.
+
+The USB-A sampling defaults are the power-on values of the PAC1720. The warning limit defaults are those of a USB 2.0 port (5 V +/-10 %, up to 0.7 A). The names and profiles of the PD ports 5 to 8 are stored but not used on this hardware, which has four PD ports.
+
+The parameter registry enforces the ranges when a value is written. When a loaded record holds a coefficient outside its range, the firmware replaces it by gain 1, offset 0.
 
 ## 8. Write behaviour
 
 - A configuration change is written `CFG_SETTINGS_SAVE_DELAY_MS` (2 s) after the last change, so a series of changes causes one write. `sys.save` writes immediately.
-- The record is only written when it differs from the stored one. Measurements never cause a write.
+- The firmware writes the record only when it differs from the stored one. Measurements never cause a write.
 - A failed write or read-back sets the health flag `settings`; the configuration in RAM stays in effect.
 - No valid copy at start-up: the defaults are used and the health flag `settings` is set until the configuration has been stored.
 

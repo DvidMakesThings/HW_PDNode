@@ -13,7 +13,7 @@ The table holds 282 parameters. Every parameter is reachable on every interface 
 
 Instance n is 0 for single values and 1..count for per-port, per-slot and per-channel values.
 
-Access: **R** read only, **RW** read and write, **action** write only - the write triggers an operation and nothing is stored. Types: bool (0/1), u32, i32, text, IPv4.
+Access: **R** read only, **RW** read and write, **action** write only; the write triggers an operation and nothing is stored. Types: bool (0/1), u32, i32, text, IPv4.
 
 A readable value can be **not available**, for example a value of a USB-PD controller that does not answer. It is then not reported as 0: the web API delivers `null`, the command line and CAN the status "not available", SNMP `noSuchInstance`, and the Prometheus endpoint leaves the sample out. Values named "measured" come from a measurement on the board; values named "contract" are what a USB-PD controller reports for the negotiated contract.
 
@@ -52,9 +52,9 @@ A readable value can be **not available**, for example a value of a USB-PD contr
 | 27 | `sys.smbus_errors` | u32 | R | - |  |  | Failed transfers on I2C2 (SMBus of the PAC1720) since the start. |
 | 28 | `sys.watchdog` | bool | R | - |  |  | 1 = the firmware was built with the watchdog switched on (CFG_WATCHDOG_ENABLE). |
 | 29 | `sys.heap_size` | u32 | R | - | B |  | Size of the FreeRTOS heap. |
-| 30 | `sys.fault_detail` | text | R | 1..20 |  |  | Cause recorded the last time the health flag was set, for example which port and what happened ("PD-Port2 over-current"); kept after the flag is cleared; empty while no cause was recorded. Since the start; the instance is the bit number + 1. |
-| 31 | `sys.clear_fault_history` | bool | action | - |  | 0..1 | Write 1: clear the fault history (sys.health_history, sys.fault_count, sys.fault_set_time, sys.fault_clear_time, sys.fault_detail) of every flag that is not set; a flag that is set keeps its cause and setting time and counts once. |
-| 32 | `sys.clear_meas_history` | bool | action | - |  | 0..1 | Write 1: erase the measurement history of all ports and the supply input in the external flash (seven rings, block by block, in the background; see sys.meas_clearing). History reads answer busy meanwhile; logging continues afterwards in the running boot session. |
+| 30 | `sys.fault_detail` | text | R | 1..20 |  |  | Cause recorded the last time the health flag was set, for example which port and what happened ("PD-Port2 over-current"). Kept after the flag is cleared. Empty while no cause was recorded. Since the start; the instance is the bit number + 1. |
+| 31 | `sys.clear_fault_history` | bool | action | - |  | 0..1 | Write 1: clear the fault history of every flag that is not set. The fault history is sys.health_history, sys.fault_count, sys.fault_set_time, sys.fault_clear_time and sys.fault_detail. A flag that is set keeps its cause and setting time and counts once. |
+| 32 | `sys.clear_meas_history` | bool | action | - |  | 0..1 | Write 1: erase the measurement history of all ports and the supply input in the external flash. The firmware erases the seven rings block by block in the background (see sys.meas_clearing). History reads answer busy meanwhile; logging continues afterwards in the running boot session. |
 | 33 | `sys.meas_clearing` | bool | R | - |  |  | 1 = the measurement history is being cleared (sys.clear_meas_history). |
 
 ### Group 2 - Supply input (`in.`)
@@ -75,13 +75,13 @@ A readable value can be **not available**, for example a value of a USB-PD contr
 | 2 | `pd.enable` | bool | RW | 1..4 |  | 0..1 | Output enable of the port. Stored. |
 | 3 | `pd.present` | bool | R | 1..4 |  |  | 1 = the controller of the port has been identified since the start. |
 | 4 | `pd.attached` | bool | R | 1..4 |  |  | 1 = the controller reports an attached sink. |
-| 5 | `pd.measured_voltage` | u32 | R | 1..4 | mV |  | Measured: VBUS voltage of the port, taken by the ADC through the analog multiplexer. Not available before the first measurement. 0 while the output of the port is off (pd.enable 0 or held off after a fault). |
-| 6 | `pd.contract_power` | u32 | R | 1..4 | mW |  | Reported by the controller: power of the negotiated contract. Not a measurement. |
+| 5 | `pd.measured_voltage` | u32 | R | 1..4 | mV |  | Measured VBUS voltage of the port, taken by the ADC through the analog multiplexer. Not available before the first measurement. 0 while the output of the port is off (pd.enable 0 or held off after a fault). |
+| 6 | `pd.contract_power` | u32 | R | 1..4 | mW |  | Power of the negotiated contract, reported by the controller. Not a measurement. |
 | 7 | `pd.pdo` | u32 | R | 1..4 |  |  | Number of the selected power data object as reported by the controller, 0 = no contract. |
 | 8 | `pd.pps` | bool | R | 1..4 |  |  | 1 = the selected object is a programmable supply (PPS). |
-| 9 | `pd.fault` | bool | R | 1..4 |  |  | 1 = the controller reported a fault event in the last poll (STATUS1.FAULT: OCP, OTP or a pin shorted to the supply; the bit does not say which). See pd.fault_registers. |
+| 9 | `pd.fault` | bool | R | 1..4 |  |  | 1 = the controller reported a fault event (STATUS1.FAULT) in the last poll. The bit covers OCP, OTP and a pin shorted to the supply and does not say which. See pd.fault_registers. |
 | 10 | `pd.fault_events` | u32 | R | 1..4 |  |  | Number of polls in which the controller reported a fault, since the start. |
-| 11 | `pd.sink_max_current` | u32 | R | 1..4 | mA |  | Reported by the controller: current the sink asked for together with the capability mismatch bit. Not available without a mismatch. Not a measurement. |
+| 11 | `pd.sink_max_current` | u32 | R | 1..4 | mA |  | Current the sink asked for together with the capability mismatch bit, reported by the controller. Not available without a mismatch. Not a measurement. |
 | 12 | `pd.vout_register` | u32 | R | 1..4 | mV |  | Content of the output voltage register of the controller. A setting, not a measurement. |
 | 13 | `pd.comm_ok` | bool | R | 1..4 |  |  | 1 = the controller answered in the last poll. While 0, the values the controller reports are not available. |
 | 14 | `pd.current_limit` | bool | R | 1..4 |  |  | 1 = the controller reported constant-current limiting. |
@@ -107,34 +107,34 @@ A readable value can be **not available**, for example a value of a USB-PD contr
 | 34 | `pd.advertised_max_power` | u32 | R | 1..4 | mW |  | Largest voltage x current of the objects read back from the controller. |
 | 35 | `pd.profile_max_power` | u32 | R | 1..4 | mW |  | Largest voltage x current of the objects enabled in the stored profile. |
 | 36 | `pd.profile_modified` | bool | R | 1..4 |  |  | 1 = the stored mode or profile was changed and pd.profile_apply has not been written since. |
-| 37 | `pd.measured_current` | i32 | R | 1..4 | mA |  | Measured output current of the port. Always not available on hardware 1.0.0: there is no current sensor in the port outputs and the controller has no such register. 0 while the output of the port is off. |
-| 38 | `pd.measured_power` | u32 | R | 1..4 | mW |  | Measured output power of the port. Always not available on hardware 1.0.0. 0 while the output of the port is off. |
+| 37 | `pd.measured_current` | i32 | R | 1..4 | mA |  | Measured output current of the port. 0 while the output of the port is off. Not available on hardware 1.0.0 while the output is on: there is no current sensor in the port outputs and the controller has no such register. |
+| 38 | `pd.measured_power` | u32 | R | 1..4 | mW |  | Measured output power of the port. 0 while the output of the port is off. Not available on hardware 1.0.0 while the output is on. |
 | 39 | `pd.short_to_supply` | bool | R | 1..4 |  |  | 1 = the controller reports a connector pin shorted to the supply. |
 | 40 | `pd.pdo1_current` | u32 | RW | 1..4 | mA | 20..5000 | Current of object 1 in the stored profile. Stored. |
 | 41 | `pd.ntc_event` | bool | R | 1..4 |  |  | 1 = the controller reports an NTC event. |
 | 42 | `pd.input_low` | u32 | R | 1..4 |  |  | Input voltage flags of the controller: bit 0 below threshold 1, bit 1 below threshold 2. |
 | 43 | `pd.profile_source` | u32 | RW | 1..4 |  | 0..4 | Library profile the stored profile of the port follows, 1..pdlib.count; 0 = a table of its own. Writing n copies library profile n into the stored profile and sets pd.profile_mode to 1; it takes effect with pd.profile_apply. A profile that is not in use (empty pdlib.name) is refused. Changing an object of the port or pd.profile_copy sets it back to 0. Stored. |
-| 44 | `pd.pdo2_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 2 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 44 | `pd.pdo2_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 2 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 45 | `pd.pdo2_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 2 in the stored profile (PPS: highest voltage). Stored. |
 | 46 | `pd.pdo2_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 2 in the stored profile when it is a PPS object, otherwise 0. Stored. |
 | 47 | `pd.pdo2_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 2 in the stored profile. Stored. |
-| 48 | `pd.pdo3_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 3 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 48 | `pd.pdo3_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 3 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 49 | `pd.pdo3_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 3 in the stored profile (PPS: highest voltage). Stored. |
 | 50 | `pd.pdo3_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 3 in the stored profile when it is a PPS object, otherwise 0. Stored. |
 | 51 | `pd.pdo3_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 3 in the stored profile. Stored. |
-| 52 | `pd.pdo4_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 4 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 52 | `pd.pdo4_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 4 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 53 | `pd.pdo4_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 4 in the stored profile (PPS: highest voltage). Stored. |
 | 54 | `pd.pdo4_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 4 in the stored profile when it is a PPS object, otherwise 0. Stored. |
 | 55 | `pd.pdo4_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 4 in the stored profile. Stored. |
-| 56 | `pd.pdo5_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 5 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 56 | `pd.pdo5_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 5 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 57 | `pd.pdo5_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 5 in the stored profile (PPS: highest voltage). Stored. |
 | 58 | `pd.pdo5_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 5 in the stored profile when it is a PPS object, otherwise 0. Stored. |
 | 59 | `pd.pdo5_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 5 in the stored profile. Stored. |
-| 60 | `pd.pdo6_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 6 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 60 | `pd.pdo6_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 6 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 61 | `pd.pdo6_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 6 in the stored profile (PPS: highest voltage). Stored. |
 | 62 | `pd.pdo6_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 6 in the stored profile when it is a PPS object, otherwise 0. Stored. |
 | 63 | `pd.pdo6_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 6 in the stored profile. Stored. |
-| 64 | `pd.pdo7_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 7 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 64 | `pd.pdo7_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 7 in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 65 | `pd.pdo7_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 7 in the stored profile (PPS: highest voltage). Stored. |
 | 66 | `pd.pdo7_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 7 in the stored profile when it is a PPS object, otherwise 0. Stored. |
 | 67 | `pd.pdo7_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 7 in the stored profile. Stored. |
@@ -151,16 +151,16 @@ A readable value can be **not available**, for example a value of a USB-PD contr
 | 83 | `pd.fault_state` | u32 | R | 1..4 |  |  | Fault recovery state: 0 no fault action, 1 output off and waiting for the retry, 2 output off until the fault is cleared (latched). |
 | 84 | `pd.fault_retries` | u32 | R | 1..4 |  |  | Automatic retries since the retry counter was cleared. The counter is cleared with the fault and after 60 s without a fault. |
 | 85 | `pd.fault_clear` | bool | action | 1..4 |  | 0..1 | Write 1: clear the fault of the port; the output returns to the requested state. |
-| 86 | `pd.fault_registers` | text | R | 1..4 |  |  | Last poll that read STATUS1.FAULT, taken before the firmware reacts: STATUS1, STATUS2 and STATUS3 as read, STATUS1 and STATUS2 of the poll before, and the number of polls in a row with the fault bit, for example "S1 8C S2 08 S3 28, before 84 08, 1x". Not available while no fault was read since the start. |
+| 86 | `pd.fault_registers` | text | R | 1..4 |  |  | Status registers of the last poll that read STATUS1.FAULT, taken before the firmware reacts. Content: STATUS1, STATUS2 and STATUS3 as read, STATUS1 and STATUS2 of the poll before, and the number of polls in a row with the fault bit. Example: "S1 8C S2 08 S3 28, before 84 08, 1x". Not available while no fault was read since the start. |
 | 87 | `pd.fault_phase` | text | R | 1..4 |  |  | Phase of that fault: "no sink", "attach +<ms>, no contract", "negotiation, attach +<ms>", "PDO<a>>PDO<b> +<ms>" (the selected object changed <ms> before: VBUS moves to the new voltage) or "contract PDO<n> +<ms>". Timing resolution: the poll period. |
 | 88 | `pd.fault_vbus` | u32 | R | 1..4 | mV |  | VBUS measured in the poll that read the fault. |
 | 89 | `pd.fault_time` | u32 | R | 1..4 | s |  | Uptime at that fault. |
-| 90 | `pd.prot_mode` | u32 | RW | 1..4 |  | 0..1 | Protection settings of the controller: 0 the controller keeps the settings of its factory configuration, 1 the stored settings are written and checked every 2 s. Stored. After a change back to 0 the controller keeps the written values until it is restarted (pd.restart). |
+| 90 | `pd.prot_mode` | u32 | RW | 1..4 |  | 0..1 | Protection settings of the controller: 0 the controller keeps the settings of its factory configuration, 1 the firmware writes the stored settings and checks them every 2 s. Stored. After a change back to 0 the controller keeps the written values until it is restarted (pd.restart). |
 | 91 | `pd.prot_state` | u32 | R | 1..4 |  |  | 0 nothing written, 1 the controller holds the stored protection settings, 2 waiting for the controller, 3 writing failed. |
 | 92 | `pd.prot_copy` | bool | action | 1..4 |  | 0..1 | Write 1: copy the protection settings read from the controller into the stored settings. |
-| 93 | `pd.fault_setpoint` | text | R | 1..4 |  |  | Settings of the converter read in the poll of that fault: output voltage (VOUT_H/VOUT_L) and constant-current limit (IOUT_LIM, converted from the 10 mOhm the controller assumes to the fitted 12 mOhm shunt), and whether the controller ran the factory profile or the profile written by the firmware. |
+| 93 | `pd.fault_setpoint` | text | R | 1..4 |  |  | Settings of the converter read in the poll of that fault: output voltage (VOUT_H/VOUT_L), constant-current limit (IOUT_LIM) and whether the controller ran the factory profile or the profile written by the firmware. The current limit is converted from the 10 mOhm shunt the controller assumes to the fitted 12 mOhm shunt. |
 | 94 | `pd.hard_reset` | bool | action | 1..4 |  | 0..1 | Write 1: the controller sends a USB PD hard reset to the attached device, which then negotiates again. VBUS drops to 0 V for a short time. |
-| 95 | `pd.current_source` | u32 | R | - |  |  | Current the web interface shows in the graph of a port that is on, set at build time with CFG_PD_CURRENT_SOURCE: 0 the logged total supply input current of the unit as an extra line (no current measurement per port, hardware 1.0.0), 1 the measured current of the port (pd.measured_current). |
+| 95 | `pd.current_source` | u32 | R | - |  |  | Current the web interface shows in the graph of a port that is on; set at build time with CFG_PD_CURRENT_SOURCE. 0: the logged total supply input current of the unit as an extra line (hardware 1.0.0 has no current measurement per port). 1: the measured current of the port (pd.measured_current). |
 | 100 | `pd.prot_otp_threshold` | u32 | RW | 1..4 |  | 0..3 | Thermal shutdown threshold, OTP_THRESHOLD code: 0 = 155, 1 = 165, 2 = 175, 3 = 185 degC. Stored; written to the controller while pd.prot_mode is 1. |
 | 101 | `pd.prot_otw1_threshold` | u32 | RW | 1..4 |  | 0..7 | First temperature warning, OTW1_THRESHOLD code: 0 = off, 1..7 = 105..165 degC in steps of 10 degC. Stored; written to the controller while pd.prot_mode is 1. |
 | 102 | `pd.prot_otw2_threshold` | u32 | RW | 1..4 |  | 0..7 | Second temperature warning, OTW2_THRESHOLD code: 0 = off, 1..7 = 105..165 degC in steps of 10 degC. Stored; written to the controller while pd.prot_mode is 1. |
@@ -188,20 +188,20 @@ A readable value can be **not available**, for example a value of a USB-PD contr
 | 7 | `usba.name` | text | RW | 1..2 |  | 0..15 characters | Name of the port. Stored. |
 | 8 | `usba.state` | bool | R | 1..2 |  |  | Level of the enable output of the port read back from the pin, 1 = on. |
 | 9 | `usba.startup` | u32 | RW | 1..2 |  | 0..2 | State of the port after a start: 0 off, 1 on, 2 the state it had when it was last switched. Stored. |
-| 10 | `usba.limit_status` | u32 | R | 1..2 |  |  | Warning limits violated in the last poll, bit mask: 1 voltage high, 2 voltage low, 4 current high, 8 current low. Checked by the firmware on the reported voltage and current for the kinds enabled in usba.alert_enable, once the port has been on for CFG_USBA_LIMIT_SETTLE_MS (1 s); 0 while the port is off. |
+| 10 | `usba.limit_status` | u32 | R | 1..2 |  |  | Warning limits violated in the last poll, bit mask: 1 voltage high, 2 voltage low, 4 current high, 8 current low. The firmware checks the reported voltage and current for the kinds enabled in usba.alert_enable once the port has been on for CFG_USBA_LIMIT_SETTLE_MS (1 s). 0 while the port is off. |
 | 11 | `usba.limit_events` | u32 | R | 1..2 |  |  | Number of polls with a violated limit since the start. |
 | 12 | `usba.fault_events` | u32 | R | 1..2 |  |  | Number of times the power switch signalled a fault since the start. |
 | 13 | `usba.full_scale` | u32 | R | 1..2 | mA |  | Full scale of the current measurement with the range that is set in the PAC1720. |
 | 14 | `usba.age` | u32 | R | 1..2 | ms |  | Time since the port was measured. |
 | 15 | `usba.alert` | bool | R | - |  |  | 1 = the alert output of the PAC1720 is active. |
 | 16 | `usba.monitor_ok` | bool | R | - |  |  | 1 = the PAC1720 answers. |
-| 17 | `usba.config_applied` | bool | R | 1..2 |  |  | 1 = the stored monitor configuration of the port was written to the PAC1720 and read back. |
+| 17 | `usba.config_applied` | bool | R | 1..2 |  |  | 1 = the stored power monitor configuration of the port was written to the PAC1720 and read back. |
 | 18 | `usba.fault_state` | u32 | R | 1..2 |  |  | Fault recovery state: 0 no fault action, 1 output off and waiting for the retry, 2 output off until the fault is cleared (latched). |
 | 19 | `usba.fault_retries` | u32 | R | 1..2 |  |  | Automatic retries since the retry counter was cleared. The counter is cleared with the fault and after 60 s without a fault. |
-| 20 | `usba.voltage_high` | u32 | RW | 1..2 | mV | 0..40000 | Upper voltage limit of the monitor; default 5.5 V. Stored. |
-| 21 | `usba.voltage_low` | u32 | RW | 1..2 | mV | 0..40000 | Lower voltage limit of the monitor; default 4.5 V. Stored. |
-| 22 | `usba.current_high` | i32 | RW | 1..2 | mA | -4002..4002 | Upper current limit of the monitor for the reported current; default 0.7 A. The monitor compares its uncorrected reading, so the limit is written lowered by CFG_PAC_CURRENT_OFFSET_MA. Stored. |
-| 23 | `usba.current_low` | i32 | RW | 1..2 | mA | -4002..4002 | Lower current limit of the monitor for the reported current; default 0 A. Written to the monitor like usba.current_high. Stored. |
+| 20 | `usba.voltage_high` | u32 | RW | 1..2 | mV | 0..40000 | Upper voltage limit of the power monitor; default 5.5 V. Stored. |
+| 21 | `usba.voltage_low` | u32 | RW | 1..2 | mV | 0..40000 | Lower voltage limit of the power monitor; default 4.5 V. Stored. |
+| 22 | `usba.current_high` | i32 | RW | 1..2 | mA | -4002..4002 | Upper current limit of the power monitor for the reported current; default 0.7 A. The power monitor compares its uncorrected reading, so the firmware writes the limit lowered by CFG_PAC_CURRENT_OFFSET_MA. Stored. |
+| 23 | `usba.current_low` | i32 | RW | 1..2 | mA | -4002..4002 | Lower current limit of the power monitor for the reported current; default 0 A. Written to the power monitor like usba.current_high. Stored. |
 | 24 | `usba.alert_enable` | u32 | RW | 1..2 |  | 0..3 | Limits that drive the alert output: bit 0 voltage limits, bit 1 current limits. Stored. |
 | 25 | `usba.current_sample_time` | u32 | RW | 1..2 |  | 0..7 | Current sampling time, PAC1720 code: 0 = 2.5 ms, 1 = 5 ms, 2 = 10 ms, 3 = 20 ms, 4 = 40 ms, 5 = 80 ms, 6 = 160 ms, 7 = 320 ms. Stored. |
 | 26 | `usba.current_averaging` | u32 | RW | 1..2 |  | 0..3 | Current averaging, PAC1720 code: 0 = off, 1 = 2, 2 = 4, 3 = 8 samples. Stored. |
@@ -244,8 +244,8 @@ A readable value can be **not available**, for example a value of a USB-PD contr
 | 11 | `can.tx_frames` | u32 | R | - |  |  | Frames transmitted since the start. |
 | 12 | `can.peer` | bool | R | - |  |  | 1 = frames from another CAN device were received within the detection time. |
 | 13 | `can.power` | u32 | R | - | mW |  | Power of the CAN connector supply, calculated from supply voltage x CAN current. |
-| 14 | `can.nominal_bitrate` | u32 | RW | - | bit/s | 0..1000000 | Nominal bit rate, 0 = bit timing of the generated project. Stored; used after a restart. |
-| 15 | `can.data_bitrate` | u32 | RW | - | bit/s | 0..8000000 | Data bit rate of CAN FD frames, 0 = bit timing of the generated project. Stored; used after a restart. |
+| 14 | `can.nominal_bitrate` | u32 | RW | - | bit/s | 0..1000000 | Nominal bit rate, 0 = bit timing of the generated project. Stored; takes effect after a restart. |
+| 15 | `can.data_bitrate` | u32 | RW | - | bit/s | 0..8000000 | Data bit rate of CAN FD frames, 0 = bit timing of the generated project. Stored; takes effect after a restart. |
 | 16 | `can.active_nominal_bitrate` | u32 | R | - | bit/s |  | Nominal bit rate in use. |
 | 17 | `can.active_data_bitrate` | u32 | R | - | bit/s |  | Data bit rate in use. |
 | 18 | `can.supply_state` | bool | R | - |  |  | Level of the connector supply output read back from the pin, 1 = on. |
@@ -332,31 +332,31 @@ A readable value can be **not available**, for example a value of a USB-PD contr
 | Item | Name | Type | Access | Instances | Unit | Range | Description |
 |---:|---|---|---|---|---|---|---|
 | 1 | `pdlib.count` | u32 | R | - |  |  | Number of profiles in the profile library. |
-| 2 | `pdlib.name` | text | RW | 1..4 |  | 0..15 characters | Name of the library profile; empty = the profile is not in use. Writing a name to an unused profile adds it, writing an empty name removes it (ports that followed it keep its voltages as their own table, pd.profile_source 0). At first start only profile 1, "Default", exists. Stored. |
+| 2 | `pdlib.name` | text | RW | 1..4 |  | 0..15 characters | Name of the library profile; empty = the profile is not in use. Writing a name to an unused profile adds it; writing an empty name removes it. Ports that followed a removed profile keep its voltages as their own table (pd.profile_source 0). At first start only profile 1, "Default", exists. Stored. |
 | 3 | `pdlib.apply` | bool | action | 1..4 |  | 0..1 | Write 1: copy the library profile into every port that follows it (pd.profile_source) and uses its stored profile, and put it into effect there. |
 | 35 | `pdlib.max_power` | u32 | R | 1..4 | mW |  | Highest power of the objects of the library profile. |
 | 40 | `pdlib.pdo1_current` | u32 | RW | 1..4 | mA | 20..5000 | Current of object 1 in the library profile. Stored. |
-| 44 | `pdlib.pdo2_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 2 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 44 | `pdlib.pdo2_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 2 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 45 | `pdlib.pdo2_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 2 in the library profile (PPS: highest voltage). Stored. |
 | 46 | `pdlib.pdo2_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 2 in the library profile when it is a PPS object, otherwise 0. Stored. |
 | 47 | `pdlib.pdo2_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 2 in the library profile. Stored. |
-| 48 | `pdlib.pdo3_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 3 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 48 | `pdlib.pdo3_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 3 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 49 | `pdlib.pdo3_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 3 in the library profile (PPS: highest voltage). Stored. |
 | 50 | `pdlib.pdo3_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 3 in the library profile when it is a PPS object, otherwise 0. Stored. |
 | 51 | `pdlib.pdo3_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 3 in the library profile. Stored. |
-| 52 | `pdlib.pdo4_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 4 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 52 | `pdlib.pdo4_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 4 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 53 | `pdlib.pdo4_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 4 in the library profile (PPS: highest voltage). Stored. |
 | 54 | `pdlib.pdo4_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 4 in the library profile when it is a PPS object, otherwise 0. Stored. |
 | 55 | `pdlib.pdo4_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 4 in the library profile. Stored. |
-| 56 | `pdlib.pdo5_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 5 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 56 | `pdlib.pdo5_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 5 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 57 | `pdlib.pdo5_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 5 in the library profile (PPS: highest voltage). Stored. |
 | 58 | `pdlib.pdo5_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 5 in the library profile when it is a PPS object, otherwise 0. Stored. |
 | 59 | `pdlib.pdo5_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 5 in the library profile. Stored. |
-| 60 | `pdlib.pdo6_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 6 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 60 | `pdlib.pdo6_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 6 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 61 | `pdlib.pdo6_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 6 in the library profile (PPS: highest voltage). Stored. |
 | 62 | `pdlib.pdo6_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 6 in the library profile when it is a PPS object, otherwise 0. Stored. |
 | 63 | `pdlib.pdo6_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 6 in the library profile. Stored. |
-| 64 | `pdlib.pdo7_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 7 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
+| 64 | `pdlib.pdo7_type` | u32 | RW | 1..4 |  | 0..2 | Kind of object 7 in the library profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the object as a whole when it is written; to change the kind write 0, then the values, then the kind. Stored. |
 | 65 | `pdlib.pdo7_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Voltage of object 7 in the library profile (PPS: highest voltage). Stored. |
 | 66 | `pdlib.pdo7_min_voltage` | u32 | RW | 1..4 | mV | 0..22500 | Lowest voltage of object 7 in the library profile when it is a PPS object, otherwise 0. Stored. |
 | 67 | `pdlib.pdo7_current` | u32 | RW | 1..4 | mA | 0..5000 | Current of object 7 in the library profile. Stored. |

@@ -202,9 +202,7 @@ function diagBuild(root) {
     cardHtml('Device', '<div class="row"><span>Microcontroller</span><span class="mono">STM32C5A3VGT6</span></div>' +
       rowsHtml('ddR', DIAG_DEVICE) + '<div class="row"><span>Uptime</span><span class="mono" id="dgUp">-</span></div>') +
     '</div>' + cardHtml('State', rowsHtml('dsR', DIAG_SYS)) + '</div></div>' +
-    '<div id="dg-faults" style="margin-top:14px">' + cardHtml('Faults since the start', '<div class="note">Active: ' +
-      'the condition is present now. Occurred: it was present since the start or since the history was cleared ' +
-      'and has gone away by itself; nothing needs to be done unless it comes back.</div>' + table('dFaults',
+    '<div id="dg-faults" style="margin-top:14px">' + cardHtml('Faults since the start', table('dFaults',
       ['Fault', 'State', 'Times', 'Last set (uptime)', 'Last cleared (uptime)']) + '<div class="btns">' +
       '<button class="btn" data-act="sys.clear_fault_history" data-confirm="Clear the fault history? Active faults ' +
       'stay listed.">Clear history</button></div>') + '</div>' +
@@ -212,17 +210,12 @@ function diagBuild(root) {
       '</table></div>') + cardHtml('USB-A ports', '<div class="scroll"><table id="tUa"></table></div>') + '</div>' +
     '<div id="dg-interfaces" style="margin-top:14px"><div class="grid two">' + cardHtml('CAN', table('dCan')) +
     cardHtml('USB', table('dUsb')) + '</div></div>' +
-    '<div id="dg-registers" style="margin-top:14px">' + cardHtml('Register read-out', '<div class="hint" ' +
-      'style="margin-bottom:12px">Hexadecimal register contents. Registers that a device clears when they are ' +
-      'read are shown as the firmware read them last.</div><select id="dDev">' + devices + '</select> ' +
-      '<button class="btn" id="dRead">Read</button><div id="dRegs"></div>') + '</div>' +
+    '<div id="dg-registers" style="margin-top:14px">' + cardHtml('Register read-out', '<select id="dDev">' + devices +
+      '</select> <button class="btn" id="dRead">Read</button><div id="dRegs"></div>') + '</div>' +
     '<div id="dg-log" style="margin-top:14px"><div class="card"><div class="sec"><h2>Event log</h2>' +
     '<button class="btn" id="lRef">Refresh</button></div><div id="log"></div></div></div>' +
     '<div id="dg-params" style="margin-top:14px">' + cardHtml('Parameters', '<div class="hint" ' +
-      'style="margin-bottom:8px">Every value of the unit is one parameter with the same name and number on all ' +
-      'interfaces. USB command line and web API: the name, with the port number appended (pd.enable.2). CAN: the ' +
-      'bytes group and item. SNMP: 1.3.6.1.4.1.&lt;enterprise&gt;.&lt;product&gt; followed by the numbers of the ' +
-      'table. Prometheus: /metrics. Number of parameters: <span id="autoCount">-</span>.</div>' +
+      'style="margin-bottom:8px"><span id="autoCount">-</span> parameters</div>' +
       '<div class="scroll"><table id="tAuto"></table></div>') + '</div>';
   for (const button of byId('dgSel').children) {
     button.onclick = onDiagSelect;

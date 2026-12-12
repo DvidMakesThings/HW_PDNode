@@ -62,8 +62,6 @@ function advPdHtml(port) {
   const name = item => 'pd.' + item + '.' + port;
   return '<div class="card" id="avProt"><div class="sec"><h2>' + portLabel('pd', port) + ': protection</h2>' +
     '<span class="pill" id="avT">-</span></div>' +
-    '<div class="note">The port lowers the power it offers when it gets hot or when the input voltage of the unit ' +
-    'drops, and switches off at the last step. The factory settings suit normal use.</div>' +
     configRowHtml('The port uses', name('prot_mode'), PROT_MODES) +
     groupHtml('When the port gets hot') +
     configRowHtml('Step 1 at', name('prot_otw1_threshold'), OTW_LEVELS) +
@@ -94,8 +92,6 @@ function advUsbaHtml(port) {
   const name = item => 'usba.' + item + '.' + port;
   return '<div class="card"><div class="sec"><h2>' + portLabel('usba', port) + ': measurement</h2>' +
     '<span class="pill" id="avA">-</span></div>' +
-    '<div class="note">Sampling of the power monitor. A longer sampling time and averaging give steadier values; ' +
-    'the range sets the largest current that can be measured.</div>' +
     configRowHtml('Current: sampling time', name('current_sample_time'), CURRENT_TIMES) +
     configRowHtml('Current: averaging', name('current_averaging'), AVERAGING) +
     configRowHtml('Current: range', name('current_range'), RANGES) +

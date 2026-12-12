@@ -10,7 +10,7 @@ Implementation: `firmware/interfaces/snmp/snmp_agent.c`, a dedicated agent on th
 | Requests | Get, GetNext, Set; GetBulk in SNMPv2c |
 | Not supported | SNMPv3, traps and informs |
 | Largest message | 484 bytes (`CFG_SNMP_PACKET_MAX`); a larger response is answered with `tooBig` |
-| Switch | `snmp.enable` (default 1). While 0 the agent answers no request; the parameter is changed on another interface to switch the agent on again |
+| Switch | `snmp.enable` (default 1). While 0 the agent answers no request. To switch the agent on again, change the parameter on another interface |
 
 ### Communities and access
 
@@ -19,7 +19,7 @@ Implementation: `firmware/interfaces/snmp/snmp_agent.c`, a dedicated agent on th
 | read | `snmp.community_ro` | `public` | read |
 | write | `snmp.community_rw` | `private` | read and write |
 
-A request with an unknown community, and a Set with the read community, are dropped without an answer. The communities can be changed on every interface but cannot be read through SNMP. SNMPv1/v2c communities are sent in clear text; the write community should be changed from its default.
+The agent drops a request with an unknown community, and a Set with the read community, without an answer. The communities can be changed on every interface but cannot be read through SNMP. SNMPv1/v2c communities are sent in clear text. Change the write community from its default.
 
 The password protection of the web interface does not apply to SNMP.
 
@@ -36,7 +36,7 @@ The password protection of the web interface does not apply to SNMP.
   .<group>.<item>.<instance>
 ```
 
-`<enterprise>` is `CFG_SNMP_ENTERPRISE_NUMBER` and `<product>` is `CFG_SNMP_PRODUCT_ID` (1) in `CONFIG.h`; this is the only place where the two numbers are defined. The sub-trees written as `.1.<group>` in this document start with the product number. The value 99999 is a placeholder. The application for a private enterprise number has been submitted to IANA; the placeholder stays until the number is assigned and is then replaced in `CONFIG.h`. Until then units should not be operated in a network that is not under the control of the vendor, because 99999 may be assigned to another organisation.
+`<enterprise>` is `CFG_SNMP_ENTERPRISE_NUMBER` and `<product>` is `CFG_SNMP_PRODUCT_ID` (1) in `CONFIG.h`. `CONFIG.h` is the only place where the two numbers are defined. The sub-trees written as `.1.<group>` in this document start with the product number. The enterprise number 68013 is the IANA private enterprise number of DMT-Hardware ([IANA registry](https://www.iana.org/assignments/enterprise-numbers/)). Firmware before this change used the placeholder 99999. Monitoring set up against those units has to change the OID prefix.
 
 `<group>` and `<item>` are the two bytes of the parameter identifier of the application API. `<instance>` is 0 for single values and the port number (firmware slot number + 1 for `fw.slot_version`) for per-port values.
 
@@ -67,7 +67,7 @@ The complete object list with OID, type, access and unit is section 2 of [parame
 | text | OCTET STRING |
 | IPv4 address | IpAddress |
 
-Values are integers in the unit of the parameter reference (mV, mA, mW, ms, s). The names tell measured values from values a controller reports: `pd.measured_voltage` is measured by the board, `pd.contract_voltage`, `pd.contract_current` and `pd.contract_power` describe the negotiated contract and are not measurements.
+Values are integers in the unit of the parameter reference (mV, mA, mW, ms, s). The names tell measured values from values a controller reports: `pd.measured_voltage` is measured by the board. `pd.contract_voltage`, `pd.contract_current` and `pd.contract_power` describe the negotiated contract and are not measurements.
 
 ## 4. Access permissions
 
@@ -94,7 +94,7 @@ Values are integers in the unit of the parameter reference (mV, mA, mW, ms, s). 
 
 A value that is not available is never returned as 0. A management station therefore has to accept that an object of a port is missing from a walk while its source does not answer.
 
-A Set request with several variables is applied variable by variable. It is not rolled back when a later variable is rejected; the error index names the rejected variable.
+A Set request with several variables is applied variable by variable. It is not rolled back when a later variable is rejected. The error index names the rejected variable.
 
 ## 6. Why there is no SMIv2 module file
 
@@ -103,10 +103,10 @@ Per-port objects are addressed as `<group>.<item>.<port>`, without the table and
 ## 7. Examples (net-snmp)
 
 ```
-snmpget  -v2c -c public  <ip> 1.3.6.1.4.1.99999.1.2.1.0          # in.voltage in mV
-snmpwalk -v2c -c public  <ip> 1.3.6.1.4.1.99999.1.3               # all PD port objects
-snmpset  -v2c -c private <ip> 1.3.6.1.4.1.99999.1.3.2.2 i 0       # pd.enable.2 = 0
-snmpset  -v2c -c private <ip> 1.3.6.1.4.1.99999.1.1.5.0 s "Rack 3" # sys.label
+snmpget  -v2c -c public  <ip> 1.3.6.1.4.1.68013.1.2.1.0          # in.voltage in mV
+snmpwalk -v2c -c public  <ip> 1.3.6.1.4.1.68013.1.3               # all PD port objects
+snmpset  -v2c -c private <ip> 1.3.6.1.4.1.68013.1.3.2.2 i 0       # pd.enable.2 = 0
+snmpset  -v2c -c private <ip> 1.3.6.1.4.1.68013.1.1.5.0 s "Rack 3" # sys.label
 ```
 
-These command lines have not been run against the hardware; the agent was tested on a PC with encoded requests (see Firmware verification).
+These command lines have not been run against the hardware. The agent was tested on a PC with encoded requests (see Firmware verification).

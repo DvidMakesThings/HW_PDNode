@@ -15,9 +15,9 @@ The application is attached to the generated project at two points only:
 1. `PDnode-Mini_cmake/CMakeLists.txt` includes `../firmware/cmake/firmware.cmake` directly after `enable_language(C CXX ASM)`.
 2. The generated `main.c` calls `app_main()` after the generated initialisation.
 
-`firmware/cmake/firmware.cmake` adds the application sources and include paths to the generated target, embeds the web page, corrects the link order of the C library for the thread-safe libc pack and creates the update image after each build. `firmware/cmake/mx2_export_fixes.cmake` holds two corrections of the generated export (FileX path, USBX host/device switches); each one states its evidence and does nothing once the defect is gone.
+`firmware/cmake/firmware.cmake` adds the application sources and include paths to the generated target and embeds the web page. It also corrects the link order of the C library for the thread-safe libc pack and creates the update image after each build. `firmware/cmake/mx2_export_fixes.cmake` holds two corrections of the generated export (FileX path, USBX host/device switches). Each one states its evidence and does nothing once the defect is gone.
 
-Peripheral settings (bit timing, bus speed, clock, interrupt priorities, middleware options) are taken from the generated code and are not duplicated in the application. The one exception is the CAN bit timing: when a bit rate is stored in the configuration, `bsp/bsp_can_timing.c` calculates the timing from the kernel clock of the FDCAN at the start; without a stored rate the generated timing is used (see Hardware drivers, CAN bit rates).
+The application takes the peripheral settings (bit timing, bus speed, clock, interrupt priorities, middleware options) from the generated code and does not duplicate them. The one exception is the CAN bit timing: when a bit rate is stored in the configuration, `bsp/bsp_can_timing.c` calculates the timing from the kernel clock of the FDCAN at the start. Without a stored rate, the generated timing is used (see Hardware drivers, CAN bit rates).
 
 ## 2. Layers
 
@@ -59,7 +59,7 @@ A layer only calls the layers below it:
 | `auth` | Password protection of the web interface: password hash, sessions |
 | `health` | Health flags and their history, task list with the free stack of every task of the scheduler, task supervision for the watchdog |
 | `fault_recovery` | Recovery after a port fault: manual or automatic with retry limit and delay; used by `pd_ports` and `usba_ports` |
-| `diag` | Register read-out of the PD controllers, the PAC1720 and the Ethernet PHY for the diagnostics of the web page and the command line |
+| `diag` | Register read-out of the PD controllers, the PAC1720 and the Ethernet PHY for the diagnostics of the web interface and the command line |
 | `syslog` | Event log in RAM |
 | `pd_ports` | USB-C PD ports: enable outputs, start-up state, MPQ4242 status and advertised objects, stored power profiles and protection settings and their upkeep, fault recovery, VBUS measurement |
 | `usba_ports` | Rear USB-A ports: enable, start-up state, fault and fault recovery, PAC1720 configuration, measurement and limits |
@@ -72,9 +72,9 @@ A layer only calls the layers below it:
 
 ## 3. One access path for every interface
 
-Every value that can be read or changed from outside is one row of the parameter table (`services/param/param_table.c`). The web UI, the USB command line, CAN, SNMP and the Prometheus endpoint translate their protocol into parameter accesses and contain no device logic. A new parameter is added in one place and appears on all interfaces.
+Every value that can be read or changed from outside is one row of the parameter table (`services/param/param_table.c`). The web interface, the USB command line, CAN, SNMP and the Prometheus endpoint translate their protocol into parameter accesses and contain no device logic. A new parameter is added in one place and appears on all interfaces.
 
-Hardware is accessed by exactly one service per component. Interfaces never start a measurement: they read the result of the last measurement cycle of the power task. The register diagnostics (`services/diag`) are the exception: they read the registers of a device at the moment of the request.
+Each hardware component is accessed by exactly one service. Interfaces never start a measurement: they read the result of the last measurement cycle of the power task. The register diagnostics (`services/diag`) are the exception: they read the registers of a device at the moment of the request.
 
 A value has one of two origins, and the parameter name says which: measured by the board (`in.*`, `usba.voltage`, `usba.current`, `pd.measured_*`) or reported by a controller (`pd.contract_*`, `pd.advertised*`). A value whose source cannot deliver it is reported as "not available" on every interface and never as 0 (see Application API).
 
@@ -89,14 +89,14 @@ The original application tasks, stacks, mutexes and queues remain statically all
 | can | 9 | 640 | CAN protocol, status broadcast, CAN supervision |
 | usb | 8 | 1024 | USBX start, role switching, memory stick. Period 50 ms |
 | net | 7 | 768 | LwIP and Ethernet start, link supervision |
-| http | 6 | 1536 | Web page, JSON API, Prometheus endpoint |
+| http | 6 | 1536 | Web interface, JSON API, Prometheus endpoint |
 | snmp | 6 | 1024 | SNMP agent |
 | cli | 5 | 1024 | Command line on USB CDC |
 | measure-log | 4 | 640 | Recover flash sector headers, drain the acquisition queue, commit raw records; sleeps during flash busy time and between channels |
 
-The middleware packs create further tasks of their own (LwIP TCP/IP thread and Ethernet workers, USBX threads); their settings come from STM32CubeMX2.
+The middleware packs create further tasks of their own (LwIP TCP/IP thread and Ethernet workers, USBX threads). Their settings come from STM32CubeMX2.
 
-The stack sizes are estimates and are not reduced on estimates. The free stack of every task, the FreeRTOS heap, the LwIP heap and receive buffers and the USBX pool are measured at run time and reported (RAM budget, section 4); the sizes are set after that measurement on the hardware.
+The stack sizes are estimates and are not reduced on estimates. The firmware measures and reports the free stack of every task, the FreeRTOS heap, the LwIP heap and receive buffers and the USBX pool at run time (RAM budget, section 4). The sizes are set after that measurement on the hardware.
 
 The MCU flash holds three images built from this source tree: bootloader, application and hardware test firmware (Internal flash layout; Hardware test firmware). The tasks above are those of the application.
 
@@ -128,9 +128,16 @@ The power task starts the measurement logger after the other application tasks. 
 
 Defaults of a new or factory-reset unit: PD ports enabled with the factory configuration of the controllers (45 W), USB-A outputs off, CAN supply off, CAN termination on, DHCP on.
 
-The state of a port after a start follows `pd.startup` / `usba.startup` (off, on, or the state it had when it was last switched). A port in the mode "stored profile" gets its power profile written again by the power task after every start of its controller.
+The state of a port after a start follows `pd.startup` / `usba.startup` (off, on, or the state it had when it was last switched). For a port in the mode "stored profile", the power task writes the power profile again after every start of its controller.
 
-The power task writes the connection and the contract of every PD port to the event log when they change: "PD port 2: device connected", "PD port 2: contract PDO2 fixed 9.00 V 3.00 A 27.00 W" (for a PPS object without the voltage, which the controller does not report), "PD port 2: contract ended" when the device stays connected without a contract, and "PD port 2: device removed". The values are the contract the controller reports, not measurements.
+The power task writes the connection and the contract of every PD port to the event log when they change:
+
+- "PD port 2: device connected"
+- "PD port 2: contract PDO2 fixed 9.00 V 3.00 A 27.00 W". For a PPS object the message has no voltage, because the controller does not report it.
+- "PD port 2: contract ended", when the device stays connected without a contract
+- "PD port 2: device removed"
+
+The values are the contract the controller reports, not measurements.
 
 ## 6. Configuration
 
@@ -140,7 +147,7 @@ The power task writes the connection and the contract of every PD port to the ev
 |---|---|
 | A | User configuration: identity, factory defaults of ports, network, CAN, update behaviour, indicators, password rules |
 | B | Firmware tuning: tasks, periods, time-outs, buffers, firmware store, EEPROM memory map |
-| C | Hardware description (schematic and datasheet values) - not to be changed without a board change |
+| C | Hardware description (schematic and datasheet values), changed only together with a board change |
 | D | Derived values and compile-time consistency checks |
 
 Values in part C carry a source tag: schematic, datasheet, generated code, measured during bring-up, or "no local datasheet copy available".

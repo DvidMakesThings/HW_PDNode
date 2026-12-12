@@ -4,15 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDNode-Mini</title>
+<script>try{var t=localStorage.getItem('pdnmTheme');if(t=='dark'||t=='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/app.css?v=@WEB_TAG@">
 </head>
 <body>
-<div class="bg"></div>
-<div class="noise"></div>
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <div class="logo" aria-hidden="true"></div>
       <div><h1>PDNode-Mini</h1><div class="sub" id="sLabel"></div></div>
     </div>
     <div class="nav" id="nav" role="navigation" aria-label="Pages"></div>
@@ -41,7 +39,7 @@
         <button class="hamb" id="hamb" aria-label="Open menu">&#9776;</button>
         <div class="titleblock"><p class="title" id="pageTitle"></p><div class="crumb" id="pageCrumb"></div></div>
       </div>
-      <div class="toolbar"><button class="btn danger" id="allOff">All outputs OFF</button></div>
+      <div class="toolbar"><button class="btn icon" id="theme" type="button"></button><button class="btn danger" id="allOff">All outputs OFF</button></div>
     </header>
     <main class="main" id="main"></main>
   </div>

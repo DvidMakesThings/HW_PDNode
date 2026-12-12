@@ -51,11 +51,11 @@ The last 64 bytes of the application and of the test firmware partition hold the
 | Build | `tools/mkimage.py` creates the header; the build writes it into the section `.pdnm_descriptor` of the ELF file, which the linker script places at the end of the partition. ELF and HEX files therefore contain it, and an image programmed through SWD is complete |
 | Installation by the bootloader | The bootloader programs the header as the last step, after the copied image was verified. Until then the application partition holds no valid header |
 
-The bootloader starts an image only when the header is valid, names the address of the partition, the CRC of the image matches and the first two vector table entries are plausible (stack pointer inside the RAM, reset vector inside the image). An incomplete or damaged image is not executed.
+The bootloader starts an image only when all of these are true: the header is valid and names the address of the partition, the CRC of the image matches, and the first two vector table entries are plausible (stack pointer inside the RAM, reset vector inside the image). An incomplete or damaged image is not executed.
 
 ## 4. Bootloader
 
-`firmware/boot/boot.c` (start-up, hardware, start of an image) and `firmware/services/fw_update/fw_boot.c` (validation, installation, selection). The bootloader is linked from the objects of the application and uses its drivers: generated clock, flash, CRC and XSPI1 initialisation, W25Q128JV driver, firmware store. It runs without the RTOS and without interrupts; the HAL time base is taken from the SysTick counter by polling. Linker script: `firmware/boot/boot.ld`.
+`firmware/boot/boot.c` (start-up, hardware, start of an image) and `firmware/services/fw_update/fw_boot.c` (validation, installation, selection). The bootloader is linked from the objects of the application and uses its drivers: generated clock, flash, CRC and XSPI1 initialisation, W25Q128JV driver, firmware store. It runs without the RTOS and without interrupts. The HAL time base is taken from the SysTick counter by polling. Linker script: `firmware/boot/boot.ld`.
 
 Sequence after a reset:
 
@@ -69,13 +69,13 @@ Sequence after a reset:
 | 6 | Otherwise, test firmware valid: start the test firmware |
 | 7 | Otherwise: stop in an endless loop |
 
-Before an image is started XSPI1 and the CRC unit are released, SysTick is stopped and the interrupt mask is cleared. Then: vector table address into `SCB->VTOR`, initial stack pointer into MSP, jump to the reset vector. Application and test firmware set `SCB->VTOR` again in `SystemInit()`.
+Before it starts an image, the bootloader releases XSPI1 and the CRC unit, stops SysTick and clears the interrupt mask. Then: vector table address into `SCB->VTOR`, initial stack pointer into MSP, jump to the reset vector. Application and test firmware set `SCB->VTOR` again in `SystemInit()`.
 
 When the clock, flash interface or CRC unit cannot be initialised the bootloader stops: it cannot validate an image.
 
-Step 6 is not asked for by the specification. It gives access to the board through the USB console when no application can be started.
+The specification does not ask for step 6. It gives access to the board through the USB console when no application can be started.
 
-The bootloader carries its version at 0x08000040 (`CFG_BOOT_INFO_OFFSET`, magic `PDNB`). The application reports it as `fw.boot_version` (Firmware page: Bootloader version).
+The bootloader carries its version at 0x08000040 (`CFG_BOOT_INFO_OFFSET`, magic `PDNB`). The application reports it as `fw.boot_version` (Maintenance page: Bootloader version).
 
 ## 5. Boot request word
 
@@ -114,7 +114,7 @@ Bootloader and test firmware partition are not written: `bsp_flash_app_erase()` 
 | `PDnode-Mini-test` | the sources of `PDnode-Mini` + `firmware/test/test_main.c` | Test firmware partition |
 | `PDnode-Mini-boot` | `firmware/boot/boot.c` + objects of `PDnode-Mini` (the linker keeps what the bootloader uses) | Bootloader partition |
 
-Application and test firmware use the linker script of the export, `user_modifiable/Device/STM32C5A3VGT6/*_flash.ld`. `firmware/cmake/mx2_export_fixes.cmake` changes it once at configure time: origin and length of the `ROM` and `RAM` region are taken from the symbols `__pdnm_rom_org`, `__pdnm_rom_len` and `__pdnm_ram_len` given on the linker command line (unchanged values when the symbols are missing), and the section `.pdnm_descriptor` is added at the end of the `ROM` region.
+Application and test firmware use the linker script of the export, `user_modifiable/Device/STM32C5A3VGT6/*_flash.ld`. `firmware/cmake/mx2_export_fixes.cmake` changes it once at configure time. Origin and length of the `ROM` and `RAM` region are taken from the symbols `__pdnm_rom_org`, `__pdnm_rom_len` and `__pdnm_ram_len` given on the linker command line; when the symbols are missing, the values stay unchanged. The section `.pdnm_descriptor` is added at the end of the `ROM` region.
 
 `app_main()` of the application is a weak symbol; the test firmware brings its own.
 
@@ -131,7 +131,7 @@ Output files in the build directory:
 
 SWD programming writes the MCU flash directly. It does not use the external flash and is independent of the update mechanism (specification 12.5). `tools/mergehex.py` joins the HEX files and refuses overlapping data.
 
-The build needs Python 3 and objcopy: without the image header an image is not started by the bootloader.
+The build needs Python 3 and objcopy: the bootloader does not start an image without the image header.
 
 ## 8. Limits
 
@@ -147,5 +147,5 @@ The build needs Python 3 and objcopy: without the image header an image is not s
 - Start of the bootloader, its hardware initialisation without interrupts, and the start of both images.
 - Erasing and programming the application partition, including the pages of the second bank (pages 64 - 107 of the partition range).
 - Installation from the external flash, and its repetition after a loss of power.
-- That the RAM keeps the boot request word over a system reset. The option `HAL_FLASH_ITF_OB_SetSystemRstSRAMErase()` shows that the RAM can be erased by a reset, depending on option bytes.
+- That the RAM keeps the boot request word over a system reset. The option `HAL_FLASH_ITF_OB_SetSystemRstSRAMErase()` shows that a reset can erase the RAM, depending on option bytes.
 - That the application starts correctly after the bootloader has used clock, XSPI1 and CRC unit.

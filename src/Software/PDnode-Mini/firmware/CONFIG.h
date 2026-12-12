@@ -156,9 +156,9 @@
 #define CFG_SNMP_PORT                   161U                /**< UDP port of the SNMP agent. */
 #define CFG_SNMP_COMMUNITY_RO_DEFAULT   "public"            /**< SNMP read community. */
 #define CFG_SNMP_COMMUNITY_RW_DEFAULT   "private"           /**< SNMP write community. */
-/** IANA private enterprise number of the vendor; roots the device MIB under
- *  1.3.6.1.4.1. */
-#define CFG_SNMP_ENTERPRISE_NUMBER      99999U
+/** IANA private enterprise number of the vendor (DMT-Hardware, assigned
+ *  2026-12-08); roots the device MIB under 1.3.6.1.4.1. */
+#define CFG_SNMP_ENTERPRISE_NUMBER      68013U
 /** Number of this product below the enterprise number: the device MIB is the
  *  subtree 1.3.6.1.4.1.<CFG_SNMP_ENTERPRISE_NUMBER>.<CFG_SNMP_PRODUCT_ID>. */
 #define CFG_SNMP_PRODUCT_ID             1U

@@ -102,9 +102,7 @@ function sysBuild(root) {
       'autocomplete="current-password"></div><div class="row"><span>New password (8 to 63 characters)</span>' +
       '<input type="password" id="aNew" autocomplete="new-password"></div><div class="row"><span>Repeat new ' +
       'password</span><input type="password" id="aRep" autocomplete="new-password"></div><div class="btns">' +
-      '<button class="btn pri" id="aSave">Set password</button></div><div class="hint" style="margin-top:10px">' +
-      'A forgotten password can be replaced on the USB command line. /metrics accepts the same password with ' +
-      'HTTP Basic authentication.</div>') +
+      '<button class="btn pri" id="aSave">Set password</button></div>') +
     cardHtml('SNMP and metrics', sysRowHtml('SNMP agent', 'snmp.enable') +
       sysRowHtml('Read community', 'snmp.community_ro') + sysRowHtml('Write community', 'snmp.community_rw') +
       sysRowHtml('Prometheus metrics (/metrics)', 'net.metrics')) + '</div><div class="col">' +
@@ -112,19 +110,14 @@ function sysBuild(root) {
       sysRowHtml('IP address', 'net.ip') + sysRowHtml('Subnet mask', 'net.mask') +
       sysRowHtml('Gateway', 'net.gateway') + sysRowHtml('Host name', 'net.hostname') +
       sysRowHtml('Reachable as &lt;host name&gt;.local', 'net.mdns') +
-      sysInfoHtml('Address in use', 'syIp') + sysInfoHtml('MAC address', 'syMac') +
-      '<div class="hint" style="margin-top:10px">Address settings, host name and mDNS are used after a restart.' +
-      '</div>') +
+      sysInfoHtml('Address in use', 'syIp') + sysInfoHtml('MAC address', 'syMac')) +
     cardHtml('CAN', sysRowHtml('Node address', 'can.node_id') + sysRowHtml('Send CAN FD frames', 'can.tx_fd') +
       sysRowHtml('Bit-rate switching in CAN FD frames', 'can.tx_brs') +
-      sysRowHtml('Nominal bit rate [bit/s]', 'can.nominal_bitrate') +
-      sysRowHtml('Data bit rate [bit/s]', 'can.data_bitrate') +
+      sysRowHtml('Nominal bit rate [bit/s] (0 = 500 k)', 'can.nominal_bitrate') +
+      sysRowHtml('Data bit rate [bit/s] (0 = 2 M)', 'can.data_bitrate') +
       sysRowHtml('Period of the status message [ms] (0 = off)', 'can.status_period') +
-      sysInfoHtml('Bit rates in use (nominal / data)', 'syCan') +
-      '<div class="hint" style="margin-top:10px">Bit rate 0 selects the default (500 kbit/s, data 2 Mbit/s). ' +
-      'A changed bit rate is used after a restart. Connector supply and termination are switched on the ' +
-      'Outputs page.</div>') + '</div></div>' +
-    '<div class="actionbar"><span class="hint">Changes are stored automatically after a short delay.</span>' +
+      sysInfoHtml('Bit rates in use (nominal / data)', 'syCan')) + '</div></div>' +
+    '<div class="actionbar">' +
     '<button class="btn ok" data-act="sys.save">Save settings</button>' +
     '<button class="btn" data-act="sys.reboot" data-confirm="Restart the device? The outputs keep the state ' +
     'configured for power-up.">Restart</button><button class="btn danger" data-act="sys.factory_reset" ' +

@@ -2,9 +2,9 @@
 
 ## Managed USB-C PD power distribution for compact 10-inch racks
 
-![Hardware Development Status](https://img.shields.io/badge/hardware-Prototype%20pending-orange)
-![Firmware Development Status](https://img.shields.io/badge/firmware-Early%20development-orange)
-![Validation Status](https://img.shields.io/badge/validation-Planned-blue)
+![Hardware Development Status](https://img.shields.io/badge/hardware-Rev%201.0.0%20operating-green)
+![Firmware Development Status](https://img.shields.io/badge/firmware-Near%20completion-yellowgreen)
+![Validation Status](https://img.shields.io/badge/validation-In%20progress-orange)
 
 ## Project update
 
@@ -15,9 +15,9 @@ The PDU is now being developed in two forms:
 - **PDNode-Mini:** the headless version, designed for remote control and monitoring without a local display. Mini is the design currently being implemented.
 - **PDNode-Pro:** a planned version with an integrated display and capacitive touch control. It will follow revised specifications rather than the original Pro specification.
 
-**PDNode-Mini integrates all control, power conversion, monitoring, and interfaces on one PCB.** It combines four USB-C PD outputs rated up to 100 W each with auxiliary USB-A power, Ethernet, and CAN connectivity. Planned remote management includes an HTML web interface, CAN, SNMP, and Prometheus metrics.
+**PDNode-Mini integrates all control, power conversion, monitoring, and interfaces on one PCB.** It combines four USB-C PD outputs rated up to 100 W each with auxiliary USB-A power, Ethernet, and CAN connectivity. Remote management includes an HTML web interface, CAN, SNMP, and Prometheus metrics.
 
-The **schematic and PCB layout are complete**. The first prototype is expected to arrive at the **end of November 2026**. Firmware is in early development; hardware bring-up, functional testing, and load and thermal validation follow prototype arrival.
+The **Rev. 1.0.0 prototype is built and fully operating**. Hardware bring-up is complete, and the firmware runs on the prototype. Firmware development is near completion. Testing found only minor flaws, mostly caused by limitations of the MPQ4242 PD controller; see the [MPQ4242 evaluation](src/Software/PDnode-Mini/MPQ4242-Component_Evaluation_and_Design_Limitations.md). Hardware revision **1.1.0** is designed and planned based on these findings. Load and thermal validation are still open.
 
 ## Connections and power
 
@@ -27,7 +27,7 @@ The **schematic and PCB layout are complete**. The first prototype is expected t
 |---|---|
 | 4 x USB-C PD outputs | Up to 100 W per port, with individual power stages and port enable control |
 | 2 x USB-A power outputs | 5 V, 500 mA per port, with individual switching and power monitoring |
-| RJ45 CAN | CAN interface with switchable termination, switchable 24 V V_CAN power, and power monitoring |
+| RJ45 CAN | CAN interface with switchable termination, switchable V_CAN power (input voltage), and power monitoring |
 
 The rear RJ45 is the CAN connection. The separate front RJ45 is Ethernet.
 
@@ -44,11 +44,11 @@ The two front USB connectors **share one USB data pair**. USB-C attachment contr
 - **USB-C connected:** data is routed to USB-C and the unit operates in device mode. Front USB-A host power is disabled.
 - **USB-C disconnected:** data is routed to USB-A and the unit operates in host mode. USB-A data use is intended only for firmware updates from a USB flash drive. The port can also power a 5 V, 500 mA device.
 
-USB host/device handling and flash-drive firmware updates are part of the firmware work still to be implemented and validated.
+The firmware implements the USB CDC console in device mode and firmware updates from a USB flash drive in host mode.
 
 ### Power distribution
 
-The board takes **24 V DC** through a fused input. Four onboard SC87580Q buck-boost PD stages supply the rear USB-C ports. Separate regulators generate the local 5 V and 3.3 V supplies. Input-current sensing, bus-voltage sensing, power-good signals, and reset supervision support system monitoring and bring-up.
+The board takes DC through a fused input. The design voltage is 24 V; Rev. 1.0.0 runs from **18 V** because the input overvoltage protection of the MPQ4242-0001 trips at 22.4 V typical. Four onboard MPQ4242 buck-boost PD stages (interchangeable with the SC87580Q) supply the rear USB-C ports. Separate regulators generate the local 5 V and 3.3 V supplies. Input-current sensing, bus-voltage sensing, power-good signals, and reset supervision support system monitoring and bring-up.
 
 **Total system power tops out at approximately 450 W.** The four USB-C PD outputs are rated up to **100 W per port** (400 W combined). The total system budget also covers auxiliary loads and conversion losses; usable output limits will be confirmed through load and thermal testing.
 
@@ -60,13 +60,13 @@ The Rev. 1.0.0 manufacturing documentation specifies a **188.0 x 151.5 mm, six-l
 |---|---|
 | Main controller | STM32C5A3VGT6; the firmware target is configured for a Cortex-M33 at 144 MHz |
 | Storage | W25Q128JVPIQ external flash and AT24C256C I2C EEPROM |
-| USB-C PD | Four SC87580Q power stages with individual enable control, VBUS sensing, current-sense shunts, and NTC temperature-sensing networks |
+| USB-C PD | Four MPQ4242 power stages (interchangeable with SC87580Q) with individual enable control, VBUS sensing, current-sense shunts, and NTC temperature-sensing networks |
 | Port management | TCA9548A I2C switch and MCP23017 GPIO expander |
-| Analog monitoring | CD74HC4067 multiplexer and buffer for PD-output and 24 V bus-voltage measurements |
+| Analog monitoring | CD74HC4067 multiplexer and buffer for PD-output and input bus-voltage measurements |
 | Rear USB-A | AP22653 current-limited power switches and PAC1720 dual-channel monitoring |
 | Ethernet | KSZ8081 RMII PHY and RJ45 connector |
 | Front USB | FSUSB42 data multiplexer, USB-C attachment detection, and switched USB-A host power |
-| CAN | TCAN1044A CAN-FD-capable transceiver, switchable termination, and switched 24 V V_CAN output with INA190 current sensing |
+| CAN | TCAN1044A CAN-FD-capable transceiver, switchable termination, and switched V_CAN output with INA190 current sensing |
 | Local power | AOZ1268-based 5 V and 3.3 V regulators, input-current measurement, and power-good logic |
 | Debug and recovery | SWD connector, reset button, reset supervision, and status indicators |
 
@@ -76,7 +76,7 @@ The Rev. 1.0.0 manufacturing documentation specifies a **188.0 x 151.5 mm, six-l
 
 Status legend: ✅ Completed / 🟠 Ongoing / 🔵 Planned
 
-Statuses below describe the design files and current implementation. Completed design work does not imply completed prototype validation. Dates beyond the first prototype arrival remain to be determined after bring-up.
+Statuses below describe the design files and current implementation. Completed design work does not imply completed load and thermal validation.
 
 ### Hardware and mechanical work
 
@@ -85,81 +85,73 @@ Statuses below describe the design files and current implementation. Completed d
 | Integrated schematic | ✅ Completed | PDNode-Mini Rev. 1.0.0 |
 | PCB layout | ✅ Completed | Six-layer integrated board |
 | Manufacturing package | ✅ Completed | Gerbers, BOM, placement files, and released manufacturing documentation are present |
-| Mechanical documentation | ✅ Completed | PCB STEP model and top enclosure, bottom enclosure, and heatsink drawings are present; physical fit remains to be tested |
-| Test-point access list | ✅ Completed | 83 documented access entries for bring-up and diagnostics; physical access still needs verification |
-| First prototype | 🟠 Ongoing | Expected at the end of November 2026 |
-| Hardware bring-up | 🔵 Planned | Assembly inspection, rails, references, reset behavior, MCU, and interfaces |
+| Mechanical documentation | ✅ Completed | Top enclosure, bottom enclosure, and heatsink drawings are present; physical fit remains to be tested |
+| Test-point access list | ✅ Completed | 83 documented access entries for bring-up and diagnostics |
+| First prototype | ✅ Completed | Rev. 1.0.0 built and fully operating |
+| Hardware bring-up | ✅ Completed | Assembly inspection, rails, references, reset behavior, MCU, and interfaces |
 | Enclosure and heatsink integration | 🔵 Planned | Connector alignment, mounting, clearances, thermal contact, and cooling |
-| Hardware revisions and production optimization | 🔵 Planned | Resolve findings from prototype testing |
+| Hardware revisions and production optimization | 🟠 Ongoing | Rev. 1.1.0 designed and planned from the Rev. 1.0.0 findings: `CAN_LINKDET/PWREN` wired, four INA190A1IDCK amplifiers for PD output current measurement |
 | Final documentation and release package | 🔵 Planned | Record validated ratings, test results, firmware, and operating instructions |
 
-## Firmware: planned development and functionality
+## Firmware: development and functionality
 
 ### Current implementation
 
-The [Mini firmware project](src/Software/PDnode-Mini/PDnode-Mini_cmake/) contains STM32CubeMX-generated initialization, STM32 HAL drivers, CMSIS, and FreeRTOS configuration. The build files use CMake and Ninja with an Arm GCC configuration and the `debug_GCC_STM32C5A3VGT6` preset.
+The [Mini firmware](src/Software/PDnode-Mini/firmware/) runs on FreeRTOS with LwIP on top of the STM32CubeMX2 project in [PDnode-Mini_cmake](src/Software/PDnode-Mini/PDnode-Mini_cmake/). Firmware 1.0.0 runs on the Rev. 1.0.0 prototype. The [firmware documentation](src/Software/PDnode-Mini/firmware/docs/README.md) describes the build, interfaces, memory maps, update, calibration, faults, and verification.
 
-Peripheral initialization is present for Ethernet, FDCAN, I2C/SMBus, USB FS host and device, XSPI, ADCs, GPIO, and timers. The application entry point currently calls system initialization and enters an empty loop; the generated FreeRTOS application hook does not yet create application tasks. This is the starting point for the Mini firmware, not a completed management application.
+### Functionality
 
-### Planned functionality
-
-The following features are planned for the firmware. They describe the intended behavior of the remotely managed Mini; implementation and validation are still pending.
-
-| Feature | Planned functionality |
+| Feature | Functionality |
 |---|---|
-| HTML web interface | Browser-based remote control, configuration, live status, and monitoring |
-| CAN integration | Remote control and status exchange over CAN, including termination and V_CAN power control |
-| SNMP integration | Integration with network management and monitoring systems |
-| Prometheus metrics | A metrics endpoint exposing power, temperature, operating status, and fault information for Prometheus collection |
-| Power monitoring | Voltage, current, and consumption monitoring using the board's available sensing paths, with calibration and limit checking |
-| Thermal monitoring | Temperature monitoring using the onboard sensing networks, with thermal status and limit checking |
-| Safety and shutdown modes | Individual-output and system-wide output shutdown modes for excessive consumption, overtemperature, or detected thermal runaway, with fault reporting and controlled recovery |
-| DHCP and mDNS | Automatic IP address assignment through DHCP and local discovery at `pdnode.local` through mDNS; the HTML interface is intended to be reachable at `http://pdnode.local/` |
+| HTML web interface | Browser-based remote control, configuration, live status, measurement graphs, diagnostics, and firmware upload |
+| CAN integration | Remote control, status exchange, and firmware transfer over CAN, including termination and V_CAN power control |
+| SNMP integration | SNMP agent under private enterprise number 68013 |
+| Prometheus metrics | A metrics endpoint exposing measurements, operating status, and fault information for Prometheus collection |
+| Power monitoring | Voltage, current, and power monitoring using the board's available sensing paths, with calibration and limit checking. PD output current is not measured on Rev. 1.0.0 |
+| Thermal monitoring | Over-temperature warnings and NTC events reported by the PD controllers; the MPQ4242 provides no temperature readout |
+| Safety and shutdown modes | Individual-output fault shutdown with manual or automatic recovery, system-wide output switch-off, and fault reporting |
+| DHCP and mDNS | Static default address `http://192.168.0.24/`, DHCP selectable; mDNS discovery at `pdnode-mini.local` |
 
-Protection thresholds, shutdown timing, and recovery conditions will be defined and validated during firmware development and load and thermal testing.
-
-### Planned development
+### Development status
 
 | Workstream | Status | Scope / next step |
 |---|---|---|
-| Firmware foundation | 🟠 Ongoing | Generated MCU configuration, peripheral initialization, build configuration, and FreeRTOS integration; build and board bring-up validation remain |
-| Application tasks and system supervision | 🔵 Planned | Startup sequencing, task structure, heartbeat, health checks, fault handling, and recovery |
-| I2C port management | 🔵 Planned | TCA9548A channel selection, MCP23017 control, bus recovery, and per-port enable handling |
-| PD controller integration | 🔵 Planned | SC87580Q communication, port state, configuration, and fault handling |
-| Measurement and calibration | 🔵 Planned | ADC and analog-mux acquisition, input and CAN current sensing, PAC1720 readings, scaling, and calibration |
-| Persistent configuration | 🔵 Planned | External flash and EEPROM drivers, settings storage, and recovery from invalid data |
-| Ethernet management | 🔵 Planned | PHY/link handling, DHCP, mDNS discovery at `pdnode.local`, HTML remote control, and telemetry/status reporting |
-| SNMP integration | 🔵 Planned | Management and monitoring integration; not implemented in the Mini application |
-| Prometheus integration | 🔵 Planned | Metrics endpoint, measurement and status export, and validation with a Prometheus collector |
-| Thermal monitoring | 🔵 Planned | Temperature acquisition, calibration, thermal limits, and detection of unsafe temperature rise |
-| Safety and shutdown modes | 🔵 Planned | Consumption limits, thermal-runaway handling, individual-output and system-wide output shutdown, fault reporting, and controlled recovery |
-| CAN communication | 🔵 Planned | Message handling, termination control, V_CAN switching and monitoring, and bus-error recovery |
-| USB-C device mode | 🔵 Planned | Device enumeration and management/service behavior |
-| USB-A firmware updates | 🔵 Planned | Host-mode flash-drive access, update validation, programming, and recovery from interrupted updates |
-| USB role switching | 🔵 Planned | Coordinate host/device software with attachment detection, data routing, and host-power switching |
-| Integration and release | 🔵 Planned | Connect control, telemetry, persistence, updates, and user interfaces; regression testing and release documentation |
-
-The interactive playground below remains a UI concept. Its presence does not mean the Mini firmware already implements the displayed functions.
+| Firmware foundation | ✅ Completed | Generated MCU configuration, peripheral initialization, build configuration, FreeRTOS integration, bootloader |
+| Application tasks and system supervision | ✅ Completed | Startup sequencing, task structure, heartbeat, health checks, fault handling, and recovery |
+| I2C port management | ✅ Completed | TCA9548A channel selection, MCP23017 control, bus recovery, and per-port enable handling |
+| PD controller integration | ✅ Completed | MPQ4242 communication, runtime PD profiles, port state, configuration, and fault handling |
+| Measurement and calibration | ✅ Completed | ADC and analog-mux acquisition, input and CAN current sensing, PAC1720 readings, scaling, and calibration; PD output current needs Rev. 1.1.0 |
+| Persistent configuration | ✅ Completed | External flash and EEPROM drivers, settings storage, and recovery from invalid data |
+| Ethernet management | ✅ Completed | PHY/link handling, DHCP, mDNS discovery at `pdnode-mini.local`, HTML remote control, and telemetry/status reporting |
+| SNMP integration | ✅ Completed | SNMP agent under private enterprise number 68013 |
+| Prometheus integration | ✅ Completed | Metrics endpoint with measurement and status export |
+| Thermal monitoring | ✅ Completed | Limited to the over-temperature warnings and NTC events of the PD controllers |
+| Safety and shutdown modes | 🟠 Ongoing | Per-output fault shutdown, recovery, and fault reporting implemented; consumption-limit shutdown and thermal-runaway detection not implemented |
+| CAN communication | ✅ Completed | Message handling, termination control, V_CAN switching and monitoring, and bus-error recovery |
+| USB-C device mode | ✅ Completed | USB CDC management console |
+| USB-A firmware updates | ✅ Completed | Host-mode flash-drive access, update validation, programming, and recovery from interrupted updates |
+| USB role switching | ✅ Completed | Host/device software coordinated with attachment detection, data routing, and host-power switching |
+| Integration and release | 🟠 Ongoing | Connect control, telemetry, persistence, updates, and user interfaces; regression testing and release documentation |
 
 ## Testing and validation
 
-The [test-point access document](docs/Reports/PDNode-Mini_Required_Test_Points.md) identifies probing locations and their purposes across power, reset, storage, Ethernet, USB, CAN, I2C, PD, and auxiliary outputs. It is a bring-up access list, not a record of passed tests. Completed Mini hardware or system test reports are not yet included in the repository.
+The [test-point access document](docs/Reports/PDNode-Mini_Required_Test_Points.md) identifies probing locations and their purposes across power, reset, storage, Ethernet, USB, CAN, I2C, PD, and auxiliary outputs. It is a bring-up access list, not a record of passed tests. Bring-up test reports are in [PDnode-Mini_BringUpTest/reports](src/Software/PDnode-Mini_BringUpTest/reports/).
 
-The following validation work is planned around those interfaces and the intended operating modes:
+The following validation work covers those interfaces and the intended operating modes:
 
-| Test area | Status | Planned coverage |
+| Test area | Status | Coverage |
 |---|---|---|
-| Assembly and first power-up | 🔵 Planned | Visual inspection, polarity, shorts, input fuse path, controlled startup, and idle consumption |
-| Rails, references, and reset | 🔵 Planned | 24 V, 5 V, 3.3 V, PHY supply, measurement references, power-good sequencing, reset assertion and release, and power cycling |
-| MCU, storage, and control buses | 🔵 Planned | SWD access, clocks, flash/EEPROM read-write, I2C channel isolation, GPIO control, and recovery after bus faults |
-| PD negotiation and port control | 🔵 Planned | Each of the four ports, supported negotiated profiles, suitable cables, attach/detach, enable/disable, and renegotiation |
+| Assembly and first power-up | ✅ Completed | Visual inspection, polarity, shorts, input fuse path, controlled startup, and idle consumption |
+| Rails, references, and reset | ✅ Completed | Input, 5 V, 3.3 V, PHY supply, measurement references, power-good sequencing, reset assertion and release, and power cycling |
+| MCU, storage, and control buses | ✅ Completed | SWD access, clocks, flash/EEPROM read-write, I2C channel isolation, GPIO control, and recovery after bus faults |
+| PD negotiation and port control | 🟠 Ongoing | Each of the four ports, supported negotiated profiles, suitable cables, attach/detach, enable/disable, and renegotiation |
 | Output regulation and load response | 🔵 Planned | Per-port load sweeps, ripple, load steps, shared input loading, conversion losses, and simultaneous operation |
 | USB-A outputs and protection | 🔵 Planned | 5 V operation at the specified 500 mA load, output switching, current limiting, fault signals, and recovery |
-| Measurement accuracy | 🔵 Planned | Input and V_CAN current, bus and PD output voltage, PAC1720 readings, offsets, scaling, and calibration against instruments |
+| Measurement accuracy | 🟠 Ongoing | Input and V_CAN current, bus and PD output voltage, PAC1720 readings, offsets, scaling, and calibration against instruments |
 | Front USB behavior | 🔵 Planned | USB-C device enumeration, USB-A host enumeration, attachment priority, data switching, and USB-A power disable when USB-C is connected |
 | Firmware update and recovery | 🔵 Planned | Flash-drive compatibility, valid and invalid update files, interrupted updates, and restart/recovery behavior |
-| Ethernet and management | 🔵 Planned | Link negotiation, DHCP address assignment and renewal, mDNS resolution of `pdnode.local`, HTML control, SNMP, Prometheus metrics collection, reconnects, and concurrent traffic |
-| CAN and V_CAN power | 🔵 Planned | Transmit/receive, termination switching, bus-error recovery, 24 V switching, load behavior, and monitoring |
+| Ethernet and management | 🟠 Ongoing | Link negotiation, DHCP address assignment and renewal, mDNS resolution of `pdnode-mini.local`, HTML control, SNMP, Prometheus metrics collection, reconnects, and concurrent traffic |
+| CAN and V_CAN power | 🔵 Planned | Transmit/receive, termination switching, bus-error recovery, V_CAN switching, load behavior, and monitoring |
 | Fault handling | 🔵 Planned | Consumption-limit and short-circuit response, individual-output and system-wide output shutdown, supply dips, disconnects, fault reporting, and controlled recovery |
 | Thermal and mechanical | 🔵 Planned | Temperature-sensor calibration, power-stage and connector temperatures, overtemperature and thermal-runaway detection and shutdown, heatsink contact, enclosure fit, cooling, and sustained combined loads |
 | Endurance and regression | 🔵 Planned | Extended operation, repeated power cycles and USB attachments, configuration persistence, combined interface activity, and repeat testing after changes |
@@ -170,23 +162,17 @@ Results from these tests will determine the validated power budget, operating li
 
 | Resource | Contents |
 |---|---|
-| [Schematic PDF](src/PDF/PDNode-Mini_100_Schematic.pdf) | Controller, interfaces, four PD channels, USB-A power, and supply circuitry |
-| [PCB PDF](src/PDF/PDNode-Mini_100_Board.pdf) | Board documentation |
+| [Schematic PDF](src/HardwareDesign/PDNode_Mini/1.0.0/Doc/PDNode-Mini_100_Schematic.pdf) | Controller, interfaces, four PD channels, USB-A power, and supply circuitry |
+| [PCB PDF](src/HardwareDesign/PDNode_Mini/1.0.0/Doc/PDNode-Mini_100_Board.pdf) | Board documentation |
 | [KiCad project](src/HardwareDesign/PDNode_Mini/1.0.0/) | Editable schematic and PCB design |
 | [Manufacturing documentation](src/HardwareDesign/PDNode_Mini/1.0.0/Fabrication/PDNode_DMT-HW-PDNM-MF-V100.pdf) | Stackup, fabrication requirements, assembly details, and component list |
 | [Manufacturing outputs](src/HardwareDesign/PDNode_Mini/1.0.0/Fabrication/) | Gerbers, BOM, and component placement files |
+| [Rev. 1.1.0 KiCad project](src/HardwareDesign/PDNode_Mini/1.1.0/) | Next hardware revision, with [schematic](src/HardwareDesign/PDNode_Mini/1.1.0/Doc/PDNode-Mini_110_Schematic.pdf) and [PCB](src/HardwareDesign/PDNode_Mini/1.1.0/Doc/PDNode-Mini_110_Board.pdf) PDFs |
 | [Test-point access list](docs/Reports/PDNode-Mini_Required_Test_Points.md) | 83 individual bring-up and diagnostic access entries |
-| [PCB STEP model](src/HardwareDesign/PDNode_Mini/1.0.0/Doc/PDNode_Mini.step) | Board mechanical model |
 | [Enclosure and heatsink drawings](src/Enclosure/) | Top and bottom enclosure drawings, engraving files, and heatsink drawing |
-| [Firmware sources](src/Software/PDnode-Mini/) | STM32CubeMX configuration and CMake firmware project |
-
-## Web UI sneak peek
-
-Interactive playground (dummy UI):
-- https://dvidmakesthings.github.io/HW_PDNode-600-Pro/playground/
-
-<img src="images/UI_dummy.png" alt="Try out the UI" width="700">
-
+| [Firmware sources](src/Software/PDnode-Mini/) | STM32CubeMX2 configuration, CMake project, and application firmware |
+| [Firmware documentation](src/Software/PDnode-Mini/firmware/docs/README.md) | Architecture, interfaces, memory maps, update, calibration, faults, and verification |
+| [MPQ4242 evaluation](src/Software/PDnode-Mini/MPQ4242-Component_Evaluation_and_Design_Limitations.md) | PD controller limitations found during development |
 
 ## License
 ### Software Components

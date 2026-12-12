@@ -52,7 +52,7 @@ XYZ are the version numbers major, minor, patch of `CONFIG.h` written one after 
 
 Map files use the corresponding ELF base names. Application and test `_raw.bin` files contain raw partition data for packaging and SWD verification; their `.bin` files without `_raw` include the update header. The bootloader `.bin` is a direct binary.
 
-The default network address is `http://192.168.0.24/` (static IPv4). DHCP can be enabled in the settings. Existing saved settings take precedence over defaults.
+The default network address is `http://192.168.0.24/` (static IPv4). DHCP can be enabled in the settings. Saved settings take precedence over the defaults.
 
 `tools/build.py` runs the same build and programs the device:
 
@@ -66,11 +66,11 @@ python firmware/tools/build.py flash --via can --can-interface <name> --can-chan
 
 SWD programming writes the MCU flash directly and does not use the external flash.
 
-The export in the repository builds as it is. Its state is described in "Required in STM32CubeMX2".
+The export in the repository builds as it is. Section "Required in STM32CubeMX2" describes its state.
 
 ## Integration with STM32CubeMX2
 
-`generated/` is rewritten by every code generation; `firmware/` is not touched. Two hooks connect them and have to be present after a generation:
+Every code generation rewrites `generated/` and does not touch `firmware/`. Two hooks connect them and have to be present after a generation:
 
 | File | Hook |
 |---|---|
@@ -90,7 +90,7 @@ The export in the repository builds as it is. Its state is described in "Require
 
 ## Required in STM32CubeMX2
 
-`PDnode-Mini.ioc2` is the project as it was configured in STM32CubeMX2 with seven software settings changed in the file: `eth_feature/use_register_callback` true, `hcd_feature/user_data` true, `ux_device_side_only` false, `ux_host_side_only` false, `ux_max_devices` 2, `ux_max_ed` 8, `use_trace_facility` true. No pin, clock or peripheral assignment was changed. The export in the repository was generated before these changes and with the 2.1.0 packs. On 2026-12-07 the sources of the 2.2.0 packs (`stm32c5xx_drivers`, `stm32c5xx_dfp`) and the changed values were copied into it by hand: `USE_HAL_ETH_REGISTER_CALLBACKS` 1, `USE_HAL_HCD_USER_DATA` 1, `configUSE_TRACE_FACILITY` 1, `UX_MAX_DEVICES` 2, `UX_MAX_ED` 8, I2C2 timing `0xC021080D` for 400 kHz, in `generated/hal/stm32c5xx_hal_conf.h`, `generated/hal/mx_i2c2.c`, `generated/middleware/FreeRTOSConfig.h` and `generated/middleware/ux_user.h`. The code was not generated in STM32CubeMX2 again, because the pack update there moved the XSPI1 pins (item 12).
+`PDnode-Mini.ioc2` is the project as it was configured in STM32CubeMX2, with seven software settings changed in the file. The changed settings are `eth_feature/use_register_callback` true, `hcd_feature/user_data` true, `ux_device_side_only` false, `ux_host_side_only` false, `ux_max_devices` 2, `ux_max_ed` 8, `use_trace_facility` true. No pin, clock or peripheral assignment was changed. The export in the repository was generated before these changes and with the 2.1.0 packs. On 2026-12-07 the sources of the 2.2.0 packs (`stm32c5xx_drivers`, `stm32c5xx_dfp`) and the changed values were copied into it by hand. The copied values are `USE_HAL_ETH_REGISTER_CALLBACKS` 1, `USE_HAL_HCD_USER_DATA` 1, `configUSE_TRACE_FACILITY` 1, `UX_MAX_DEVICES` 2, `UX_MAX_ED` 8 and the I2C2 timing `0xC021080D` for 400 kHz. They are in `generated/hal/stm32c5xx_hal_conf.h`, `generated/hal/mx_i2c2.c`, `generated/middleware/FreeRTOSConfig.h` and `generated/middleware/ux_user.h`. The code was not generated in STM32CubeMX2 again, because the pack update there moved the XSPI1 pins (item 12).
 
 | No. | Item | State | Evidence | Consequence if left |
 |---:|---|---|---|---|
@@ -101,7 +101,7 @@ The export in the repository builds as it is. Its state is described in "Require
 | 5 | `UX_MAX_DEVICES` 2 and `UX_MAX_ED` 8 for one memory stick | Set in the project file | Generated 127 and 80: device table and endpoint list alone need 40812 bytes of the 48 KB pool | USB host mode may fail to start (RAM budget, section 4) |
 | 6 | `UX_ENABLE_MEMORY_STATISTICS` | Compile definition in `firmware.cmake` | The USBX configuration of STM32CubeMX2 1.2.0 has no parameter for it | - |
 | 7 | `configUSE_NEWLIB_REENTRANT` = 1 | Open | Generated `FreeRTOSConfig.h` has 0 and the FreeRTOS configuration of STM32CubeMX2 1.2.0 has no parameter for it; the thread-safe libc pack warns that newlib is then not thread-safe | C library functions with per-thread state share one state between tasks |
-| 8 | USBX device-only and host-only switches both off | Set in the project file | Both `UX_DEVICE_SIDE_ONLY` and `UX_HOST_SIDE_ONLY` are generated | Until the next generation corrected at configure time by `mx2_export_fixes.cmake`, which rewrites the generated `ux_user.h` (switch `PDNM_FIX_USBX_DUAL_ROLE`) |
+| 8 | USBX device-only and host-only switches both off | Set in the project file | Both `UX_DEVICE_SIDE_ONLY` and `UX_HOST_SIDE_ONLY` are generated | Until the next generation, `mx2_export_fixes.cmake` corrects this at configure time: it rewrites the generated `ux_user.h` (switch `PDNM_FIX_USBX_DUAL_ROLE`) |
 | 9 | `configUSE_TRACE_FACILITY` = 1 | Set in the project file | Generated value 0 | The stack measurement covers only the tasks of the application |
 | 10 | Main stack size and `configTOTAL_HEAP_SIZE` | Open | Main stack 1024 bytes for all interrupt handlers; FreeRTOS heap 98304 bytes | To be set after the measurement on the hardware (RAM budget, section 6) |
 | 11 | FDCAN transmitter delay compensation | Open | Not enabled in the generated project | Data bit rates above the generated 2 Mbit/s are not validated |
@@ -111,11 +111,11 @@ The export in the repository builds as it is. Its state is described in "Require
 
 Items 1 to 3, 5 and 9 are in the export; it builds and links with `python firmware/tools/build.py clean-build`.
 
-At the first CMake configuration `mx2_export_fixes.cmake` changes the linker script `user_modifiable/Device/STM32C5A3VGT6/stm32c5a3xg_flash.ld` of the export: flash and RAM region are taken from linker symbols, and the section for the image header is added (Internal flash layout, section 7). That a code generation keeps this file has not been tested; the change is applied again when it is missing.
+At the first CMake configuration `mx2_export_fixes.cmake` changes the linker script `user_modifiable/Device/STM32C5A3VGT6/stm32c5a3xg_flash.ld` of the export: flash and RAM region are taken from linker symbols, and the section for the image header is added (Internal flash layout, section 7). It has not been tested whether a code generation keeps this file; the script applies the change again when it is missing.
 
 ## Implementation state against the specification
 
-Legend: **done** = implemented and, where the code is hardware independent, covered by PC-side tests; **limit** = cannot be met on hardware 1.0.0 or with the installed software, documented. Nothing has been run on hardware: every function that depends on the hardware is not verified until it has been tested on the board.
+Legend: **done** = implemented and, where the code is hardware independent, covered by PC-side tests; **limit** = cannot be met on hardware 1.0.0 or with the installed software, documented. Items 13 and 14 of the configuration table and the programming run under "Not verified" were run on the hardware. Every other function that depends on the hardware is not verified until it has been tested on the board.
 
 | Section | Subject | State |
 |---|---|---|
@@ -153,10 +153,10 @@ Legend: **done** = implemented and, where the code is hardware independent, cove
 | 15 | Power-good, heartbeat on TIM2_CH4, watchdog fed by task supervision, reset cause, supervision of every peripheral, fault history | done |
 | 15.5 | Fault handling policies and protection thresholds | done: fault recovery (Fault specification, section 3.1), protection settings of the MPQ4242, limits of the PAC1720 |
 | 16 | CAN, USB CDC, SNMP, Prometheus on the registry; capability matrix | done |
-| 16.4 | Enterprise number and product number central in `CONFIG.h` | done; 99999 is a placeholder, the application for the number has been submitted to IANA |
+| 16.4 | Enterprise number and product number central in `CONFIG.h` | done; IANA private enterprise number 68013 (DMT-Hardware), product 1 |
 | 16.5 | Metrics incl. resource and communication statistics | done; heap, pool, buffer and stack use of FreeRTOS, USBX and LwIP (decision 14) |
 | 17 | Start-up sequence, safe initial output states | done |
-| 19 | Documents 1 to 15 | done; documents 16 to 18 added |
+| 19 | Documents 1 to 15 | done; documents 16 to 19 added |
 | 20 | Bootloader, test firmware partition, test mode, test command interface, protection of production data, return to normal operation | done (documents 16 and 18) |
 | 21 | MPQ4242-0001: 45 W default, profiles through I2C, written again after a controller power cycle, 18 V supply, input over-voltage thresholds | done; operation above 45 W not validated |
 
@@ -166,8 +166,8 @@ Legend: **done** = implemented and, where the code is hardware independent, cove
 |---:|---|---|
 | 1 | Internal flash: bootloader, one application partition, test firmware partition. No dual-bank storage and no bank swap. The bootloader installs the application from the external flash. Partition sizes follow the release build; no separate debug build, the debug information stays in the release build. An update keeps bootloader and test firmware | Documents 16 and 12; `boot/`, `services/fw_update` |
 | 2 | Power profiles per port through the web UI, stored in EEPROM, written again at initialisation; factory 45 W configuration as default | `services/pd_ports`, Port setup page |
-| 3 | I2C2 at 400 kHz | Project file; code generation pending |
-| 4 | SNMP enterprise number stays a placeholder, defined in `CONFIG.h`, until IANA assigns the number that has been applied for | `CFG_SNMP_ENTERPRISE_NUMBER`, `CFG_SNMP_PRODUCT_ID` |
+| 3 | I2C2 at 400 kHz | Project file; the timing `0xC021080D` is copied by hand into `generated/hal/mx_i2c2.c`, the code is not generated again in STM32CubeMX2 (see above) |
+| 4 | SNMP enterprise number: IANA private enterprise number 68013 of DMT-Hardware (assigned 2026-12-08; the placeholder 99999 was used before); PDNode-Mini is product 1 below it | `CFG_SNMP_ENTERPRISE_NUMBER`, `CFG_SNMP_PRODUCT_ID` |
 | 5 | A factory reset keeps the password protection | Web UI document, section 8; USB CDC protocol, section 6 |
 | 6 | `CAN_LINKDET` is active high | `CFG_POL_CAN_LINKDET` |
 | 7 | The board ADC is accepted as the source of the PD output voltage on hardware 1.0.0. PD output current and power stay not available. The next hardware revision adds four INA190A1IDCK on the existing 12 mOhm shunts of the PD ports, with their outputs on the unused multiplexer inputs I8 to I11 | Hardware mapping, section on planned changes; `pd.measured_*` |
@@ -186,16 +186,16 @@ Legend: **done** = implemented and, where the code is hardware independent, cove
 |---:|---|---|---|---|
 | limit 1 | 3.2, 9.2, 16.5: actual output current and power of a USB-C PD port | The MPQ4242 register map has no measured current or power. The board has no current measurement in the port outputs | Reported as not available on every interface; the contract values are separate parameters and are never used in their place | Accepted for hardware 1.0.0; hardware change planned (decision 7) |
 | limit 2 | 7.1: configurable bit rates | HAL2 accepts a new bit timing only while the controller is stopped; the generated project has no transmitter delay compensation | A new rate is stored and used after a restart (`sys.restart_required`). Only 500 kbit/s with 2 Mbit/s is the generated timing; every other rate is calculated and not validated (CAN protocol) | Accepted (decision 10) |
-| limit 3 | 20.2: bootloader and test firmware protected | The option bytes for the write protection of the two partitions are not set by the firmware or the tools | The update code cannot write outside the application partition; a debugger can | Open: production step to be defined |
-| limit 4 | 12.4: recovery | A new firmware that starts but does not work is not replaced automatically | The previous firmware is in the rollback slot and can be installed from the web page, when the new firmware still serves it, or the board is programmed through SWD | Open |
+| limit 3 | 20.2: bootloader and test firmware protected | Neither the firmware nor the tools set the option bytes for the write protection of the two partitions | The update code cannot write outside the application partition; a debugger can | Open: production step to be defined |
+| limit 4 | 12.4: recovery | A new firmware that starts but does not work is not replaced automatically | The previous firmware is in the rollback slot. It can be installed from the web page if the new firmware still serves the page; otherwise the board is programmed through SWD | Open |
 | limit 5 | 12: image check | Images are checked for integrity (CRC), not for authenticity | - | Not asked for by the specification |
 | limit 6 | 20.4: hardware tests | No Ethernet frame test; CAN test needs a second node; USB host test needs a change of the cabling (Hardware test firmware, section 6) | - | Open |
-| limit 7 | RAM | 258680 of 262144 bytes are reserved by the linker; 87 percent of that are blocks handed out at run time whose use is not known | No size changed; measurement at run time (decision 14) | Open: run the measurement on the hardware, then set the sizes |
+| limit 7 | RAM | The linker reserves 258680 of 262144 bytes; 87 percent of that are blocks handed out at run time whose use is not known | No size changed; measurement at run time (decision 14) | Open: run the measurement on the hardware, then set the sizes |
 | limit 8 | 21.1: operation above 45 W | Needs the electrical and thermal validation named in the specification | Default is the factory configuration; a stored profile above 45 W is accepted up to 100 W and marked on the page | Open: validate, then decide the default |
 
 ## Values chosen during implementation
 
-The specification asks for these functions without giving the values. They are proposals and can be changed in `CONFIG.h`.
+The specification asks for these functions without giving the values. They are proposals; the right column names where each one is set.
 
 | Value | Setting |
 |---|---|
@@ -211,7 +211,7 @@ The specification asks for these functions without giving the values. They are p
 
 Not verified:
 
-- Run on hardware so far: the production file was programmed with pyOCD through an Atmel-ICE and the application partition read back and compared; after the reset the core ran with the vector table of the application (`VTOR` = `0x08008000`) and no fault recorded. Nothing else has been checked on hardware. See Firmware verification, section 4.
+- Run on hardware so far: the production file was programmed with pyOCD through an Atmel-ICE and the application partition read back and compared; after the reset the core ran with the vector table of the application (`VTOR` = `0x08008000`) and no fault recorded. On 2026-12-07 items 13 and 14 of the configuration table were also checked on the hardware. Nothing else has been checked on hardware. See Firmware verification, section 4.
 - Bootloader: start, hardware initialisation, validation and start of an image, hand-over to the application.
 - Installation from the external flash: erasing and programming the application partition over both flash banks, repetition after a loss of power.
 - Test firmware and the change into and out of test mode; that the RAM keeps the boot request word over a reset.

@@ -309,31 +309,16 @@ function libHtml() {
     ports += '<label class="check"><input type="checkbox" data-use="' + number + '"><span>' + portLabel('pd', number) +
       '</span><span class="hint" id="luS' + number + '"></span></label>';
   }
-  return '<div class="card"><div class="sec"><h2>Power profiles</h2><span class="hint">Up to ' +
-    params['pdlib.count'] + ' profiles, stored in the unit</span></div><div class="note">Define the voltages once, ' +
-    'then use the profile on as many PD ports as you like. Saving under a new name adds a profile; saving under ' +
-    'the name of an existing profile replaces it.</div><div class="btns" id="libSel">' + buttons + '</div></div>' +
+  return '<div class="card"><div class="sec"><h2>Power profiles</h2></div><div class="btns" id="libSel">' + buttons +
+    '</div></div>' +
     '<div class="card"><div class="sec"><h2 id="libN"></h2><span><span class="pill warn" data-edited="1" hidden>' +
     'edited, not saved</span> <span class="pill" id="libP">-</span></span></div>' +
     '<div class="row"><span>Name</span><input type="text" id="libName" maxlength="15"></div>' +
     pdoTableHtml('pdlib', false) + '<div class="btns"><button class="btn pri" id="libSave">Save profile</button>' +
-    (libSelected ? '<button class="btn danger" id="libDel">Delete profile</button>' : '') + '</div>' +
-    '<div class="hint" style="margin-top:10px">' + pdoHint('pdlib') + '</div></div>' +
+    (libSelected ? '<button class="btn danger" id="libDel">Delete profile</button>' : '') + '</div></div>' +
     (libSelected ? '<div class="card"><div class="sec"><h2>Ports using this profile</h2></div><div class="checks">' +
       ports + '</div><div class="btns"><button class="btn pri" id="libUse">Apply to the selected ports</button>' +
       '</div></div>' : '');
-}
-
-/**
- * @brief  Text that explains the rules of a profile table.
- * @param  prefix  'pd' or 'pdlib'.
- * @return Text.
- */
-function pdoHint(prefix) {
-  return 'Fixed: 5 to ' + metaByName[prefix + '.pdo2_voltage'].max / 1000 + ' V. PPS: the device may ask for any ' +
-    'voltage from ' + PPS_MIN_V + ' V up to the voltage of the row. At most ' +
-    metaByName[prefix + '.pdo2_current'].max / 1000 + ' A and 100 W per row. Row 1 is always 5 V. Operation above ' +
-    '45 W has not been validated on this hardware revision.';
 }
 
 /**
@@ -582,8 +567,7 @@ function portsPdHtml(port) {
     '<div class="hint" id="pcL" style="margin:6px 0"></div>' + pdoTableHtml('pd', true) +
     '<div class="btns" id="pcB"><button class="btn pri" id="pcSave">Save and apply</button>' +
     '<button class="btn" data-act="' + name('profile_copy') + '" data-confirm="Replace the table of ' +
-    portLabel('pd', port) + ' by the voltages the port offers now?">Fill the table from the port</button></div>' +
-    '<div class="hint" style="margin-top:10px">' + pdoHint('pd') + '</div></div>';
+    portLabel('pd', port) + ' by the voltages the port offers now?">Fill the table from the port</button></div></div>';
 }
 
 /**
@@ -596,8 +580,6 @@ function portsUsbaHtml(port) {
   return '<div class="card">' + portsHeadHtml('usba', 'Measurement') + portsGeneralHtml('usba', port) +
     '<div class="btns"><button class="btn" data-act="' + name('fault_clear') + '">Clear fault</button></div></div>' +
     '<div class="card"><div class="sec"><h2>Warning limits</h2></div>' +
-    '<div class="note">A value outside its limits is reported as a warning. It does not switch the port off; the ' +
-    'current limiting of the port is fixed.</div>' +
     configRowHtml('Warn about', name('alert_enable'), ALERTS) +
     configRowHtml('Voltage above [V]', name('voltage_high'), null, 1000) +
     configRowHtml('Voltage below [V]', name('voltage_low'), null, 1000) +
@@ -766,10 +748,9 @@ function portsRenderPd(port) {
       pdoShow(line, values || { type: factory[0], voltage: factory[1], min: 0, current: factory[2] });
     }
   }
-  byId('pcL').textContent = offer == 'own' ? '' : offer == 'f' ? 'The port offers the factory profile of its ' +
-    'controller' + (fromController ? ', as read from the controller.' : '; the controller cannot be read now, the ' +
-    'table shows the factory profile of the MPQ4242-0001.') + ' Select "Own table" to set the voltages here.' :
-    'The table is a copy of the profile; change the profile on the Profiles tab.';
+  /* Only the exception is explained: the controller cannot be read and the table shows assumed values. */
+  byId('pcL').textContent = offer == 'f' && !fromController ?
+    'Controller not readable; the table shows the default factory profile.' : '';
 }
 
 /**

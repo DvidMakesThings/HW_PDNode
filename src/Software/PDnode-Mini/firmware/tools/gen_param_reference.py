@@ -56,16 +56,17 @@ DESCRIPTIONS = {
     "sys.health_history": "Health flags that were set at any time since the start, bit mask.",
     "sys.fault_name": "Short name of the health flag; the instance is the bit number + 1.",
     "sys.fault_detail": "Cause recorded the last time the health flag was set, for example which port and what "
-                        "happened (\"PD-Port2 over-current\"); kept after the flag is cleared; empty while no "
+                        "happened (\"PD-Port2 over-current\"). Kept after the flag is cleared. Empty while no "
                         "cause was recorded. Since the start; the instance is the bit number + 1.",
     "sys.clear_meas_history": "Write 1: erase the measurement history of all ports and the supply input in the "
-                              "external flash (seven rings, block by block, in the background; see "
-                              "sys.meas_clearing). History reads answer busy meanwhile; logging continues "
-                              "afterwards in the running boot session.",
+                              "external flash. The firmware erases the seven rings block by block in the "
+                              "background (see sys.meas_clearing). History reads answer busy meanwhile; logging "
+                              "continues afterwards in the running boot session.",
     "sys.meas_clearing": "1 = the measurement history is being cleared (sys.clear_meas_history).",
-    "sys.clear_fault_history": "Write 1: clear the fault history (sys.health_history, sys.fault_count, "
-                               "sys.fault_set_time, sys.fault_clear_time, sys.fault_detail) of every flag that is "
-                               "not set; a flag that is set keeps its cause and setting time and counts once.",
+    "sys.clear_fault_history": "Write 1: clear the fault history of every flag that is not set. The fault history "
+                               "is sys.health_history, sys.fault_count, sys.fault_set_time, sys.fault_clear_time "
+                               "and sys.fault_detail. A flag that is set keeps its cause and setting time and counts "
+                               "once.",
     "sys.fault_count": "Number of times the health flag was set since the start.",
     "sys.fault_set_time": "Uptime at which the flag was set the last time; not available while it was never set.",
     "sys.fault_clear_time": "Uptime at which the flag was cleared the last time; not available while the flag was "
@@ -92,16 +93,16 @@ DESCRIPTIONS = {
     "pd.enable": "Output enable of the port. Stored.",
     "pd.present": "1 = the controller of the port has been identified since the start.",
     "pd.attached": "1 = the controller reports an attached sink.",
-    "pd.measured_voltage": "Measured: VBUS voltage of the port, taken by the ADC through the analog multiplexer. "
+    "pd.measured_voltage": "Measured VBUS voltage of the port, taken by the ADC through the analog multiplexer. "
                            "Not available before the first measurement. 0 while the output of the port is off (pd.enable 0 or held off after a fault).",
-    "pd.contract_power": "Reported by the controller: power of the negotiated contract. Not a measurement.",
+    "pd.contract_power": "Power of the negotiated contract, reported by the controller. Not a measurement.",
     "pd.pdo": "Number of the selected power data object as reported by the controller, 0 = no contract.",
     "pd.pps": "1 = the selected object is a programmable supply (PPS).",
-    "pd.fault": "1 = the controller reported a fault event in the last poll (STATUS1.FAULT: OCP, OTP or a pin "
-                "shorted to the supply; the bit does not say which). See pd.fault_registers.",
+    "pd.fault": "1 = the controller reported a fault event (STATUS1.FAULT) in the last poll. The bit covers OCP, "
+                "OTP and a pin shorted to the supply and does not say which. See pd.fault_registers.",
     "pd.fault_events": "Number of polls in which the controller reported a fault, since the start.",
-    "pd.sink_max_current": "Reported by the controller: current the sink asked for together with the capability "
-                           "mismatch bit. Not available without a mismatch. Not a measurement.",
+    "pd.sink_max_current": "Current the sink asked for together with the capability mismatch bit, reported by the "
+                           "controller. Not available without a mismatch. Not a measurement.",
     "pd.vout_register": "Content of the output voltage register of the controller. A setting, not a measurement.",
     "pd.comm_ok": "1 = the controller answered in the last poll. While 0, the values the controller reports are "
                   "not available.",
@@ -149,20 +150,20 @@ DESCRIPTIONS = {
     "pd.fault_retries": "Automatic retries since the retry counter was cleared. The counter is cleared with "
                         "the fault and after 60 s without a fault.",
     "pd.fault_clear": "Write 1: clear the fault of the port; the output returns to the requested state.",
-    "pd.fault_registers": "Last poll that read STATUS1.FAULT, taken before the firmware reacts: STATUS1, STATUS2 "
-                          "and STATUS3 as read, STATUS1 and STATUS2 of the poll before, and the number of polls in "
-                          "a row with the fault bit, for example \"S1 8C S2 08 S3 28, before 84 08, 1x\". Not "
-                          "available while no fault was read since the start.",
+    "pd.fault_registers": "Status registers of the last poll that read STATUS1.FAULT, taken before the firmware "
+                          "reacts. Content: STATUS1, STATUS2 and STATUS3 as read, STATUS1 and STATUS2 of the poll "
+                          "before, and the number of polls in a row with the fault bit. Example: \"S1 8C S2 08 S3 "
+                          "28, before 84 08, 1x\". Not available while no fault was read since the start.",
     "pd.fault_phase": "Phase of that fault: \"no sink\", \"attach +<ms>, no contract\", \"negotiation, attach "
                       "+<ms>\", \"PDO<a>>PDO<b> +<ms>\" (the selected object changed <ms> before: VBUS moves to "
                       "the new voltage) or \"contract PDO<n> +<ms>\". Timing resolution: the poll period.",
     "pd.fault_vbus": "VBUS measured in the poll that read the fault.",
     "pd.fault_time": "Uptime at that fault.",
-    "pd.fault_setpoint": "Settings of the converter read in the poll of that fault: output voltage (VOUT_H/VOUT_L) "
-                         "and constant-current limit (IOUT_LIM, converted from the 10 mOhm the controller assumes to "
-                         "the fitted 12 mOhm shunt), and whether the controller ran the factory profile "
-                         "or the profile written by the firmware.",
-    "pd.prot_mode": "Protection settings of the controller: 0 the controller keeps the settings of its factory configuration, 1 the stored settings are written and checked every 2 s. Stored. After a change back to 0 the controller keeps the written values until it is restarted (pd.restart).",
+    "pd.fault_setpoint": "Settings of the converter read in the poll of that fault: output voltage (VOUT_H/VOUT_L), "
+                         "constant-current limit (IOUT_LIM) and whether the controller ran the factory profile or "
+                         "the profile written by the firmware. The current limit is converted from the 10 mOhm "
+                         "shunt the controller assumes to the fitted 12 mOhm shunt.",
+    "pd.prot_mode": "Protection settings of the controller: 0 the controller keeps the settings of its factory configuration, 1 the firmware writes the stored settings and checks them every 2 s. Stored. After a change back to 0 the controller keeps the written values until it is restarted (pd.restart).",
     "pd.prot_state": "0 nothing written, 1 the controller holds the stored protection settings, 2 waiting for the controller, 3 writing failed.",
     "pd.prot_copy": "Write 1: copy the protection settings read from the controller into the stored settings.",
     "pd.prot_otp_threshold": "Thermal shutdown threshold, OTP_THRESHOLD code: 0 = 155, 1 = 165, 2 = 175, 3 = 185 degC. Stored; written to the controller while pd.prot_mode is 1.",
@@ -184,14 +185,14 @@ DESCRIPTIONS = {
     "pd.profile_max_power": "Largest voltage x current of the objects enabled in the stored profile.",
     "pd.profile_modified": "1 = the stored mode or profile was changed and pd.profile_apply has not been written "
                            "since.",
-    "pd.measured_current": "Measured output current of the port. Always not available on hardware 1.0.0: there is "
-                           "no current sensor in the port outputs and the controller has no such register. 0 while the output of the "
-                           "port is off.",
-    "pd.measured_power": "Measured output power of the port. Always not available on hardware 1.0.0. 0 while the "
-                         "output of the port is off.",
-    "pd.current_source": "Current the web interface shows in the graph of a port that is on, set at build time "
-                         "with CFG_PD_CURRENT_SOURCE: 0 the logged total supply input current of the unit as an "
-                         "extra line (no current measurement per port, hardware 1.0.0), 1 the measured current "
+    "pd.measured_current": "Measured output current of the port. 0 while the output of the port is off. Not "
+                           "available on hardware 1.0.0 while the output is on: there is no current sensor in the "
+                           "port outputs and the controller has no such register.",
+    "pd.measured_power": "Measured output power of the port. 0 while the output of the port is off. Not available "
+                         "on hardware 1.0.0 while the output is on.",
+    "pd.current_source": "Current the web interface shows in the graph of a port that is on; set at build time "
+                         "with CFG_PD_CURRENT_SOURCE. 0: the logged total supply input current of the unit as an "
+                         "extra line (hardware 1.0.0 has no current measurement per port). 1: the measured current "
                          "of the port (pd.measured_current).",
     "pd.short_to_supply": "1 = the controller reports a connector pin shorted to the supply.",
     "pd.pdo1_current": "Current of object 1 (fixed 5 V) in the stored profile. Stored.",
@@ -210,9 +211,9 @@ DESCRIPTIONS = {
     "usba.startup": "State of the port after a start: 0 off, 1 on, 2 the state it had when it was last switched. "
                     "Stored.",
     "usba.limit_status": "Warning limits violated in the last poll, bit mask: 1 voltage high, 2 voltage low, 4 "
-                         "current high, 8 current low. Checked by the firmware on the reported voltage and current "
-                         "for the kinds enabled in usba.alert_enable, once the port has been on for "
-                         "CFG_USBA_LIMIT_SETTLE_MS (1 s); 0 while the port is off.",
+                         "current high, 8 current low. The firmware checks the reported voltage and current for the "
+                         "kinds enabled in usba.alert_enable once the port has been on for CFG_USBA_LIMIT_SETTLE_MS "
+                         "(1 s). 0 while the port is off.",
     "usba.limit_events": "Number of polls with a violated limit since the start.",
     "usba.fault_events": "Number of times the power switch signalled a fault since the start.",
     "usba.fault_state": "Fault recovery state: 0 no fault action, 1 output off and waiting for the retry, "
@@ -230,15 +231,15 @@ DESCRIPTIONS = {
     "usba.age": "Time since the port was measured.",
     "usba.alert": "1 = the alert output of the PAC1720 is active.",
     "usba.monitor_ok": "1 = the PAC1720 answers.",
-    "usba.config_applied": "1 = the stored monitor configuration of the port was written to the PAC1720 and read "
-                           "back.",
-    "usba.voltage_high": "Upper voltage limit of the monitor; default 5.5 V. Stored.",
-    "usba.voltage_low": "Lower voltage limit of the monitor; default 4.5 V. Stored.",
-    "usba.current_high": "Upper current limit of the monitor for the reported current; default 0.7 A. The monitor "
-                         "compares its uncorrected reading, so the limit is written lowered by "
-                         "CFG_PAC_CURRENT_OFFSET_MA. Stored.",
-    "usba.current_low": "Lower current limit of the monitor for the reported current; default 0 A. Written to the "
-                        "monitor like usba.current_high. Stored.",
+    "usba.config_applied": "1 = the stored power monitor configuration of the port was written to the PAC1720 and "
+                           "read back.",
+    "usba.voltage_high": "Upper voltage limit of the power monitor; default 5.5 V. Stored.",
+    "usba.voltage_low": "Lower voltage limit of the power monitor; default 4.5 V. Stored.",
+    "usba.current_high": "Upper current limit of the power monitor for the reported current; default 0.7 A. The "
+                         "power monitor compares its uncorrected reading, so the firmware writes the limit lowered "
+                         "by CFG_PAC_CURRENT_OFFSET_MA. Stored.",
+    "usba.current_low": "Lower current limit of the power monitor for the reported current; default 0 A. Written to "
+                        "the power monitor like usba.current_high. Stored.",
     "usba.alert_enable": "Limits that drive the alert output: bit 0 voltage limits, bit 1 current limits. Stored.",
     "usba.current_sample_time": "Current sampling time, PAC1720 code: 0 = 2.5 ms, 1 = 5 ms, 2 = 10 ms, 3 = 20 ms, "
                                 "4 = 40 ms, 5 = 80 ms, 6 = 160 ms, 7 = 320 ms. Stored.",
@@ -273,10 +274,10 @@ DESCRIPTIONS = {
     "can.tx_frames": "Frames transmitted since the start.",
     "can.peer": "1 = frames from another CAN device were received within the detection time.",
     "can.power": "Power of the CAN connector supply, calculated from supply voltage x CAN current.",
-    "can.nominal_bitrate": "Nominal bit rate, 0 = bit timing of the generated project. Stored; used after a "
-                           "restart.",
-    "can.data_bitrate": "Data bit rate of CAN FD frames, 0 = bit timing of the generated project. Stored; used "
-                        "after a restart.",
+    "can.nominal_bitrate": "Nominal bit rate, 0 = bit timing of the generated project. Stored; takes effect after "
+                           "a restart.",
+    "can.data_bitrate": "Data bit rate of CAN FD frames, 0 = bit timing of the generated project. Stored; takes "
+                        "effect after a restart.",
     "can.active_nominal_bitrate": "Nominal bit rate in use.",
     "can.active_data_bitrate": "Data bit rate in use.",
     "can.supply_state": "Level of the connector supply output read back from the pin, 1 = on.",
@@ -334,9 +335,9 @@ DESCRIPTIONS = {
     "auth.password_set": "1 = a password has been set.",
     "pdlib.count": "Number of profiles in the profile library.",
     "pdlib.name": "Name of the library profile; empty = the profile is not in use. Writing a name to an unused "
-                  "profile adds it, writing an empty name removes it (ports that followed it keep its voltages as "
-                  "their own table, pd.profile_source 0). At first start only profile 1, \"Default\", exists. "
-                  "Stored.",
+                  "profile adds it; writing an empty name removes it. Ports that followed a removed profile keep its "
+                  "voltages as their own table (pd.profile_source 0). At first start only profile 1, \"Default\", "
+                  "exists. Stored.",
     "pdlib.apply": "Write 1: copy the library profile into every port that follows it (pd.profile_source) and uses "
                    "its stored profile, and put it into effect there.",
     "pdlib.max_power": "Highest power of the objects of the library profile.",
@@ -352,8 +353,9 @@ METRIC_UNITS = {"mV": ("_volts", True), "mA": ("_amperes", True), "mW": ("_watts
 COUNTER_ENDINGS = ("_frames", "_events", "fault_count", "_writes", "recoveries", "_dropped", "c_errors",
                    "smbus_errors")
 PDO_FIELDS = {
-    "type": "Kind of object {k} in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The object is checked as "
-            "a whole when it is written; to change the kind write 0, then the values, then the kind. Stored.",
+    "type": "Kind of object {k} in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the "
+            "object as a whole when it is written; to change the kind write 0, then the values, then the kind. "
+            "Stored.",
     "voltage": "Voltage of object {k} in the stored profile (PPS: highest voltage). Stored.",
     "min_voltage": "Lowest voltage of object {k} in the stored profile when it is a PPS object, otherwise 0. "
                    "Stored.",
@@ -545,7 +547,7 @@ def render(rows: list) -> str:
            "| SNMP | `1.3.6.1.4.1.<enterprise>.<product>.<group>.<item>.<n>` (see SNMP MIB) |",
            "| Prometheus | metric name derived from the parameter name (see Prometheus metrics) |", "",
            "Instance n is 0 for single values and 1..count for per-port, per-slot and per-channel values.", "",
-           "Access: **R** read only, **RW** read and write, **action** write only - the write triggers an "
+           "Access: **R** read only, **RW** read and write, **action** write only; the write triggers an "
            "operation and nothing is stored. Types: bool (0/1), u32, i32, text, IPv4.", "",
            "A readable value can be **not available**, for example a value of a USB-PD controller that does not "
            "answer. It is then not reported as 0: the web API delivers `null`, the command line and CAN the "

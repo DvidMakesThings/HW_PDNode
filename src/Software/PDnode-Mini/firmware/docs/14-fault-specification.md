@@ -8,7 +8,7 @@ Every detected condition is one **health flag**. The set of flags is a single 32
 
 | Interface | Representation |
 |---|---|
-| Web UI | System status tile with the names of the active flags; Diagnostics page with the history of every flag |
+| Web interface | Side menu with the number and names of the active flags; Diagnostics page with the history of every flag |
 | USB command line | `get sys.health` |
 | CAN | `sys.health` (GET) and the lower 16 bits in the status broadcast |
 | SNMP | `.1.1.7.0` |
@@ -18,7 +18,7 @@ Every detected condition is one **health flag**. The set of flags is a single 32
 
 A flag follows the condition: it is set while the condition is present and cleared when it is gone, unless the table says "until restart". Flags are not latched and need no acknowledgement.
 
-History since the start, kept in RAM and readable on every interface. `sys.clear_fault_history` (button Clear history on the Diagnostics page) clears it; a flag that is set at that moment keeps its cause and setting time and counts once:
+The history since the start is kept in RAM and is readable on every interface. `sys.clear_fault_history` (button Clear history on the Diagnostics page) clears it. A flag that is set at that moment keeps its cause and setting time and counts once:
 
 | Parameter | Content |
 |---|---|
@@ -78,9 +78,9 @@ Thresholds and periods: `CFG_VIN_UNDERVOLTAGE_MV`, `CFG_VIN_OVERVOLTAGE_MV`, `CF
 | Flag | Effect on operation | Recovery |
 |---|---|---|
 | `pgood_low` | Reported only | Clears when the rails are good again |
-| `vin_under`, `vin_over` | Reported only. The MPQ4242-0001 controllers switch their outputs off by their own input over-voltage protection between 21.4 V and 23.4 V (typical 22.4 V) and resume about 2 V lower; the limit of 21.0 V lies below the lowest trip voltage | Clears when the voltage is inside the limits |
-| `pd_comm` | The values the controller reports are not available (`pd.comm_ok` = 0, "not available" on the web page); the enable output keeps its state | Clears when the controller answers again. `pd.restart` restarts a controller through its enable input |
-| `pd_fault` | Counted in `pd.fault_events`. The controller protects the port itself (over-current, over-temperature, short of a connector pin to the supply). The firmware records the status registers and the phase of the connection (`pd.fault_registers`, `pd.fault_phase`), switches the enable output of the port off once `CFG_PD_FAULT_CONFIRM_POLLS` polls in a row (default 1) read the fault, and handles the fault as configured (section 3.1). The flag stays set while the port is off because of the fault | Manual: `pd.fault_clear`, or switching the port off and on. Automatic: after the retry delay |
+| `vin_under`, `vin_over` | Reported only. The MPQ4242-0001 controllers switch their outputs off by their own input over-voltage protection between 21.4 V and 23.4 V (typical 22.4 V) and resume about 2 V lower. The limit of 21.0 V lies below the lowest trip voltage | Clears when the voltage is inside the limits |
+| `pd_comm` | The values the controller reports are not available (`pd.comm_ok` = 0, "not available" in the web interface); the enable output keeps its state | Clears when the controller answers again. `pd.restart` restarts a controller through its enable input |
+| `pd_fault` | Counted in `pd.fault_events`. The controller protects the port itself (over-current, over-temperature, short of a connector pin to the supply). The firmware records the status registers and the phase of the connection (`pd.fault_registers`, `pd.fault_phase`). When `CFG_PD_FAULT_CONFIRM_POLLS` polls in a row (default 1) read the fault, the firmware switches the enable output of the port off and handles the fault as configured (section 3.1). The flag stays set while the port is off because of the fault | Manual: `pd.fault_clear`, or switching the port off and on. Automatic: after the retry delay |
 | `usba_fault` | Counted in `usba.fault_events`. The AP22653 limits or switches off the port itself. The firmware switches the enable output of the port off and handles the fault as configured (section 3.1) | Manual: `usba.fault_clear`, or switching the port off and on. Automatic: after the retry delay |
 | `usb_host_fault` | Reported only; the front port switch protects itself | Clears when the fault signal is released |
 | `expander` | PD ports cannot be switched or read; PD polling is stopped | The firmware resets the I2C switch and starts both devices again every 5 s; the flag clears when they answer and the enable outputs are set again |
@@ -99,7 +99,7 @@ Thresholds and periods: `CFG_VIN_UNDERVOLTAGE_MV`, `CFG_VIN_OVERVOLTAGE_MV`, `CF
 
 ### 3.1 Fault recovery of the ports
 
-Specification 3.3, 9.3, 15.5. Code: `services/fault_recovery`. A fault is the fault status of the MPQ4242 of a USB-C PD port, or the fault output of the AP22653 of a USB-A port, while the port is switched on. The settings are per port and stored in the EEPROM.
+Specification 3.3, 9.3, 15.5. Code: `services/fault_recovery`. A fault is the fault status of the MPQ4242 of a PD port, or the fault output of the AP22653 of a USB-A port, while the port is switched on. The settings are per port and stored in the EEPROM.
 
 | Setting | Parameter | Range | Default |
 |---|---|---|---|
@@ -115,21 +115,20 @@ Specification 3.3, 9.3, 15.5. Code: `services/fault_recovery`. A fault is the fa
 
 - Manual recovery: the first fault latches the port.
 - Automatic recovery: a fault switches the port off for the retry delay. When the retry limit is reached, the next fault latches the port. The retry counter is cleared when the fault is cleared and after 60 s without a fault (`CFG_FAULT_RETRY_RESET_MS`).
-- Automatic recovery is off by default.
-- The requested state of the port (`pd.enable`, `usba.enable`) is not changed by a fault; the state the user asked for and the actual state stay separate.
+- A fault does not change the requested state of the port (`pd.enable`, `usba.enable`). The state the user asked for and the actual state stay separate.
 - The events are written to the event log.
 
 The defaults 3 retries, 5 s and the 60 s after which the counter is cleared are values chosen during implementation; the specification defines none.
 
-Protective switch-off itself is done in hardware by the MPQ4242 controllers and the AP22653 switches. The protection thresholds of the MPQ4242 that can be set are described in Hardware driver documentation, section 1.
+The MPQ4242 controllers and the AP22653 switches do the protective switch-off in hardware. The protection thresholds of the MPQ4242 that can be set are described in Hardware driver documentation, section 1.
 
-A PD controller is identified when its port is switched on for the first time (`pd.present` becomes 1). A controller whose enable input is low has no I2C interface; that it does not answer then is not a fault.
+A PD controller is identified when its port is switched on for the first time (`pd.present` becomes 1). A controller whose enable input is low has no I2C interface, so a missing answer in that state is not a fault.
 
 ## 4. Watchdog and task supervision
 
-- The independent watchdog is started by the supervisor task with the period generated by STM32CubeMX2 (131 s in the current project).
+- The supervisor task starts the independent watchdog with the period generated by STM32CubeMX2 (131 s in the current project).
 - The power, CAN, USB and network tasks report progress in every cycle. The supervisor refreshes the watchdog only while each of them reported within `CFG_WATCHDOG_TASK_TIMEOUT_MS` (30 s).
-- When a task stops reporting, `task_stalled` is set, a log entry names the task, and the watchdog is no longer refreshed; the device resets when the watchdog period ends.
+- When a task stops reporting, `task_stalled` is set, a log entry names the task, and the watchdog is no longer refreshed. The device resets when the watchdog period ends.
 - Long operations (firmware installation, copy of the running firmware) report progress from inside, so they are not mistaken for a stalled task.
 - After the reset, `sys.reset_cause` has bit 3 (value 8) set.
 
@@ -154,7 +153,7 @@ The periods are `CFG_HEARTBEAT_PERIOD_MS` and `CFG_HEARTBEAT_FAULT_PERIOD_MS`. W
 
 ## 7. Event log
 
-32 entries in RAM, each with sequence number, uptime, level and text. Readable on the web page, through `GET /api/log` and with `log` on the USB command line. Entries are written for: start (firmware version, reset cause), configuration load and store, port switching, PD controllers not found, CAN supply and termination changes, network link and address changes, USB role changes and memory stick handling, firmware update steps and failures, restore and storage of the factory calibration, storage of the factory information, password and protection changes, failed logins, stalled tasks. The log is lost with a restart.
+32 entries in RAM, each with sequence number, uptime, level and text. Readable in the web interface, through `GET /api/log` and with `log` on the USB command line. Entries are written for: start (firmware version, reset cause), configuration load and store, port switching, PD controllers not found, CAN supply and termination changes, network link and address changes, USB role changes and memory stick handling, firmware update steps and failures, restore and storage of the factory calibration, storage of the factory information, password and protection changes, failed logins, stalled tasks. The log is lost with a restart.
 
 ## 8. Limits
 

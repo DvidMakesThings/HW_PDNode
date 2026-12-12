@@ -2,7 +2,7 @@
 
 ## 1. Product overview
 
-PDNode-Mini is an intelligent, remotely manageable USB-PD power distribution unit based on the STM32C5 microcontroller and FreeRTOS.
+PDNode-Mini is a remotely manageable USB-PD power distribution unit based on the STM32C5 microcontroller and FreeRTOS.
 
 The device provides:
 
@@ -38,7 +38,7 @@ The web UI, CAN, USB CDC, SNMP and Prometheus interfaces share the same hardware
 - One authoritative function per hardware capability.
 - One authoritative variable per measured parameter and hardware instance.
 - One authoritative configuration structure for persistent settings.
-- All hardware measurements shall be acquired continuously by dedicated hardware services.
+- Dedicated hardware services shall continuously acquire all hardware measurements.
 - Communication interfaces shall retrieve measurements from the centralized system state.
 - All control operations shall invoke the same centralized application functions.
 - Hardware resources and shared data shall be accessed in a thread-safe manner.
@@ -76,7 +76,7 @@ PD controller selection, I2C addressing and the TCA9548 and MCP23017 channel ass
 
 ### 3.2. Continuous monitoring
 
-All available information supported by the PD controllers shall be acquired continuously.
+The firmware shall continuously acquire all available information supported by the PD controllers.
 
 This shall include, where supported:
 
@@ -127,7 +127,7 @@ The TCA9548 shall provide access to the individual PD controller I2C interfaces.
 
 Multiplexer channel selection and the associated PD controller transaction shall be protected as a single operation.
 
-Concurrent tasks must not be capable of changing the selected I2C channel during an active controller transaction.
+Concurrent tasks must not be able to change the selected I2C channel during an active controller transaction.
 
 The firmware shall implement centralized multiplexer initialization, channel selection, reset and communication recovery.
 
@@ -329,7 +329,7 @@ CAN supply power may be calculated using the measured main supply voltage when t
 
 ### 7.5. CAN RJ45 indicator
 
-The `CAN_LINKDET` / `PWREN` signal is not physically connected on the current hardware revision. Nevertheless, its functionality shall be implemented for hardware compatibility.
+The `CAN_LINKDET` / `PWREN` signal is not physically connected on the current hardware revision. The firmware shall still implement its functionality for hardware compatibility.
 
 | Condition | Indicator behavior |
 |---|---|
@@ -417,7 +417,7 @@ The web UI shall provide a compact, responsive and self-contained management env
 
 ### 9.2. Main dashboard
 
-The main dashboard shall provide an immediate overview of the complete PDU, emphasizing compact output controls, live measurements and current operating states.
+The main dashboard shall provide an immediate overview of the complete PDU. It shall emphasize compact output controls, live measurements and current operating states.
 
 Detailed configuration shall not clutter the main dashboard.
 
@@ -630,8 +630,8 @@ Configuration changes originating from automation interfaces shall be reflected 
 The web UI shall implement configurable password protection to
 restrict unauthorized access to device management and configuration.
 
-Password protection shall be individually configurable by the user
-and may be enabled or disabled through the system configuration page.
+Password protection shall be individually configurable by the user.
+It may be enabled or disabled through the system configuration page.
 
 When password protection is enabled, authentication shall be required
 before accessing the management interface or its underlying API.
@@ -652,7 +652,7 @@ The authentication configuration shall persist across power cycles,
 system restarts and firmware updates.
 
 Disabling password protection shall not erase the stored password
-hash, allowing protection to be re-enabled without setting a new
+hash. Protection can then be re-enabled without setting a new
 password.
 
 ---
@@ -695,7 +695,7 @@ All commands shall use the centralized application API.
 
 When the USB-C management connector is disconnected, USB data shall be routed to the management USB-A connector.
 
-The USB-A connector shall remain usable as a normal power connection and shall additionally support USB mass-storage devices.
+The USB-A connector shall remain usable as a normal power connection and shall also support USB mass-storage devices.
 
 For supported pendrives, the firmware shall:
 
@@ -855,7 +855,7 @@ The bootloader, production application and test firmware shall be
 directly programmable through SWD.
 
 SWD programming shall operate independently of the application
-firmware update mechanism and shall not require external XSPI flash
+firmware update mechanism. It shall not require external XSPI flash
 staging or a dedicated XSPI flash loader.
 
 ---
@@ -939,6 +939,7 @@ The following information shall not be erased by a normal factory reset:
 - MAC address.
 - Hardware revision.
 - Factory calibration.
+- Password and the state of the password protection.
 - Other protected manufacturing information.
 
 ---
@@ -1117,7 +1118,7 @@ The PDNode-Mini MIB shall reside under the following OID subtree:
 
 1.3.6.1.4.1.<PEN>.<PRODUCT_ID>
 
-The IANA Private Enterprise Number assignment is currently pending.
+The IANA-assigned Private Enterprise Number of DMT-Hardware is 68013.
 
 ### 16.5. Prometheus
 
@@ -1211,9 +1212,6 @@ The firmware project shall include the following documentation:
 | Calibration specification | Measurement calculations and calibration procedures |
 | Fault specification | Fault definitions, detection and recovery behavior |
 | Firmware verification | Test procedures and expected results |
-
-
----
 
 ---
 
@@ -1349,8 +1347,8 @@ output power limitation. The controller supports output power up to
 100W peak, subject to the configured PDOs, cable capabilities and
 electrical and thermal operating conditions.
 
-The runtime configuration is volatile and must be reapplied by the
-firmware after each controller power cycle. Continuous operation at
+The runtime configuration is volatile. The firmware must reapply it
+after each controller power cycle. Continuous operation at
 100W requires electrical and thermal validation.
 
 Firmware register access, telemetry and controller configuration are
@@ -1377,8 +1375,8 @@ above 23V. This is consistent with the documented input OVP behavior of
 the installed -0001 variant. The original 24V nominal supply is above
 its maximum specified OVP rising threshold.
 
-Hardware revision 1.0.0 therefore operates from an 18V nominal supply,
-providing margin below the minimum OVP threshold and the typical
+Hardware revision 1.0.0 therefore operates from an 18V nominal supply.
+This gives margin below the minimum OVP threshold and the typical
 recovery threshold. The CAN auxiliary supply follows the main supply.
 The original schematic net names, including +24V and ADC_24V, remain
 unchanged.
@@ -1426,8 +1424,8 @@ CAN bit rates:
 
 SNMP:
 
-- The private enterprise number has been applied for at IANA. The placeholder
-  in `CONFIG.h` is retained until the number is assigned.
+- IANA assigned the private enterprise number 68013 to DMT-Hardware on
+  2026-12-08. `CONFIG.h` uses it (`CFG_SNMP_ENTERPRISE_NUMBER`).
 
 Verification:
 

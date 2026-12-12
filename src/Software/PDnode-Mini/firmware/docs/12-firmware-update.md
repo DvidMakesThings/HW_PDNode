@@ -17,11 +17,11 @@ Code: `firmware/services/fw_update/` (`fw_update`, `fw_store`, `fw_install`, `fw
                               --> copy --> verify --> image header --> start
 ```
 
-All transfer paths feed the same service; receiving and installing are separate steps. The application never writes the MCU flash: the bootloader installs the image from the external flash into the single application partition. Flash banks are not swapped. SWD programming writes the MCU flash directly, does not use the external flash and is independent of this mechanism (specification 12.5; Internal flash layout, section 7).
+All transfer paths feed the same service. Receiving and installing are separate steps. The application never writes the MCU flash: the bootloader installs the image from the external flash into the single application partition. Flash banks are not swapped. SWD programming writes the MCU flash directly, does not use the external flash and is independent of this mechanism (specification 12.5; Internal flash layout, section 7).
 
 ## 2. Image file
 
-Created by `tools/mkimage.py` from the build output; the build does this automatically and writes `PDNMINI_Firmware_vXYZ.bin` next to the ELF file (XYZ = version numbers major, minor, patch of `CONFIG.h` written one after the other, for example `v100`). All fields are little endian.
+Created by `tools/mkimage.py` from the build output. The build does this automatically and writes `PDNMINI_Firmware_vXYZ.bin` next to the ELF file. XYZ is the major, minor and patch version numbers of `CONFIG.h` written one after the other, for example `v100`. All fields are little endian.
 
 | Offset | Size | Field | Content |
 |---:|---:|---|---|
@@ -36,9 +36,9 @@ Created by `tools/mkimage.py` from the build output; the build does this automat
 | 60 | 4 | header_crc | CRC of bytes 0..59 |
 | 64 | n | image | firmware binary, padded to a multiple of 16 with 0xFF |
 
-**CRC**: CRC-32/MPEG-2 - polynomial 0x04C11DB7, initial value 0xFFFFFFFF, no bit reflection, no final XOR. The device calculates it with the CRC unit of the MCU; the tool implements the same algorithm (check value of "123456789": 0x0376E6E7).
+**CRC**: CRC-32/MPEG-2 with polynomial 0x04C11DB7, initial value 0xFFFFFFFF, no bit reflection and no final XOR. The device calculates it with the CRC unit of the MCU. The tool implements the same algorithm (check value of "123456789": 0x0376E6E7).
 
-**Limits**: the image must fit into the application partition without its image header (851904 bytes). The tool also checks that the binary starts with a plausible vector table (stack pointer in RAM, reset vector inside the image). With `--descriptor <file>` the tool also writes the header alone; the build puts it into the end of the partition (Internal flash layout, section 3). `--partition test` makes the header of the test firmware.
+**Limits**: the image must fit into the application partition without its image header (851904 bytes). The tool also checks that the binary starts with a plausible vector table (stack pointer in RAM, reset vector inside the image). With `--descriptor <file>` the tool also writes the header alone. The build puts it into the end of the partition (Internal flash layout, section 3). `--partition test` makes the header of the test firmware.
 
 ```
 python firmware/tools/mkimage.py <firmware.bin> [-o file] [--fw-version M.m.p] [--product name]
@@ -82,7 +82,7 @@ The exact wording of `fw.result_text` is defined in `fw_result_text()`.
 
 ## 4. Staging
 
-The image is stored in the download slot (slot 0) of the external flash; see XSPI memory map. State and progress are visible on every interface as `fw.state`, `fw.progress`, `fw.result`, `fw.result_text`; the versions in the slots as `fw.slot_version.<1..4>`.
+The image is stored in the download slot (slot 0) of the external flash, see XSPI memory map. State and progress are visible on every interface as `fw.state`, `fw.progress`, `fw.result`, `fw.result_text`. The versions in the slots are visible as `fw.slot_version.<1..4>`.
 
 | Path | Procedure |
 |---|---|
@@ -91,11 +91,11 @@ The image is stored in the download slot (slot 0) of the external flash; see XSP
 | CAN | FW_BEGIN / FW_DATA / FW_END, see CAN protocol. `tools/build.py flash --via can` sends the image, installs it and waits for the restart |
 | SWD | Not a staging path. SWD programs the MCU flash directly: `tools/build.py flash` writes bootloader, application and test firmware with pyOCD (Internal flash layout, section 7). The external flash is not used |
 
-Only one reception or installation runs at a time; a second one is refused with "busy".
+Only one reception or installation runs at a time. The device refuses a second one with "busy".
 
 ## 5. Installation
 
-Requested by writing the slot number + 1 to `fw.install` on any interface (web: Install button). The request is refused at once when the slot holds no valid header.
+Requested by writing the slot number + 1 to `fw.install` on any interface (web: Install button). The device refuses the request at once when the slot holds no valid header.
 
 Application (power task), specification 12.3 steps 3 - 6:
 
@@ -105,7 +105,7 @@ Application (power task), specification 12.3 steps 3 - 6:
 4. Store pending configuration changes.
 5. Restart the MCU.
 
-When a step fails the running firmware stays in use and `fw.result` shows the reason.
+When a step fails, the running firmware stays in use and `fw.result` shows the reason.
 
 Bootloader, specification 12.3 steps 7 - 12 (Internal flash layout, section 6):
 
@@ -145,10 +145,10 @@ The configuration, calibration, factory information and password are stored in t
 
 ### Going back
 
-- **Rollback**: `fw.install` = 2 installs the rollback slot - the copy of the firmware that ran before the last installation.
+- **Rollback**: `fw.install` = 2 installs the rollback slot, which holds the copy of the firmware that ran before the last installation.
 - **Factory image**: `fw.capture` = 3 stores the running firmware in the factory slot at a time of the user's choice; `fw.install` = 3 installs it.
 
-There is no automatic rollback: a new firmware that starts but does not work is not replaced by the device on its own.
+There is no automatic rollback: the device does not replace a new firmware that starts but does not work.
 
 ## 6. Reliability summary
 
@@ -170,7 +170,7 @@ Specification 12.4.
 
 ## 7. State of verification and open points
 
-- Reception, checks, rollback copy, installation mark, installation by the bootloader functions, loss of power while copying, a damaged image and the report after the restart are covered by PC-side tests on simulated flash memories, including images made by `mkimage.py` and the image the device writes into the rollback slot (see Firmware verification).
+- PC-side tests on simulated flash memories cover reception, checks, rollback copy, installation mark, installation by the bootloader functions, loss of power while copying, a damaged image and the report after the restart. The tests include images made by `mkimage.py` and the image the device writes into the rollback slot (see Firmware verification).
 - **Not verified on hardware**: the bootloader, erasing and programming the application partition, the installation, the restart. See Internal flash layout, section 9.
 - The MCU flash is erased through the low-level flash interface of HAL2.
 - While the bootloader installs, the device shows no progress: no interface is active. The outputs are in their reset state.

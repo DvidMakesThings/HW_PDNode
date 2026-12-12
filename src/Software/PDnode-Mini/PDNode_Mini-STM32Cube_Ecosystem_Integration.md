@@ -2,11 +2,11 @@
 
 ## **1. Overview**
 
-PDNode-Mini was developed as part of the STM32Cube Innovation Challenge, utilizing the STM32C5 microcontroller family and the STM32Cube software ecosystem as the foundation of its embedded firmware.
+PDNode-Mini was developed as part of the STM32Cube Innovation Challenge. Its embedded firmware is based on the STM32C5 microcontroller family and the STM32Cube software ecosystem.
 
-The initial firmware development was performed using STM32CubeMX2, covering MCU resource allocation, clock configuration, peripheral initialization, middleware integration and generation of the CMake-based firmware project.
+The initial firmware was developed in STM32CubeMX2. This covered MCU resource allocation, clock configuration, peripheral initialization, middleware integration and generation of the CMake-based firmware project.
 
-The generated software foundation is extended by a custom application architecture implementing the device-specific functionality of PDNode-Mini.
+A custom application architecture extends the generated software foundation and implements the device-specific functionality of PDNode-Mini.
 
 ## **2. STM32CubeMX2 project configuration**
 
@@ -26,11 +26,9 @@ The STM32CubeMX2 project file, `PDnode-Mini.ioc2`, contains the MCU configuratio
 | HAL timebase         | TIM1                       |
 | RTOS timebase        | SysTick                    |
 
-The STM32CubeMX2 configuration establishes the initial hardware and software resource definitions required by the application.
-
 ## **3. Peripheral configuration**
 
-The following MCU peripherals were configured and integrated into the initial firmware project using STM32CubeMX2.
+The following MCU peripherals were configured in STM32CubeMX2 for the initial firmware project.
 
 | Peripheral   | Application                                               |
 | ------------ | --------------------------------------------------------- |
@@ -62,9 +60,7 @@ Application-specific GPIO handling, peripheral operating parameters and runtime 
 
 ## **4. STM32Cube software components**
 
-The firmware integrates software components distributed through the STM32Cube ecosystem.
-
-The following package versions are recorded in the STM32CubeMX2 project configuration.
+The STM32CubeMX2 project configuration records the following STM32Cube package versions.
 
 | Software package               | Version | Application                                   |
 | ------------------------------ | ------- | --------------------------------------------- |
@@ -79,7 +75,7 @@ The following package versions are recorded in the STM32CubeMX2 project configur
 | Syscalls                       | 2.0.0   | Standard library system call integration      |
 | STM32CubeMX2 STM32C5 templates | 2.1.0   | Project and initialization code generation    |
 
-The listed versions identify the STM32Cube software packages rather than necessarily the upstream middleware release versions.
+The listed versions are STM32Cube package versions. They can differ from the upstream middleware release versions.
 
 ## **5. Middleware integration**
 
@@ -87,7 +83,7 @@ The listed versions identify the STM32Cube software packages rather than necessa
 
 FreeRTOS provides the execution environment for concurrent hardware monitoring, communication services, configuration management and system supervision.
 
-The initial operating system configuration was established through STM32CubeMX2.
+STM32CubeMX2 generated the initial operating system configuration.
 
 | Parameter                          | Configuration |
 | ---------------------------------- | ------------- |
@@ -136,7 +132,7 @@ USB communication is based on the STM32Cube USBX middleware package.
 | FreeRTOS integration | Concurrent USB operation          |
 | Device descriptors   | PDNode-Mini device identification |
 
-The generated USBX configuration is extended by application-specific USB role management, communication handling and firmware update functionality.
+Application-specific USB role management, communication handling and firmware update functions extend the generated USBX configuration.
 
 ### **5.4. FileX**
 
@@ -186,8 +182,6 @@ Representative generated files include:
 | `mx_usbx_device_cdc_acm.c` | CDC ACM integration              |
 | `mx_usbx_host_msc.c`       | MSC integration                  |
 | `mx_filex_app.c`           | FileX application integration    |
-
-These generated resources form a substantial part of the low-level firmware infrastructure.
 
 ## **7. Firmware architecture and project organization**
 
@@ -268,11 +262,11 @@ The STM32CubeMX2 project remains the source of the generated MCU resource config
 
 The custom firmware is integrated into the generated CMake target through the dedicated application build configuration.
 
-This separation allows application development to continue independently of the generated initialization code and supports subsequent STM32CubeMX2 configuration changes.
+With this separation, application development continues independently of the generated initialization code, and the STM32CubeMX2 configuration can still be changed later.
 
 ## **8. Custom application development**
 
-While the STM32Cube ecosystem provides the MCU-level software infrastructure, the functional behavior of PDNode-Mini is implemented through dedicated application software.
+The STM32Cube ecosystem provides the MCU-level software infrastructure. Dedicated application software implements the functional behavior of PDNode-Mini.
 
 | Software layer           | Responsibility                                     |
 | ------------------------ | -------------------------------------------------- |
@@ -295,7 +289,7 @@ Custom external component drivers include:
 - AT24C256 EEPROM.
 - W25Q128JV external flash.
 
-These drivers utilize the STM32C5 HAL2 peripheral interfaces and operate within the FreeRTOS application environment.
+These drivers use the STM32C5 HAL2 peripheral interfaces and operate within the FreeRTOS application environment.
 
 ## **9. Development workflow**
 
@@ -312,11 +306,9 @@ The firmware development process combines graphical MCU configuration with conve
 9. Integration of communication interfaces and management functionality.
 10. Functional verification and hardware validation.
 
-This workflow establishes the STM32Cube ecosystem as the foundation of the firmware while allowing direct control over application-specific implementation.
-
 ## **10. STM32CubeMX2 integration adjustments**
 
-During development, several adjustments were required to accommodate the application architecture and resolve issues encountered in the generated project.
+The generated project needed several adjustments to fit the application architecture and to fix issues found in the generated code.
 
 These adjustments include middleware configuration corrections, CMake integration changes and application-specific peripheral initialization.
 
@@ -332,13 +324,11 @@ This file documents and applies corrections to the generated project, including:
 | USBX                    | Correction of conflicting Host-only and Device-only configuration definitions        |
 | Application integration | Integration of custom firmware sources into the generated build system               |
 
-The corrections are maintained separately from the application functionality and are designed to be reapplied following code generation where necessary.
-
-This approach retains the benefits of the STM32Cube-generated software infrastructure while accommodating the specific requirements of the hardware.
+The corrections are kept separate from the application functionality and can be reapplied after code generation where necessary.
 
 ## **11. Supporting project artifacts**
 
-The following artifacts document the practical utilization of the STM32Cube ecosystem.
+The following artifacts document the use of the STM32Cube ecosystem.
 
 | Artifact                                | Evidence                                           |
 | --------------------------------------- | -------------------------------------------------- |
@@ -355,8 +345,8 @@ The following artifacts document the practical utilization of the STM32Cube ecos
 
 ## **12. Conclusion**
 
-The STM32Cube ecosystem is an integral part of the PDNode-Mini firmware architecture rather than an isolated component of the development process.
+The STM32Cube ecosystem is an integral part of the PDNode-Mini firmware architecture.
 
 STM32CubeMX2 was used to establish the initial MCU configuration, peripheral initialization, middleware integration and build infrastructure. STM32C5 HAL2, FreeRTOS, LwIP, USBX, FileX and supporting software components provide the underlying execution and communication environment.
 
-The custom firmware extends this foundation to implement a complete intelligent USB-PD power distribution unit, demonstrating the practical integration of the STM32C5 microcontroller and STM32Cube ecosystem within a dedicated hardware design.
+The custom firmware extends this foundation to implement a complete intelligent USB-PD power distribution unit on dedicated hardware built around the STM32C5 microcontroller.

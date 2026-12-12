@@ -1633,7 +1633,7 @@
             "diff_pair_gap": 0,
             "signal_layer": "F.Cu",
             "top_reference_layer": "UNDEFINED",
-            "width": 420400
+            "width": 429800
           },
           {
             "bottom_reference_layer": "UNDEFINED",
@@ -1641,7 +1641,7 @@
             "diff_pair_gap": 0,
             "signal_layer": "B.Cu",
             "top_reference_layer": "In4.Cu",
-            "width": 420400
+            "width": 429800
           }
         ],
         "profile_name": "50R_DP",
