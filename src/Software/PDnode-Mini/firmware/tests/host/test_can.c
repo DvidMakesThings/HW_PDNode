@@ -25,6 +25,8 @@ static settings_t g_set = { .label = "Rack 3", .can_node_id = 1 };
 static bsp_can_frame_t g_tx;
 /** Number of bsp_can_send() calls. */
 static int g_tx_count;
+static bool g_fail_tx;
+static int g_write_calls;
 
 /**
  * @brief  Stand-in for the configuration service: return g_set.
@@ -68,10 +70,14 @@ uint32_t bsp_millis(void)
 /**
  * @brief  Stand-in for the CAN controller: keep the frame in g_tx and count it.
  * @param  f  Frame to send.
- * @return true.
+ * @return false when the simulated TX queue is full.
  */
 bool bsp_can_send(const bsp_can_frame_t *f)
 {
+  if (g_fail_tx)
+  {
+    return false;
+  }
   g_tx = *f;
   g_tx_count++;
   return true;
@@ -195,9 +201,13 @@ const param_desc_t g_param_table[] = {
   { PARAM_ID(2, 1), "in.voltage", "mV", PARAM_TYPE_U32, PARAM_FLAG_READ, 0, 0, 0 },
   { PARAM_ID(2, 2), "in.current", "mA", PARAM_TYPE_I32, PARAM_FLAG_READ, 0, 0, 0 },
   { PARAM_ID(6, 1), "can.node_id", "", PARAM_TYPE_U32, PARAM_FLAG_RW, 0, 1, 127 },
+  { PARAM_ID(30, 1), "mock.failed", "", PARAM_TYPE_U32, PARAM_FLAG_READ, 0, 0, 0 },
+  { PARAM_ID(30, 2), "mock.action", "", PARAM_TYPE_BOOL, PARAM_FLAG_WRITE, 0, 0, 1 },
+  { PARAM_ID(30, 3), "mock.text", "", PARAM_TYPE_STRING, PARAM_FLAG_RW, 2, 0, 31 },
+  { PARAM_ID(30, 4), "mock.signed", "", PARAM_TYPE_I32, PARAM_FLAG_RW, 0, -10, 10 },
 };
 /** Number of entries in g_param_table. */
-const size_t g_param_table_count = 5;
+const size_t g_param_table_count = sizeof g_param_table / sizeof g_param_table[0];
 /** True makes param_table_read() report the supply values as not available. */
 static bool g_supply_unavailable;
 
@@ -250,6 +260,7 @@ param_status_t param_table_read(const param_desc_t *d, uint8_t i, param_value_t 
  */
 param_status_t param_table_write(const param_desc_t *d, uint8_t i, const param_value_t *v)
 {
+  g_write_calls++;
   if (d->id == PARAM_ID(1, 5))
   {
     strcpy(g_set.label, v->str);
@@ -357,6 +368,129 @@ static void get_text(char *out, bool fd)
 }
 
 /**
+ * @brief  Check that rejected requests do not reach the simulated device and
+ *         do not change the settings.
+ * @param  fd  true = send the requests as CAN FD frames.
+ * @return None
+ */
+static void negative_requests(bool fd)
+{
+  static const struct {
+    const char *name;
+    uint8_t len;
+    uint8_t data[8];
+    param_status_t status;
+  } vectors[] = {
+    { "GET device failure", 4, {1, 30, 1, 0}, PARAM_ERR_FAILED },
+    { "GET_TEXT device failure", 5, {3, 30, 1, 0, 0}, PARAM_ERR_FAILED },
+    { "GET action denied", 4, {1, 30, 2, 0}, PARAM_ERR_ACCESS },
+    { "GET_TEXT action denied", 5, {3, 30, 2, 0, 0}, PARAM_ERR_ACCESS },
+    { "GET text as number", 4, {1, 1, 5, 0}, PARAM_ERR_VALUE },
+    { "SET unknown", 8, {2, 255, 255, 0}, PARAM_ERR_UNKNOWN },
+    { "SET read-only", 8, {2, 2, 1, 0}, PARAM_ERR_ACCESS },
+    { "SET wrong instance", 8, {2, 6, 1, 1, 12}, PARAM_ERR_INSTANCE },
+    { "SET below minimum", 8, {2, 6, 1, 0, 0}, PARAM_ERR_VALUE },
+    { "SET above maximum", 8, {2, 6, 1, 0, 128}, PARAM_ERR_VALUE },
+    { "SET unsigned overflow", 8, {2, 6, 1, 0, 255, 255, 255, 255}, PARAM_ERR_VALUE },
+    { "SET signed underflow", 8, {2, 30, 4, 0, 245, 255, 255, 255}, PARAM_ERR_VALUE },
+    { "SET signed overflow", 8, {2, 30, 4, 0, 11}, PARAM_ERR_VALUE },
+    { "SET invalid boolean", 8, {2, 30, 2, 0, 2}, PARAM_ERR_VALUE },
+    { "SET numeric on text", 8, {2, 1, 5, 0}, PARAM_ERR_VALUE },
+    { "SET_TEXT on number", 6, {4, 6, 1, 0, 0, '3'}, PARAM_ERR_VALUE },
+    { "SET_TEXT missing start", 6, {4, 1, 5, 0, 3, 'X'}, PARAM_ERR_VALUE },
+    { "SET_TEXT wrong instance", 6, {4, 1, 5, 1, 0, 'X'}, PARAM_ERR_INSTANCE },
+    { "SET_TEXT control character", 6, {4, 1, 5, 0, 0, 1}, PARAM_ERR_VALUE },
+    { "SET_TEXT invalid quote", 6, {4, 1, 5, 0, 0, '"'}, PARAM_ERR_VALUE },
+    { "SET_TEXT invalid escape", 6, {4, 1, 5, 0, 0, '\\'}, PARAM_ERR_VALUE },
+    { "SET_TEXT non-ASCII", 6, {4, 1, 5, 0, 0, 255}, PARAM_ERR_VALUE },
+  };
+  settings_t initial = g_set;
+  int writes = g_write_calls;
+  char name[96];
+  for (size_t i = 0; i < sizeof vectors / sizeof vectors[0]; i++)
+  {
+    int sent = g_tx_count;
+    const uint8_t *d = vectors[i].data;
+    rq(fd, vectors[i].len, d, fd);
+    snprintf(name, sizeof name, "%s %s", fd ? "FD" : "Classic", vectors[i].name);
+    CHECK(name, g_tx_count == sent + 1 && g_tx.len == 4 && g_tx.fd == fd &&
+          g_tx.data[0] == (d[0] | 0x80) && g_tx.data[1] == vectors[i].status &&
+          g_tx.data[2] == d[1] && g_tx.data[3] == d[2] && g_write_calls == writes);
+  }
+  uint8_t packet[8] = {2, 6, 1, 0, 11};
+  for (uint8_t len = 0; len < 8; len++)
+  {
+    int sent = g_tx_count;
+    rq(fd, len, packet, fd);
+    snprintf(name, sizeof name, "%s truncated SET length %u", fd ? "FD" : "Classic", (unsigned)len);
+    CHECK(name, g_write_calls == writes && (len < 4 ? g_tx_count == sent :
+          (g_tx_count == sent + 1 && g_tx.len == 4 && g_tx.data[1] == PARAM_ERR_VALUE)));
+  }
+  bool denied = true;
+  for (unsigned cmd = 0; cmd <= 255; cmd++)
+  {
+    if ((cmd >= 1 && cmd <= 4) || (cmd >= 0x10 && cmd <= 0x13))
+    {
+      continue;
+    }
+    int sent = g_tx_count;
+    packet[0] = (uint8_t)cmd;
+    rq(fd, 4, packet, fd);
+    denied = denied && g_tx_count == sent + 1 && g_tx.len == 4 &&
+             g_tx.data[0] == (cmd | 0x80) && g_tx.data[1] == PARAM_ERR_ACCESS;
+  }
+  CHECK(fd ? "FD all reserved opcodes" : "Classic all reserved opcodes", denied);
+  CHECK("no rejected request changed settings", writes == g_write_calls &&
+        initial.can_node_id == g_set.can_node_id && strcmp(initial.label, g_set.label) == 0);
+  packet[0] = 1;
+  int sent = g_tx_count;
+  g_fail_tx = true;
+  rq(fd, 4, packet, fd);
+  g_fail_tx = false;
+  CHECK("full TX queue drops response", g_tx_count == sent);
+  rq(fd, 4, packet, fd);
+  CHECK("GET recovers after queue clears", g_tx_count == sent + 1 && g_tx.len == 8 &&
+        g_tx.data[1] == PARAM_OK && g_tx.data[4] == initial.can_node_id);
+}
+
+/**
+ * @brief  Check that a gap, an overlap or a changed address discards the
+ *         pending text of a write in pieces.
+ * @param  None
+ * @return None
+ */
+static void broken_text(void)
+{
+  uint8_t start[] = {4, 1, 5, 0, 0, 'a', 'b', 'c'};
+  uint8_t next[] = {4, 1, 5, 0, 3, 'd', 'e', 'f'};
+  uint8_t tail[] = {4, 1, 5, 0, 6, 'g'};
+  uint8_t other[] = {4, 30, 3, 1, 3, 'X'};
+  uint8_t first[] = {4, 30, 3, 2, 0, 'a', 'b', 'c'};
+  int writes = g_write_calls;
+  rq(false, 8, start, false);
+  rq(false, 6, tail, false);
+  CHECK("missing middle chunk", g_tx.data[1] == PARAM_ERR_VALUE);
+  rq(false, 8, next, false);
+  CHECK("late chunk cannot resume failed text", g_tx.data[1] == PARAM_ERR_VALUE);
+  rq(false, 8, start, false);
+  rq(false, 8, next, false);
+  rq(false, 8, next, false);
+  CHECK("duplicate middle chunk", g_tx.data[1] == PARAM_ERR_VALUE);
+  rq(false, 8, start, false);
+  rq(false, 6, other, false);
+  CHECK("different text parameter", g_tx.data[1] == PARAM_ERR_VALUE);
+  rq(false, 8, first, false);
+  rq(false, 6, other, false);
+  CHECK("different text instance", g_tx.data[1] == PARAM_ERR_VALUE);
+  uint8_t oversized[64] = {4, 1, 5, 0};
+  memset(oversized + 5, 'x', sizeof oversized - 5);
+  rq(true, 64, oversized, true);
+  CHECK("FD buffer overflow rejected", g_tx.data[1] == PARAM_ERR_VALUE && writes == g_write_calls);
+  set_text("Recovered", false);
+  CHECK("fresh text transfer after errors", g_tx.data[1] == PARAM_OK && strcmp(g_set.label, "Recovered") == 0);
+}
+
+/**
  * @brief  Run the checks: GET and SET of numbers, range and unknown-parameter
  *         errors, text transfer in both frame formats and the content of the
  *         status broadcast.
@@ -416,6 +550,9 @@ int main(void)
   rq(false, 4, g, false);
   CHECK("get of an unavailable value returns status 6", g_tx.data[0] == 0x81 && g_tx.data[1] == 6);
   g_supply_unavailable = false;
+  negative_requests(false);
+  negative_requests(true);
+  broken_text();
   printf("failures: %d\n", fails);
   return fails;
 }

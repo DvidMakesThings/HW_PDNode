@@ -1,0 +1,97 @@
+# PDNode-Mini Integration Test Suite
+# Requirements PDNode_DMT-HW-PDNM-RQIT-V100
+#
+# Run from tests/IntegrationTests:
+#   run-suite -c PDNode_Integration_Suite/PDNode_Integration_Suite.yaml --hwcfg . -r results/suite_reports
+#
+# Order:
+#   00  prerequisites       setup record, all outputs off; required
+#   01  parameter access    IT-P01 to IT-P05
+#   02  CAN protocol        IT-C01 to IT-C10, Classic and FD one at a time
+#   03  SNMP                IT-S01 to IT-S07
+#   04  HTTP API            IT-H01 to IT-H15
+#   05  measurement history IT-L01 to IT-L06
+#   06  USB console         management USB, IT-U01 to IT-U14
+#   07  board, outputs      IT-B01 to IT-B10
+#   08  PD profiles         IT-B11 to IT-B17
+#   09  USB-A, faults       IT-B18 to IT-B23
+#   10  firmware update     IT-F01 to IT-F10, ends on FW_IMAGE_OLD
+#   11  hardware test       IT-T01 to IT-T20, needs the test image
+#
+# What runs inside each test is switched in hardware_config.py: dedicated
+# test board, factory reset, manufacturing writes, operator steps, long
+# tests and the fixtures.  With the defaults no test changes the board
+# permanently and none needs an operator.
+#
+# Before 11 is enabled: HW_TEST_FIRMWARE = True and DEDICATED_TEST_BOARD
+# = True; the board needs a web password.
+#
+# timeout: inactivity timeout in seconds, the test is stopped only if its
+#          log has no new output for this long, NOT a wall-clock limit
+# required: when this test does not pass, the remaining tests are skipped
+
+name: "PDNode-Mini Integration Tests"
+description: "Parameter registry, CAN, SNMP, HTTP API, history, USB console, board functions, firmware update and hardware test of the PDNode-Mini"
+cooldown: 0
+
+tests:
+  - name: "Prerequisites: interfaces, setup record, outputs off"
+    path: "00_Prerequisites/tc_prerequisites.py"
+    enabled: true
+    required: true
+    timeout: 120
+
+  - name: "Shared parameter access: IT-P01 to IT-P05"
+    path: "01_Parameter_Access/tc_parameter_access.py"
+    enabled: true
+    timeout: 600
+
+  - name: "Classic CAN and CAN FD: IT-C01 to IT-C10"
+    path: "02_CAN_Protocol/tc_can_protocol.py"
+    enabled: true
+    timeout: 32000
+
+  - name: "SNMP: IT-S01 to IT-S07"
+    path: "03_SNMP/tc_snmp.py"
+    enabled: true
+    timeout: 300
+
+  - name: "Ethernet, HTTP API and monitoring: IT-H01 to IT-H15"
+    path: "04_HTTP_API/tc_http_api.py"
+    enabled: true
+    timeout: 32000
+
+  - name: "Measurement history: IT-L01 to IT-L06"
+    path: "05_Measurement_History/tc_measurement_history.py"
+    enabled: true
+    timeout: 600
+
+  - name: "Management USB and serial commands: IT-U01 to IT-U14"
+    path: "06_USB_Console/tc_usb_console.py"
+    enabled: true
+    timeout: 32000
+
+  - name: "Board functions, system and outputs: IT-B01 to IT-B10"
+    path: "07_Board_System_Outputs/tc_board_system_outputs.py"
+    enabled: true
+    timeout: 32000
+
+  - name: "Board functions, USB PD profiles: IT-B11 to IT-B17"
+    path: "08_PD_Profiles_Protection/tc_pd_profiles_protection.py"
+    enabled: true
+    timeout: 32000
+
+  - name: "Board functions, USB-A, faults and health: IT-B18 to IT-B23"
+    path: "09_USBA_Faults_Health/tc_usba_faults_health.py"
+    enabled: true
+    timeout: 32000
+
+  - name: "Firmware update and recovery: IT-F01 to IT-F10"
+    path: "10_Firmware_Update/tc_firmware_update.py"
+    enabled: true
+    timeout: 32000
+
+  - name: "Hardware-test console: IT-T01 to IT-T20"
+    path: "11_Hardware_Test_Console/tc_hardware_test_console.py"
+    enabled: false
+    timeout: 32000

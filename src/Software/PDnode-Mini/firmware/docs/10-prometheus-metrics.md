@@ -1,6 +1,6 @@
 # PDNode-Mini - Prometheus metrics
 
-Endpoint: `GET http://<device>/metrics` on the web server port (80). Format: Prometheus text exposition format 0.0.4 (`Content-Type: text/plain; version=0.0.4; charset=utf-8`). Implementation: `api_metrics()` in `firmware/interfaces/http/http_server.c`.
+Endpoint: `GET http://<device>/metrics` on the web server port (80). Format: Prometheus text exposition format 0.0.4 (`Content-Type: text/plain; version=0.0.4; charset=utf-8`). Implementation: `api_metrics()` in `firmware/interfaces/http/http_server.c`. An HTTP/1.1 scrape gets the body with `Transfer-Encoding: chunked` and the connection stays open for the next scrape; an HTTP/1.0 client gets the body up to the end of the connection.
 
 A scrape reads the parameter registry, i.e. the results of the last measurement cycle of the power task (every 250 ms). It does not start a measurement and does not access hardware.
 
@@ -47,14 +47,14 @@ The full list with type, unit, label and source parameter is section 3 of [param
 | System | `pdnode_sys_uptime_seconds`, `pdnode_sys_health`, `pdnode_sys_health_history`, `pdnode_sys_fault_count_total` (`flag`), `pdnode_sys_reset_cause`, `pdnode_sys_heap_free_bytes`, `pdnode_sys_heap_min_free_bytes`, `pdnode_sys_task_stack_free_bytes` (`task`), `pdnode_sys_i2c_errors_total`, `pdnode_sys_smbus_errors_total`, `pdnode_sys_unsaved`, `pdnode_sys_restart_required` |
 | Firmware update | `pdnode_fw_state`, `pdnode_fw_progress_percent`, `pdnode_fw_result` |
 
-## 4. Semantics to be aware of
+## 4. Meaning of the values
 
-- **Measured and reported values have different names.** `pdnode_pd_measured_voltage_volts` is the VBUS voltage measured by the board. `pdnode_pd_contract_voltage_volts`, `pdnode_pd_contract_current_amperes` and `pdnode_pd_contract_power_watts` describe the contract the controller negotiated. They are not measurements and say nothing about the load. `pdnode_pd_sink_max_current_amperes` is a current the sink asked for.
-- **PD port current and power are not measured on hardware 1.0.0.** The MPQ4242 has no output current register and the board has no current sensor in the USB-C outputs. The metrics `pdnode_pd_measured_current_amperes` and `pdnode_pd_measured_power_watts` exist in the list but have no samples. The measured power of the unit is `pdnode_in_power_watts`.
-- **Validity.** A value whose source does not answer has no sample, so a query sees a gap. `absent()` can be used to alarm on it. `pdnode_pd_comm_ok{port="n"}` and `pdnode_health_flag{flag="pd_comm"|"power_monitor"|"adc"|"expander"}` name the cause.
-- **`pdnode_can_power_watts`** is calculated from the supply voltage and the CAN supply current. The connector voltage itself is not measured.
-- **`pdnode_cal_raw` / `pdnode_cal_value`** are in mV or mA depending on the channel and carry no unit suffix.
-- **Counters** restart at 0 when the device restarts.
+- Measured and reported values have different names. `pdnode_pd_measured_voltage_volts` is the VBUS voltage measured by the board. `pdnode_pd_contract_voltage_volts`, `pdnode_pd_contract_current_amperes` and `pdnode_pd_contract_power_watts` describe the contract the controller negotiated. They are not measurements and say nothing about the load. `pdnode_pd_sink_max_current_amperes` is a current the sink asked for.
+- PD port current and power are not measured on hardware 1.0.0. The MPQ4242 has no output current register and the board has no current sensor in the USB-C outputs. The metrics `pdnode_pd_measured_current_amperes` and `pdnode_pd_measured_power_watts` exist in the list but have no samples. The measured power of the unit is `pdnode_in_power_watts`.
+- A value whose source does not answer has no sample, so a query sees a gap. `absent()` can be used to alarm on it. `pdnode_pd_comm_ok{port="n"}` and `pdnode_health_flag{flag="pd_comm"|"power_monitor"|"adc"|"expander"}` name the cause.
+- `pdnode_can_power_watts` is calculated from the supply voltage and the CAN supply current. The connector voltage itself is not measured.
+- `pdnode_cal_raw` and `pdnode_cal_value` are in mV or mA depending on the channel and carry no unit suffix.
+- Counters restart at 0 when the device restarts.
 
 ## 5. Access
 
@@ -82,10 +82,10 @@ The connection is plain HTTP. With Basic authorization the password crosses the 
 
 ## 6. Example output
 
-```
+```text
 # HELP pdnode_info Device identity.
 # TYPE pdnode_info gauge
-pdnode_info{name="PDNode-Mini",vendor="DMT-Hardware",hw_version="1.0.0",fw_version="1.0.0",serial="...",label="Rack 3"} 1
+pdnode_info{name="PDNode-Mini",vendor="DMT-Hardware",hw_version="1.0.0",fw_version="1.0.2",serial="...",label="Rack 3"} 1
 # HELP pdnode_health_flag Health flags, 1 = condition present.
 # TYPE pdnode_health_flag gauge
 pdnode_health_flag{flag="pgood_low"} 0

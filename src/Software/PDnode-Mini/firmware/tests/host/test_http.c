@@ -29,6 +29,8 @@
 #include "w25q128jv.h"
 
 static bool history_busy;
+/** Channel for which the simulated store is busy, or -1. */
+static int history_busy_channel = -1;
 
 /**
  * @brief  Supply a deterministic history page to exercise HTTP encoding.
@@ -41,7 +43,7 @@ static bool history_busy;
  */
 bool measurement_log_page(uint8_t channel, uint64_t cursor, uint64_t end, bool recent, meas_page_t *page)
 {
-  if (history_busy) return false;
+  if (history_busy || (channel == history_busy_channel)) return false;
   memset(page, 0, sizeof(*page));
   page->boot = 2;
   page->now_s = 42;
@@ -288,6 +290,21 @@ int lwip_shutdown(int s, int h)
   return 0;
 }
 
+/**
+ * @brief  Stand-in for the socket layer: nothing is ready. The server task
+ *         does not run in this test.
+ * @param  n  Highest socket number plus one; not used.
+ * @param  r  Sockets to read; not used.
+ * @param  w  Sockets to write; not used.
+ * @param  e  Sockets with exceptions; not used.
+ * @param  t  Longest wait; not used.
+ * @return 0.
+ */
+int lwip_select(int n, fd_set *r, fd_set *w, fd_set *e, struct timeval *t)
+{
+  return 0;
+}
+
 /** Last receive timeout option given to lwip_setsockopt(): value as an int and size of the value. */
 static int setsockopt_rcvtimeo_value = -1;
 static unsigned setsockopt_rcvtimeo_size;
@@ -303,7 +320,7 @@ static unsigned setsockopt_rcvtimeo_size;
  */
 int lwip_setsockopt(int s, int l, int o, const void *v, unsigned n)
 {
-  if (o == SO_RCVTIMEO)
+  if ((l == SOL_SOCKET) && (o == SO_RCVTIMEO))
   {
     memcpy(&setsockopt_rcvtimeo_value, v, sizeof(setsockopt_rcvtimeo_value));
     setsockopt_rcvtimeo_size = n;
@@ -701,6 +718,69 @@ static int status(int code)
   return strncmp(g_resp, b, strlen(b)) == 0;
 }
 
+/** Return value of serve() for the last request: the connection stays open. */
+static bool g_keep;
+/** The last response had a chunked body. */
+static int g_chunked;
+/** The chunk framing of the last response was valid: sizes match, the body ends with the last chunk. */
+static int g_chunks_ok;
+/** Number of chunks in the last response, without the last (empty) chunk. */
+static int g_chunks;
+
+/**
+ * @brief  Replace a chunked body in g_resp by the decoded body, so that the
+ *         checks see the plain content. Sets g_chunked, g_chunks_ok and
+ *         g_chunks.
+ * @param  None
+ * @return None
+ */
+static void dechunk(void)
+{
+  static char plain[sizeof g_resp];
+  char *body = strstr(g_resp, "\r\n\r\n");
+  const char *in;
+  size_t out = 0;
+
+  g_chunked = 0;
+  g_chunks_ok = 0;
+  g_chunks = 0;
+  if ((body == NULL) || (strstr(g_resp, "Transfer-Encoding: chunked\r\n") == NULL) ||
+      (strstr(g_resp, "Transfer-Encoding: chunked\r\n") > body))
+  {
+    return;
+  }
+  g_chunked = 1;
+  body += 4;
+  in = body;
+  for (;;)
+  {
+    char *end;
+    unsigned long size = strtoul(in, &end, 16);
+
+    if ((end == in) || (strncmp(end, "\r\n", 2) != 0))
+    {
+      return;
+    }
+    in = end + 2;
+    if (size == 0)
+    {
+      g_chunks_ok = (strcmp(in, "\r\n") == 0);
+      break;
+    }
+    if ((strlen(in) < size + 2) || (strncmp(in + size, "\r\n", 2) != 0))
+    {
+      return;
+    }
+    memcpy(&plain[out], in, size);
+    out += size;
+    in += size + 2;
+    g_chunks++;
+  }
+  memcpy(body, plain, out);
+  body[out] = 0;
+  g_resp_len = (size_t)(body - g_resp) + out;
+}
+
 /**
  * @brief  Send one HTTP request to the server and collect the response in
  *         g_resp. The request carries a Host header, the given header lines
@@ -721,7 +801,26 @@ static void http(const char *method, const char *path, const char *headers, cons
   g_resp[0] = 0;
   s_sock = 1;
   s_tx_len = 0;
-  serve();
+  g_keep = serve();
+  dechunk();
+}
+
+/**
+ * @brief  Send a request given as raw text (request line, header and body)
+ *         and collect the response in g_resp, decoded as by http().
+ * @param  raw  Complete request.
+ * @return None
+ */
+static void http_raw(const char *raw)
+{
+  g_req_len = (size_t)snprintf(g_req, sizeof g_req, "%s", raw);
+  g_req_pos = 0;
+  g_resp_len = 0;
+  g_resp[0] = 0;
+  s_sock = 1;
+  s_tx_len = 0;
+  g_keep = serve();
+  dechunk();
 }
 
 /**
@@ -777,6 +876,33 @@ int main(int argc, char **argv)
   CHECK("busy history returns retryable 503", status(503));
   history_busy = false;
 
+  /* All graph channels in one request. */
+  http("GET", "/api/history/batch?c=6:0,0:129,4:7", NULL, NULL);
+  CHECK("history batch lists every requested channel in order",
+        status(200) && has("{\"ch\":[{\"c\":6,\"next\":549755813800,\"end\":549755813800,\"gaps\":0,\"records\":"
+                           "[[2,42,5012,-1234,6185]]},{\"c\":0,") && has("[[2,42,5012,null,null]]},{\"c\":4,") &&
+        has("],\"boot\":2,\"now\":42,\"dropped\":0,\"errors\":0}"));
+  CHECK("history batch body is valid chunked transfer coding", g_chunked && g_chunks_ok);
+  history_busy_channel = 0;
+  http("GET", "/api/history/batch?c=6:0,0:129,4:7", NULL, NULL);
+  CHECK("history batch: a busy channel and the ones after it are listed as busy",
+        status(200) && has("{\"c\":0,\"busy\":true},{\"c\":4,\"busy\":true}]") && has("{\"c\":6,\"next\""));
+  history_busy_channel = 6;
+  http("GET", "/api/history/batch?c=6:0,0:129", NULL, NULL);
+  CHECK("history batch: busy at the first channel returns retryable 503", status(503));
+  history_busy_channel = -1;
+  const char *bad_batch[] = {"", "c=", "c=7:0", "c=0", "c=0:", "c=0:x", "c=0:1,0:2", "c=0:1,", "c=0:1;1:2",
+                             "c=0:999999999999999999999999", "c=a:1", "c=0:1,1:1,2:1,3:1,4:1,5:1,6:1,0:1"};
+  bool batch_ok = true;
+  for (unsigned i = 0; i < sizeof(bad_batch) / sizeof(*bad_batch); ++i)
+  {
+    char url[96];
+    snprintf(url, sizeof(url), "/api/history/batch?%s", bad_batch[i]);
+    http("GET", url, NULL, NULL);
+    batch_ok = batch_ok && status(400);
+  }
+  CHECK("invalid history batch queries are rejected", batch_ok);
+
   /* Protection off. */
   http("GET", "/", "Accept-Encoding: gzip, deflate\r\n", NULL);
   CHECK("page", status(200) && has("<html>page</html>") && has("text/html") && has("Content-Encoding: gzip"));
@@ -830,6 +956,32 @@ int main(int argc, char **argv)
         has("pdnode_health_flag{flag=\"adc\"} 1\n"));
   CHECK("metrics: no text, secret or action parameters",
         !has("topsecret") && !has("community") && !has("reboot") && !has("slot_version") && !has("net_ip"));
+  CHECK("metrics: long body is sent in several valid chunks", g_chunked && g_chunks_ok && (g_chunks > 1));
+
+  /* Connections stay open between requests (HTTP/1.1 keep-alive). */
+  http("GET", "/api/params", NULL, NULL);
+  CHECK("keep-alive: generated response is chunked and the connection stays open",
+        status(200) && g_keep && has("Transfer-Encoding: chunked\r\n") && has("Connection: keep-alive\r\n") &&
+        g_chunks_ok);
+  http("GET", "/app.js?v=tag123", "Accept-Encoding: gzip\r\n", NULL);
+  CHECK("keep-alive: file has a length and the connection stays open",
+        status(200) && g_keep && !g_chunked && has("Content-Length: ") && has("Connection: keep-alive\r\n"));
+  http("GET", "/", "Accept-Encoding: gzip\r\nIf-None-Match: \"tag123\"\r\n", NULL);
+  CHECK("keep-alive: 304 keeps the connection", status(304) && g_keep && has("Connection: keep-alive\r\n"));
+  http("GET", "/api/params?p=sys.label", "Connection: close\r\n", NULL);
+  CHECK("keep-alive: the client asks to close", status(200) && !g_keep && has("Connection: close\r\n") &&
+        has("\"sys.label\":\"Rack 3\""));
+  http_raw("GET /api/params?p=sys.label HTTP/1.0\r\nHost: pdnode\r\n\r\n");
+  CHECK("HTTP/1.0: body without chunks, connection closed",
+        status(200) && !g_keep && !g_chunked && has("Connection: close\r\n") &&
+        has("\r\n\r\n{\"sys.label\":\"Rack 3\"}"));
+  http_raw("GET /api/params?p=sys.label HTTP/1.1\r\nHost: pdnode\r\n\r\nGET / HTTP/1.1\r\n\r\n");
+  CHECK("keep-alive: a pipelined request closes the connection after the response", status(200) && !g_keep);
+  http("POST", "/api/set", NULL, "sys.label=Rack%203");
+  CHECK("keep-alive: write request keeps the connection", status(200) && g_keep && has("{\"ok\":true}"));
+  http("PUT", "/api/set", NULL, "x");
+  CHECK("keep-alive: unknown method closes the connection", status(405) && !g_keep);
+
   g_set.metrics_enable = 0;
   http("GET", "/metrics", NULL, NULL);
   CHECK("metrics switched off", status(404));
@@ -884,6 +1036,8 @@ int main(int argc, char **argv)
   CHECK("history JSON requires authentication", status(401));
   http("GET", "/api/history.csv?channel=0", NULL, NULL);
   CHECK("history CSV requires authentication", status(401));
+  http("GET", "/api/history/batch?c=0:0", NULL, NULL);
+  CHECK("history batch requires authentication", status(401));
 
   /* Login and session cookie. */
   http("POST", "/api/login", NULL, "password=wrong");

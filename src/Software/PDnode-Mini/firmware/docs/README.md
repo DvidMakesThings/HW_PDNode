@@ -1,6 +1,6 @@
 # PDNode-Mini firmware documentation
 
-Firmware 1.0.0 for PDNode-Mini hardware revision 1.0.0 (STM32C5A3VGT6), built on the STM32CubeMX2 project `PDnode-Mini.ioc2`.
+Firmware 1.0.2 for PDNode-Mini hardware revision 1.0.0 (STM32C5A3VGT6), built on the STM32CubeMX2 project `PDnode-Mini.ioc2`.
 
 Requirements: `PDNode_Mini-Firmware_Requirements_and_Functional_Specification.md`. Use of the STM32Cube ecosystem: `PDNode_Mini-STM32Cube_Ecosystem_Integration.md`. Both are in the folder above `firmware/`.
 
@@ -33,7 +33,7 @@ The function-level documentation is in the source files as Doxygen comments: eve
 
 ## Build
 
-```
+```bash
 cd firmware/tools
 python build.py clean-build-flash
 ```
@@ -56,7 +56,7 @@ The default network address is `http://192.168.0.24/` (static IPv4). DHCP can be
 
 `tools/build.py` runs the same build and programs the device:
 
-```
+```bash
 python firmware/tools/build.py build               # or clean-build
 python firmware/tools/build.py flash               # SWD with pyOCD, production file; --probe <id> with several probes
 python firmware/tools/build.py flash --image application     # or bootloader, test
@@ -105,9 +105,11 @@ Every code generation rewrites `generated/` and does not touch `firmware/`. Two 
 | 9 | `configUSE_TRACE_FACILITY` = 1 | Set in the project file | Generated value 0 | The stack measurement covers only the tasks of the application |
 | 10 | Main stack size and `configTOTAL_HEAP_SIZE` | Open | Main stack 1024 bytes for all interrupt handlers; FreeRTOS heap 98304 bytes | To be set after the measurement on the hardware (RAM budget, section 6) |
 | 11 | FDCAN transmitter delay compensation | Open | Not enabled in the generated project | Data bit rates above the generated 2 Mbit/s are not validated |
-| 12 | Pin assignment after the pack update | Corrected in the project file; to be checked in STM32CubeMX2 before generating | The pack update of STM32CubeMX2 1.2.0 moved XSPI1_CLK, XSPI1_IO1 and XSPI1_IO3 to other pins and removed the locks of the XSPI1 pins. Required: debug interface Serial Wire; XSPI1_CLK PA3, XSPI1_NCS1 PC11, XSPI1_IO0 PC3, XSPI1_IO1 PC10, XSPI1_IO2 PC2, XSPI1_IO3 PC6; ETH1_CLK PD4 | External flash and Ethernet do not work; JTAG takes pins that the board uses otherwise |
+| 12 | Pin assignment after the pack update | Corrected in the project file; to be checked in STM32CubeMX2 before generating | The pack update of STM32CubeMX2 1.2.0 moved XSPI1_CLK, XSPI1_IO1 and XSPI1_IO3 to other pins and removed the locks of the XSPI1 pins. The required assignment is listed below the table | External flash and Ethernet do not work; JTAG takes pins that the board uses otherwise |
 | 13 | USB device packet buffers | Assigned in `usb_role.c`, addresses in `CONFIG.h` (`CFG_USB_PMA_*`) | The generated `mx_usb_drd_fs.c` assigns a buffer to endpoint 0 IN only (one entry in `pma_settings` of the project file); endpoint 0 OUT and the CDC endpoints stayed at address 0, on top of the buffer table. Run on the hardware on 2026-12-07: the management port appears as a serial port and answers `help` | Windows reports an invalid device descriptor (code 43) on the management port |
 | 14 | I/O compensation cell of VDD | Enabled in `bsp_system.c` with the low-layer SBS functions (the HAL SBS module is off in the generated configuration); wait time `CFG_IO_COMP_READY_TIMEOUT_MS` | The MCU datasheet gives the RMII timing with the compensation cell enabled; the generated code leaves it off (`SBS_CCCSR` read 0x00000002). Read 0x00000101 on the hardware on 2026-12-07 | RMII outputs run outside the conditions of the datasheet. Enabling the cell did not change the Ethernet transmit fault |
+
+Required pin assignment for item 12: debug interface Serial Wire; XSPI1_CLK PA3, XSPI1_NCS1 PC11, XSPI1_IO0 PC3, XSPI1_IO1 PC10, XSPI1_IO2 PC2, XSPI1_IO3 PC6; ETH1_CLK PD4.
 
 Items 1 to 3, 5 and 9 are in the export; it builds and links with `python firmware/tools/build.py clean-build`.
 
@@ -156,7 +158,7 @@ Legend: **done** = implemented and, where the code is hardware independent, cove
 | 16.4 | Enterprise number and product number central in `CONFIG.h` | done; IANA private enterprise number 68013 (DMT-Hardware), product 1 |
 | 16.5 | Metrics incl. resource and communication statistics | done; heap, pool, buffer and stack use of FreeRTOS, USBX and LwIP (decision 14) |
 | 17 | Start-up sequence, safe initial output states | done |
-| 19 | Documents 1 to 15 | done; documents 16 to 19 added |
+| 19 | Documents 1 to 15 | done; documents 16 to 19 describe the internal flash layout, the RAM budget, the test firmware and the measurement logging |
 | 20 | Bootloader, test firmware partition, test mode, test command interface, protection of production data, return to normal operation | done (documents 16 and 18) |
 | 21 | MPQ4242-0001: 45 W default, profiles through I2C, written again after a controller power cycle, 18 V supply, input over-voltage thresholds | done; operation above 45 W not validated |
 
@@ -168,7 +170,7 @@ Legend: **done** = implemented and, where the code is hardware independent, cove
 | 2 | Power profiles per port through the web UI, stored in EEPROM, written again at initialisation; factory 45 W configuration as default | `services/pd_ports`, Port setup page |
 | 3 | I2C2 at 400 kHz | Project file; the timing `0xC021080D` is copied by hand into `generated/hal/mx_i2c2.c`, the code is not generated again in STM32CubeMX2 (see above) |
 | 4 | SNMP enterprise number: IANA private enterprise number 68013 of DMT-Hardware (assigned 2026-12-08; the placeholder 99999 was used before); PDNode-Mini is product 1 below it | `CFG_SNMP_ENTERPRISE_NUMBER`, `CFG_SNMP_PRODUCT_ID` |
-| 5 | A factory reset keeps the password protection | Web UI document, section 8; USB CDC protocol, section 6 |
+| 5 | A factory reset keeps the password protection | Web UI document, section 9; USB CDC protocol, section 6 |
 | 6 | `CAN_LINKDET` is active high | `CFG_POL_CAN_LINKDET` |
 | 7 | The board ADC is accepted as the source of the PD output voltage on hardware 1.0.0. PD output current and power stay not available. The next hardware revision adds four INA190A1IDCK on the existing 12 mOhm shunts of the PD ports, with their outputs on the unused multiplexer inputs I8 to I11 | Hardware mapping, section on planned changes; `pd.measured_*` |
 | 8 | Protection settings of a PD port: only those the MPQ4242 datasheet defines | Hardware drivers, section 1; `pd.prot_*` |

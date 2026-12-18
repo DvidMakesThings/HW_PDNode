@@ -4,7 +4,7 @@ Code: `firmware/services/fw_update/` (`fw_update`, `fw_store`, `fw_install`, `fw
 
 ## 1. Overview
 
-```
+```text
  web upload ----+
  USB stick -----+--> fw_update --> download slot (external flash) --> check
  CAN transfer --+                                                       |
@@ -36,11 +36,11 @@ Created by `tools/mkimage.py` from the build output. The build does this automat
 | 60 | 4 | header_crc | CRC of bytes 0..59 |
 | 64 | n | image | firmware binary, padded to a multiple of 16 with 0xFF |
 
-**CRC**: CRC-32/MPEG-2 with polynomial 0x04C11DB7, initial value 0xFFFFFFFF, no bit reflection and no final XOR. The device calculates it with the CRC unit of the MCU. The tool implements the same algorithm (check value of "123456789": 0x0376E6E7).
+The CRC is CRC-32/MPEG-2 with polynomial 0x04C11DB7, initial value 0xFFFFFFFF, no bit reflection and no final XOR. The device calculates it with the CRC unit of the MCU. The tool implements the same algorithm (check value of "123456789": 0x0376E6E7).
 
-**Limits**: the image must fit into the application partition without its image header (851904 bytes). The tool also checks that the binary starts with a plausible vector table (stack pointer in RAM, reset vector inside the image). With `--descriptor <file>` the tool also writes the header alone. The build puts it into the end of the partition (Internal flash layout, section 3). `--partition test` makes the header of the test firmware.
+The image must fit into the application partition without its image header (851904 bytes). The tool also checks that the binary starts with a plausible vector table (stack pointer in RAM, reset vector inside the image). With `--descriptor <file>` the tool also writes the header alone. The build puts it into the end of the partition (Internal flash layout, section 3). `--partition test` makes the header of the test firmware.
 
-```
+```bash
 python firmware/tools/mkimage.py <firmware.bin> [-o file] [--fw-version M.m.p] [--product name]
 python firmware/tools/mkimage.py --info <image>      # show and check an image
 ```
@@ -87,11 +87,21 @@ The image is stored in the download slot (slot 0) of the external flash, see XSP
 | Path | Procedure |
 |---|---|
 | Web UI | Firmware page, Upload. `POST /api/fw/upload` with the file as body. The server streams the body into the store in pieces of up to 1460 bytes; the image is never held in RAM |
-| USB stick | A stick with a FAT12, FAT16 or FAT32 volume (MBR or unpartitioned; exFAT and GPT are not supported) and `PDNMINI_Firmware_vXYZ.bin` in the root directory is plugged into the front USB-A connector while no host is attached to the management USB-C port. The name follows `CFG_FWUP_USB_FILE_NAME`: XYZ is one or more digits, upper and lower case are not distinguished. Of the first 4 matching files the one with a valid header and the highest version in the header is taken. It is copied into the download slot once per insertion, unless the slot already holds the same image. It is then installed and the unit restarts (`CFG_FWUP_USB_AUTO_INSTALL` = 1; with 0 it waits for an install command) |
-| CAN | FW_BEGIN / FW_DATA / FW_END, see CAN protocol. `tools/build.py flash --via can` sends the image, installs it and waits for the restart |
+| USB stick | File on a memory stick in the front USB-A connector, see below |
+| CAN | FW_BEGIN / FW_DATA / FW_END (CAN protocol); `tools/build.py flash --via can`, see below |
 | SWD | Not a staging path. SWD programs the MCU flash directly: `tools/build.py flash` writes bootloader, application and test firmware with pyOCD (Internal flash layout, section 7). The external flash is not used |
 
 Only one reception or installation runs at a time. The device refuses a second one with "busy".
+
+### USB stick
+
+The stick needs a FAT12, FAT16 or FAT32 volume (MBR or unpartitioned; exFAT and GPT are not supported) with `PDNMINI_Firmware_vXYZ.bin` in the root directory. It is read when it is plugged into the front USB-A connector while no host is attached to the management USB-C port. The name follows `CFG_FWUP_USB_FILE_NAME`: XYZ is one or more digits, upper and lower case are not distinguished. Of the first 4 matching files, the one with a valid header and the highest version in the header is taken. It is copied into the download slot once per insertion, unless the slot already holds the same image. With `CFG_FWUP_USB_AUTO_INSTALL` = 1 the image is then installed and the unit restarts; with 0 the device waits for an install command.
+
+### CAN with `tools/build.py`
+
+`tools/build.py flash --via can` sends the image, installs it and waits for the restart. While the device restarts and the bootloader copies the image, nothing answers on the bus and the adapter cannot send (no acknowledge). The script reports this once as expected and recognises the restart by the uptime of the device. It then compares the firmware version. It fails only when the check of the image fails, another version runs, or the device does not answer again within 180 s (`INSTALL_TIMEOUT_S`).
+
+Every step is one line `[time] phase event message key=value`; the last line is `RESULT OK ...` or `RESULT FAIL error=...`. With `--json` the script writes the same as one JSON object per line. The exit code is 0 or 1.
 
 ## 5. Installation
 
@@ -145,8 +155,8 @@ The configuration, calibration, factory information and password are stored in t
 
 ### Going back
 
-- **Rollback**: `fw.install` = 2 installs the rollback slot, which holds the copy of the firmware that ran before the last installation.
-- **Factory image**: `fw.capture` = 3 stores the running firmware in the factory slot at a time of the user's choice; `fw.install` = 3 installs it.
+- Rollback: `fw.install` = 2 installs the rollback slot, which holds the copy of the firmware that ran before the last installation.
+- Factory image: `fw.capture` = 3 stores the running firmware in the factory slot at a time of the user's choice; `fw.install` = 3 installs it.
 
 There is no automatic rollback: the device does not replace a new firmware that starts but does not work.
 

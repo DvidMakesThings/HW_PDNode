@@ -1,6 +1,7 @@
 /**
  * @file    test_measurement_service.c
- * @brief   Test central snapshot capture, queue bounds and bounded page readers.
+ * @brief   Test the capture of cached snapshots, the queue limit and the
+ *          history page reader.
  */
 #include <stdlib.h>
 #define pdPASS 1

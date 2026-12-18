@@ -1,0 +1,3383 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Tc Usba Faults Health &mdash; FAIL</title>
+<style>
+    *,*::before,*::after{box-sizing:border-box}
+    :root{
+      --bg-primary:#f8f9fc;--bg-secondary:#ffffff;--bg-card:#ffffff;--bg-card-hover:#f3f4f8;
+      --bg-surface:#e8eaef;--border:#d4d8e0;--border-light:#c4c8d0;
+      --text-primary:#1a1d26;--text-secondary:#4b5264;--text-muted:#7a8194;
+      --accent:#4361ee;--accent-dim:#8da0f5;
+      --green:#059669;--green-bg:rgba(5,150,105,0.08);--green-border:rgba(5,150,105,0.25);
+      --red:#dc2626;--red-bg:rgba(220,38,38,0.06);--red-border:rgba(220,38,38,0.22);
+      --amber:#d97706;--amber-bg:rgba(217,119,6,0.06);--amber-border:rgba(217,119,6,0.22);
+      --blue:#2563eb;--blue-bg:rgba(37,99,235,0.05);
+      --purple:#7c3aed;--purple-bg:rgba(124,58,237,0.06);--purple-border:rgba(124,58,237,0.2);
+      --gray:#6b7280;
+      --radius:10px;--radius-lg:14px;
+      --font-mono:'SF Mono','Cascadia Code','Fira Code',Consolas,monospace;
+    }
+    body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+         background:var(--bg-primary);color:var(--text-primary);margin:0;line-height:1.6;
+         -webkit-font-smoothing:antialiased}
+
+    /* ── Header ── */
+    .report-header{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:0}
+    .header-inner{max-width:1200px;margin:0 auto;padding:28px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+    .header-left{display:flex;flex-direction:column;gap:6px}
+    .header-left h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.3px;color:var(--text-primary)}
+    .header-subtitle{font-size:13px;color:var(--text-secondary);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+    .header-subtitle span{display:inline-flex;align-items:center;gap:5px}
+    .header-subtitle .dot{width:3px;height:3px;border-radius:50%;background:var(--text-muted);display:inline-block}
+    .overall-badge{display:flex;align-items:center;gap:10px;padding:12px 22px;border-radius:var(--radius-lg);font-size:15px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+    .overall-badge.pass{background:var(--green-bg);border:1.5px solid var(--green-border);color:var(--green)}
+    .overall-badge.fail{background:var(--red-bg);border:1.5px solid var(--red-border);color:var(--red)}
+    .overall-badge.aborted{background:#fce4ec;border:1.5px solid #e57373;color:#c62828}
+    .overall-badge.accepted{background:var(--amber-bg);border:1.5px solid var(--amber-border);color:var(--amber)}
+    .overall-badge.unknown{background:var(--amber-bg);border:1.5px solid var(--amber-border);color:var(--amber)}
+    .overall-badge .badge-icon{font-size:20px}
+
+    /* ── Main layout ── */
+    main{max-width:1200px;margin:0 auto;padding:24px 32px 48px}
+    section{margin-bottom:28px}
+    section>h3{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);margin:0 0 14px;font-weight:600}
+
+    /* ── Dashboard cards ── */
+    .dashboard{display:flex;flex-direction:column;gap:20px;margin-bottom:28px}
+
+    .stats-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;display:flex;flex-direction:column;gap:18px}
+    .stat-row{display:flex;gap:12px;flex-wrap:wrap}
+    .stat-item{flex:1;min-width:100px;padding:14px 16px;border-radius:var(--radius);background:var(--bg-secondary);border:1px solid var(--border);text-align:center}
+    .stat-item .stat-value{font-size:28px;font-weight:700;line-height:1;margin-bottom:4px;font-family:var(--font-mono)}
+    .stat-item .stat-label{font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-secondary)}
+    .stat-item.pass .stat-value{color:var(--green)}
+    .stat-item.fail .stat-value{color:var(--red)}
+    .stat-item.aborted .stat-value{color:#c62828}
+    .stat-item.accepted .stat-value{color:var(--amber)}
+    .stat-item.skipped .stat-value{color:var(--gray)}
+    .stat-item.unknown .stat-value{color:var(--amber)}
+    .stat-item.total .stat-value{color:var(--accent)}
+
+    /* Progress bar */
+    .progress-bar{height:10px;border-radius:6px;background:var(--bg-surface);overflow:hidden;display:flex}
+    .progress-bar .seg-pass{background:var(--green);transition:width 0.5s}
+    .progress-bar .seg-fail{background:var(--red);transition:width 0.5s}
+    .progress-bar .seg-accepted{background:var(--amber);transition:width 0.5s}
+    .progress-bar .seg-skipped{background:var(--gray);transition:width 0.5s}
+    .progress-bar .seg-aborted{background:#c62828;transition:width 0.5s}
+    .progress-bar .seg-unknown{background:var(--amber);transition:width 0.5s}
+    .progress-legend{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin-top:6px}
+    .progress-legend span{display:inline-flex;align-items:center;gap:5px}
+    .progress-legend .swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+    /* Environment card */
+    .env-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px}
+    .env-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+    .env-item{padding:10px 14px;border-radius:var(--radius);background:var(--bg-secondary);border:1px solid var(--border)}
+    .env-item .env-label{font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:3px}
+    .env-item .env-value{font-size:13px;color:var(--text-primary);word-break:break-all;font-family:var(--font-mono)}
+
+    /* ── Step cards ── */
+    details.step-card{border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden;background:var(--bg-card);transition:border-color 0.2s}
+    details.step-card[open]{border-color:var(--border-light)}
+    details.step-card>summary{padding:14px 18px;background:var(--bg-card);cursor:pointer;font-weight:600;font-size:14px;list-style:none;transition:background 0.15s;display:flex;align-items:flex-start;gap:0}
+    details.step-card>summary::-webkit-details-marker{display:none}
+    details.step-card>summary::before{content:'';display:block;width:6px;height:6px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:rotate(-45deg);margin-right:12px;margin-top:6px;transition:transform 0.2s;flex-shrink:0}
+    details.step-card[open]>summary::before{transform:rotate(45deg)}
+    details.step-card>summary:hover{background:var(--bg-card-hover)}
+    .step-header{display:flex;justify-content:space-between;align-items:center;width:100%}
+    .step-header .step-name{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+    .step-header .step-name .step-title{display:flex;align-items:center;gap:8px}
+    .step-header .step-name .step-got-expected{font-size:12px;font-weight:400;color:var(--text-secondary);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:700px}
+    .step-header .step-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .step-header .step-time{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
+    .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.4px;text-transform:uppercase}
+    .badge.pass{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+    .badge.fail{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+    .badge.accepted{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+    .badge.unknown{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+    .badge.skipped{background:var(--bg-surface);border:1px solid var(--border);color:var(--text-muted)}
+    .badge.aborted{background:#fce4ec;border:1px solid #e57373;color:#c62828}
+    .badge.detail{background:var(--blue-bg);border:1px solid var(--border);color:var(--blue)}
+
+    /* Greyed-out skipped step cards */
+    details.step-card.step-skipped{opacity:0.55}
+    details.step-card.step-skipped>summary{font-style:italic}
+
+    /* Step type left-border accents */
+    details.step-card.pre-step{border-left:3px solid var(--purple)}
+    details.step-card.post-step{border-left:3px solid var(--green)}
+    details.step-card.teardown{border-left:3px solid var(--amber)}
+
+    .step-content{padding:16px 18px;background:var(--bg-secondary);border-top:1px solid var(--border)}
+    .step-meta{display:flex;gap:24px;font-size:12px;color:var(--text-secondary);margin-bottom:14px;flex-wrap:wrap}
+    .step-meta span{display:inline-flex;align-items:center;gap:5px}
+    .step-summary{margin-bottom:14px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    .step-summary table{width:100%;border-collapse:collapse;font-size:12.5px}
+    .step-summary th{text-align:left;padding:6px 12px;background:var(--bg-surface);color:var(--text-secondary);font-weight:600;width:120px;white-space:nowrap;border-bottom:1px solid var(--border)}
+    .step-summary td{padding:6px 12px;color:var(--text-primary);font-family:var(--font-mono);border-bottom:1px solid var(--border);word-break:break-all}
+
+    /* ── Substeps ── */
+    .substeps{margin-top:14px}
+    .substeps h4{font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin:0 0 10px;font-weight:600}
+    .substeps details.step-card{background:var(--bg-primary);border-color:var(--border)}
+    .substeps details.step-card>summary{background:var(--bg-primary);font-size:13px;padding:10px 14px}
+    .substeps details.step-card>summary:hover{background:var(--bg-secondary)}
+    .substeps details.step-card.depth-3{margin-left:28px}
+    .substeps .step-content{background:var(--bg-card)}
+
+    /* ── Log output ── */
+    .log-output{background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;overflow-x:auto;
+                font-family:var(--font-mono);font-size:12px;line-height:1.7;color:var(--text-secondary);margin-top:10px;max-height:600px;overflow-y:auto}
+    .log-output .log-ts{color:var(--text-muted)}
+    .log-output .log-pass{color:var(--green);font-weight:600}
+    .log-output .log-fail{color:var(--red);font-weight:600}
+    .log-output .log-aborted{color:#c62828;font-weight:600}
+    .log-output .log-accepted{color:var(--amber);font-weight:600}
+    .log-output .log-warn{color:var(--amber);font-weight:600}
+    .log-output .log-info{color:var(--blue)}
+    .log-output .log-debug{color:var(--text-muted)}
+    .log-output .log-skip{color:var(--purple)}
+    .log-output .log-result{color:var(--accent);font-weight:700}
+
+    /* ── Tables (timing) ── */
+    table{width:100%;border-collapse:collapse;margin:0}
+    th,td{padding:8px 12px;text-align:left;font-size:13px}
+    th{color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;border-bottom:1px solid var(--border)}
+    td{color:var(--text-primary);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px}
+
+    /* ── Image grid ── */
+    .img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+    .img-grid figure{margin:0;padding:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);transition:border-color 0.2s}
+    .img-grid figure:hover{border-color:var(--border-light)}
+    .img-grid img{max-width:100%;height:auto;display:block;border-radius:6px}
+    .img-grid figcaption{font-size:11px;color:var(--text-muted);margin-top:8px;font-family:var(--font-mono)}
+
+    /* ── Statistical charts ── */
+    .chart-block{margin:16px 0;padding:16px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg)}
+    .chart-block h4{margin:0 0 8px 0;font-size:14px}
+    .chart-wrap{position:relative;width:100%;max-height:380px}
+    .stat-cards{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    .stat-card{display:inline-block;padding:4px 10px;background:var(--bg-surface);border-radius:6px;font-size:12px;font-family:var(--font-mono);color:var(--text-secondary)}
+    .stat-limit{border:1px solid var(--amber-border);background:var(--amber-bg)}
+    .stat-badge{display:inline-block;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;text-transform:uppercase}
+    .badge-pass{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+    .badge-fail{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+
+    /* ── Links & lists ── */
+    a{color:var(--accent);text-decoration:none;transition:color 0.15s}
+    a:hover{color:#8aa4ff;text-decoration:underline}
+    ul{padding-left:20px}
+    li{margin-bottom:6px;font-size:13px}
+    .file-link{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);font-size:13px;transition:background 0.15s}
+    .file-link:hover{background:var(--bg-surface);text-decoration:none}
+
+    /* ── Test Environment / Traceability ── */
+    .trace-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:20px}
+    .trace-section h4{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin:0 0 14px;font-weight:600}
+    .modified-true{color:var(--amber);font-weight:600}
+    .modified-false{color:var(--green)}
+    .device-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+    .device-table th{text-align:left;padding:8px 12px;background:var(--bg-surface);color:var(--text-secondary);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;border-bottom:1px solid var(--border)}
+    .device-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--text-primary)}
+    .device-table tr:last-child td{border-bottom:none}
+    .device-table .result-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:11px;letter-spacing:0.3px;text-transform:uppercase}
+    .device-table .result-pass{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+    .device-table .result-fail{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+    .device-table .result-aborted{background:#fce4ec;border:1px solid #e57373;color:#c62828}
+    .device-table .result-accepted{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+
+    /* ── Footer ── */
+    .report-footer{text-align:center;padding:20px 32px;font-size:11px;color:var(--text-muted);border-top:1px solid var(--border);margin-top:20px}
+
+    /* ── Dark mode ── */
+    body.dark{
+      --bg-primary:#0c0e12;--bg-secondary:#12151b;--bg-card:#161a22;--bg-card-hover:#1a1f28;
+      --bg-surface:#1e2330;--border:#252a35;--border-light:#2f3542;
+      --text-primary:#e8ecf4;--text-secondary:#8b95a8;--text-muted:#5e667a;
+      --accent:#6c8aff;--accent-dim:#3d4f8a;
+      --green:#34d399;--green-bg:rgba(52,211,153,0.08);--green-border:rgba(52,211,153,0.25);
+      --red:#f87171;--red-bg:rgba(248,113,113,0.08);--red-border:rgba(248,113,113,0.25);
+      --amber:#fbbf24;--amber-bg:rgba(251,191,36,0.08);--amber-border:rgba(251,191,36,0.25);
+      --blue:#60a5fa;--blue-bg:rgba(96,165,250,0.06);
+      --purple:#a78bfa;--purple-bg:rgba(167,139,250,0.08);--purple-border:rgba(167,139,250,0.25);
+      --gray:#6b7280;
+    }
+    body.dark .log-output .log-debug{color:#5e667a}
+
+    /* ── Theme toggle ── */
+    .theme-toggle{background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--text-secondary);font-size:16px;line-height:1;display:flex;align-items:center;gap:6px;transition:background 0.15s,border-color 0.15s}
+    .theme-toggle:hover{background:var(--bg-card-hover);border-color:var(--border-light)}
+    .theme-toggle .toggle-label{font-size:11px;text-transform:uppercase;letter-spacing:0.5px}
+    .header-right{display:flex;align-items:center;gap:14px}
+
+    /* ── Print styles ── */
+    @media print{
+      .theme-toggle{display:none}
+      body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .log-output{max-height:none}
+      details.step-card{break-inside:avoid}
+      details.desc-card{break-inside:avoid}
+    }
+
+    /* ── Test Description (expandable) ── */
+    details.desc-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:20px;overflow:hidden}
+    details.desc-card>summary{padding:14px 18px;cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);list-style:none;display:flex;align-items:center;gap:0;transition:background 0.15s}
+    details.desc-card>summary::-webkit-details-marker{display:none}
+    details.desc-card>summary::before{content:'';display:block;width:6px;height:6px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:rotate(-45deg);margin-right:12px;transition:transform 0.2s;flex-shrink:0}
+    details.desc-card[open]>summary::before{transform:rotate(45deg)}
+    details.desc-card>summary:hover{background:var(--bg-card-hover)}
+    .desc-content{padding:18px 22px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:12.5px;line-height:1.7;color:var(--text-secondary);white-space:pre-wrap;word-break:break-word}
+    </style></head><body>
+<div class='report-header'><div class='header-inner'>
+<div class='header-left'>
+<h1>Tc Usba Faults Health</h1>
+<div class='header-subtitle'>
+<span>Session <code>2f888774</code></span><span class='dot'></span>
+<span>2026-12-18 00:10:14</span>
+<span class='dot'></span><span>2026-12-18 00:10:14</span>
+</div></div>
+<div class='header-right'>
+<div class='overall-badge fail'><span class='badge-icon'>&#10007;</span>FAIL</div>
+<button class='theme-toggle' onclick='toggleTheme()' title='Toggle light/dark mode'>
+<span class='toggle-icon'>&#9788;</span><span class='toggle-label'>Theme</span></button>
+</div>
+</div></div>
+<main>
+<div class='dashboard'>
+<div class='stats-card'>
+<div class='stat-row'>
+<div class='stat-item pass'><div class='stat-value'>4</div><div class='stat-label'>Passed</div></div>
+<div class='stat-item fail'><div class='stat-value'>1</div><div class='stat-label'>Failed</div></div>
+<div class='stat-item accepted'><div class='stat-value'>0</div><div class='stat-label'>Accepted</div></div>
+<div class='stat-item skipped'><div class='stat-value'>6</div><div class='stat-label'>Skipped</div></div>
+<div class='stat-item unknown'><div class='stat-value'>0</div><div class='stat-label'>Unknown</div></div>
+<div class='stat-item total'><div class='stat-value'>11</div><div class='stat-label'>Total</div></div>
+</div>
+<div class='progress-bar'>
+<div class='seg-pass' style='width:36%'></div>
+<div class='seg-fail' style='width:9%'></div>
+<div class='seg-accepted' style='width:0%'></div>
+<div class='seg-aborted' style='width:0%'></div>
+<div class='seg-skipped' style='width:55%'></div>
+<div class='seg-unknown' style='width:0%'></div>
+</div>
+<div class='progress-legend'>
+<span><span class='swatch' style='background:var(--green)'></span>Pass 36%</span>
+<span><span class='swatch' style='background:var(--red)'></span>Fail 9%</span>
+<span><span class='swatch' style='background:var(--gray)'></span>Skipped 55%</span>
+</div>
+</div>
+<div class='env-card'>
+<div class='env-grid'>
+<div class='env-item'><div class='env-label'>Session ID</div><div class='env-value'>2f888774</div></div>
+<div class='env-item'><div class='env-label'>Host</div><div class='env-value'>DPC</div></div>
+<div class='env-item'><div class='env-label'>Operating System</div><div class='env-value'>Windows 11 (10.0.26100)</div></div>
+<div class='env-item'><div class='env-label'>Python</div><div class='env-value'>3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]</div></div>
+<div class='env-item'><div class='env-label'>Report Generated</div><div class='env-value'>2026-12-18 00:10:14</div></div>
+<div class='env-item'><div class='env-label'>Log File</div><div class='env-value'>G:\_GitHub\HW_PDNode\tests\IntegrationTests\09_USBA_Faults_Health\report_tc_usba_faults_health\tc_usba_faults_health_results.log</div></div>
+</div></div>
+</div>
+<details class='desc-card'>
+<summary>Test Description</summary>
+<div class='desc-content'>PDNode-Mini Integration Tests - USB-A Monitoring, Faults and Health.
+
+Test objective:
+    Verify the PAC1720 measurement settings and warning limits of the
+    rear USB-A ports, the fault events and the fault recovery of the PD
+    and USB-A ports, and the health flags with their history.
+
+    NOTE: The voltage and low-current limits are tested without a load.
+    Load measurements and the high-current limit need the electronic
+    load on ELOAD_USBA_PORT.  The fault cases need the fault-injection
+    fixture and an operator.  All limits, measurement codes and recovery
+    settings are set back to the board values at the end.
+
+Major steps:
+     1  IT-B18: measurement codes, applied state and full scale
+     2  IT-B18: measurement against the load, only with a load on
+        the rear USB-A port
+     3  IT-B18: incompatible range and limit rejected
+     4  IT-B19: voltage limits and low-current limit
+     5  IT-B23: health flag, history, cause and clearing
+     6  IT-B19: high-current limit with the load, only with a load
+        on the rear USB-A port
+     7  IT-B20: PD and USB-A fault events, only with the short-
+        circuit fixture and an operator
+     8  IT-B21: manual recovery, latched fault and clear, only with
+        the short-circuit fixture and an operator
+     9  IT-B22: automatic recovery with delay and retry limit, only
+        with the short-circuit fixture and an operator
+
+Expected results:
+    - Step 1 to 3: codes stored and applied, full scale reported,
+      voltage, current and power within tolerance of the load, range
+      that cannot hold the limit rejected
+    - Step 4, 5: limit status masks 1, 2, 4, 8 after 1000 ms on, events
+      counted, alert active, port stays on, no switch fault
+    - Step 6: live and history masks, count, cause and times; clearing
+      keeps active entries with count 1, clears resolved ones
+    - Step 7: event counts and fault details of the affected port
+    - Step 8: affected output latched off, others on, clear restores
+    - Step 9: retry after the delay, latch after the limit, retry count
+      cleared after 60 s without a fault
+
+Verifies:
+    IT-B18, IT-B19, IT-B20, IT-B21, IT-B22, IT-B23
+
+Test setup:
+    PDNode on Ethernet.  Electronic load on ELOAD_USBA_PORT with
+    FIXTURE_ELOAD.  Fault-injection fixture on PD_SINK_PORT and
+    ELOAD_USBA_PORT with FIXTURE_FAULT_INJECTION and an operator.
+
+Run:
+    py -3.13 tc_usba_faults_health.py --hwcfg ..</div>
+</details>
+<section>
+<h3>Test Steps</h3>
+<details class='step-card pre-step'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1 Preconditions: PDNode on the web API, outputs and load off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>4 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>pd.enable.1..4 = 0, usba.enable.1..2 = 0</td></tr><tr><th>Got</th><td>OFF</td></tr><tr><th>Expected</th><td>State: OFF</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.1 Connect PDNode web API</span>
+<span class='step-got-expected'>Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode connect 192.168.0.24 (default)</td></tr><tr><th>Got</th><td>DMT-Hardware,PDNode-Mini,SN968768,1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [PRE-STEP 1.1] Connect PDNode web API<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode connect 192.168.0.24 (default)<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   Resource:  192.168.0.24<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.2 All outputs off</span>
+<span class='step-got-expected'>Got: OFF &nbsp;&bull;&nbsp; Expected: State: OFF</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>pd.enable.1..4 = 0, usba.enable.1..2 = 0</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>OFF</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [PRE-STEP 1.2] All outputs off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: pd.enable.1..4 = 0, usba.enable.1..2 = 0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.1=0, pd.enable.2=0, pd.enable.3=0, pd.enable.4=0, usba.enable.1=0, usba.enable.2=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.1=0, pd.state.1=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.3=0, pd.state.3=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.4=0, pd.state.4=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.2=0, usba.state.2=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.3 Connect electronic load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [PRE-STEP 1.3] Connect electronic load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> PRE-STEP 1.3 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.4 Load input off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [PRE-STEP 1.4] Load input off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> PRE-STEP 1.4 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1 IT-B18: measurement codes, applied state and full scale</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>6 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read usba.monitor_ok</td></tr><tr><th>Got</th><td>1</td></tr><tr><th>Expected</th><td>1</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.1 IT-B18: sample times, averaging and range</span>
+<span class='step-got-expected'>Got: full scale 4.0 A, applied 1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>usba.*_sample_time/_averaging/current_range (channel USBA1)</td></tr><tr><th>Got</th><td>full scale 4.0 A, applied 1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 1.1] IT-B18: sample times, averaging and range<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: usba.*_sample_time/_averaging/current_range (channel USBA1)<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.current_sample_time.1=4, usba.current_averaging.1=2, usba.current_range.1=3, usba.voltage_sample_time.1=3, usba.voltage_averaging.1=1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.full_scale.1=4000, usba.config_applied.1=1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: full scale 4.0 A, applied 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> STEP 1.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.2 IT-B18: configuration written and read back</span>
+<span class='step-got-expected'>Got: 1 &nbsp;&bull;&nbsp; Expected: 1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>poll usba.config_applied.1 (&lt;= 6 s)</td></tr><tr><th>Expected</th><td>1</td></tr><tr><th>Got</th><td>1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 1.2] IT-B18: configuration written and read back<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: poll usba.config_applied.1 (&lt;= 6 s)<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.config_applied.1 -&gt; 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> STEP 1.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.3 IT-B18: full scale of the 80 mV range</span>
+<span class='step-got-expected'>Got: 4000 mA &nbsp;&bull;&nbsp; Expected: min: 3900  max: 4100</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read usba.full_scale.1</td></tr><tr><th>Expected</th><td>min: 3900  max: 4100</td></tr><tr><th>Got</th><td>4000 mA</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 1.3] IT-B18: full scale of the 80 mV range<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: read usba.full_scale.1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: min: 3900  max: 4100<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.full_scale.1 -&gt; 4000 mA<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: 4000 mA<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> STEP 1.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.4 IT-B18: current sample time stored</span>
+<span class='step-got-expected'>Got: 4 &nbsp;&bull;&nbsp; Expected: 4</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read usba.current_sample_time.1</td></tr><tr><th>Expected</th><td>4</td></tr><tr><th>Got</th><td>4</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 1.4] IT-B18: current sample time stored<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: read usba.current_sample_time.1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: 4<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.current_sample_time.1 -&gt; 4<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: 4<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> STEP 1.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.5 IT-B18: voltage averaging stored</span>
+<span class='step-got-expected'>Got: 1 &nbsp;&bull;&nbsp; Expected: 1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read usba.voltage_averaging.1</td></tr><tr><th>Expected</th><td>1</td></tr><tr><th>Got</th><td>1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 1.5] IT-B18: voltage averaging stored<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: read usba.voltage_averaging.1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.voltage_averaging.1 -&gt; 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> STEP 1.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.6 IT-B18: power monitor answers</span>
+<span class='step-got-expected'>Got: 1 &nbsp;&bull;&nbsp; Expected: 1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read usba.monitor_ok</td></tr><tr><th>Expected</th><td>1</td></tr><tr><th>Got</th><td>1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 1.6] IT-B18: power monitor answers<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: read usba.monitor_ok<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.monitor_ok -&gt; 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> STEP 1.6 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2 IT-B18: measurement against the load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>8 substeps</span>
+</div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.1 IT-B18: load port on</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 2.1] IT-B18: load port on<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 2.1 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.2 IT-B18: constant current load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 2.2] IT-B18: constant current load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 2.2 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.3 IT-B18: measurement cycles with load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 2.3] IT-B18: measurement cycles with load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 2.3 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.4 IT-B18: corrected current against the load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 2.4] IT-B18: corrected current against the load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 2.4 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.5 IT-B18: voltage with load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 2.5] IT-B18: voltage with load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 2.5 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.6 IT-B18: power with load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 2.6] IT-B18: power with load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 2.6 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.7 IT-B18: load off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 2.7] IT-B18: load off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 2.7 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.8 IT-B18: load port off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 2.8] IT-B18: load port off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 2.8 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+</div>
+<details class='step-card'>
+<summary><div class='step-header'><div class='step-name'>Step Log</div>
+<div class='step-right'><span class='badge detail'>DETAIL</span></div></div></summary>
+<div class='step-content'>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 2] IT-B18: measurement against the load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 2 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3 IT-B18: incompatible range and limit rejected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>3 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>usba.voltage_*/current_*/alert_enable (channel USBA1)</td></tr><tr><th>Got</th><td>usba.current_high.1=700</td></tr><tr><th>Expected</th><td>rejected</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3.1 IT-B18: current limit 2 A in the 80 mV range</span>
+<span class='step-got-expected'>Got: usba.current_high.1=2000</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>usba.voltage_*/current_*/alert_enable (channel USBA1)</td></tr><tr><th>Got</th><td>usba.current_high.1=2000</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 3.1] IT-B18: current limit 2 A in the 80 mV range<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: usba.voltage_*/current_*/alert_enable (channel USBA1)<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.current_high.1=2000<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: usba.current_high.1=2000<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> STEP 3.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3.2 IT-B18: 10 mV range with the 2 A limit rejected</span>
+<span class='step-got-expected'>Got: POST /api/set: HTTP 400 invalid value (usba.current_range.1) &nbsp;&bull;&nbsp; Expected: rejected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>write usba.current_range.1=0 via web</td></tr><tr><th>Expected</th><td>rejected</td></tr><tr><th>Got</th><td>POST /api/set: HTTP 400 invalid value (usba.current_range.1)</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 3.2] IT-B18: 10 mV range with the 2 A limit rejected<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: write usba.current_range.1=0 via web<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: rejected<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.current_range.1 -&gt; 3<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.current_range.1 -&gt; 3<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: POST /api/set: HTTP 400 invalid value (usba.current_range.1)<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> STEP 3.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3.3 IT-B18: board current limit</span>
+<span class='step-got-expected'>Got: usba.current_high.1=700</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>usba.voltage_*/current_*/alert_enable (channel USBA1)</td></tr><tr><th>Got</th><td>usba.current_high.1=700</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 3.3] IT-B18: board current limit<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: usba.voltage_*/current_*/alert_enable (channel USBA1)<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.current_high.1=700<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: usba.current_high.1=700<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> STEP 3.3 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card' open>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4 IT-B19: voltage limits and low-current limit</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge fail'>FAIL</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>16 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>usba.voltage_*/current_*/alert_enable (channel USBA1)</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.1 IT-B19: voltage high limit below the output voltage</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge fail'>FAIL</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>usba.voltage_*/current_*/alert_enable (channel USBA1)</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.1] IT-B19: voltage high limit below the output voltage<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: usba.voltage_*/current_*/alert_enable (channel USBA1)<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.voltage_high.1=4800, usba.voltage_low.1=4500, usba.current_low.1=0, usba.alert_enable.1=3<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-fail'>[FAIL]</span> STEP 4.1 failed: Web write: POST /api/set: HTTP 400 invalid value (usba.current_low.1)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.2 IT-B19: limit events before</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.2] IT-B19: limit events before<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.2 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.3 IT-B19: port on without load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.3] IT-B19: port on without load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.3 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.4 IT-B19: 1000 ms after switching on</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.4] IT-B19: 1000 ms after switching on<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.4 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.5 IT-B19: limit status mask 1, voltage high</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.5] IT-B19: limit status mask 1, voltage high<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.5 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.6 IT-B19: limit events counted</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.6] IT-B19: limit events counted<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.6 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.7 IT-B19: monitor alert active</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.7] IT-B19: monitor alert active<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.7 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.8 IT-B19: limit does not switch the port off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.8] IT-B19: limit does not switch the port off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.8 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.9 IT-B19: no switch fault for a limit indication</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.9] IT-B19: no switch fault for a limit indication<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.9 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.10 IT-B19: voltage low limit above the output voltage</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.10] IT-B19: voltage low limit above the output voltage<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.10 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.11 IT-B19: poll with the low limit</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.11] IT-B19: poll with the low limit<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.11 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.12 IT-B19: limit status mask 2, voltage low</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.12] IT-B19: limit status mask 2, voltage low<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.12 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.13 IT-B19: voltage window around the output, low-current limit 100 mA</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.13] IT-B19: voltage window around the output, low-current limit 100 mA<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.13 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.14 IT-B19: poll with the low-current limit</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.14] IT-B19: poll with the low-current limit<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.14 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.15 IT-B19: limit status mask 8, current low</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.15] IT-B19: limit status mask 8, current low<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.15 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.16 IT-B19: mask is exactly current low</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 4.16] IT-B19: mask is exactly current low<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 4.16 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5 IT-B23: health flag, history, cause and clearing</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>15 substeps</span>
+</div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.1 IT-B23: health flag usba_limit set with its cause</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.1] IT-B23: health flag usba_limit set with its cause<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.1 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.2 IT-B23: cause names the port</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.2] IT-B23: cause names the port<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.2 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.3 IT-B23: set time recorded</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.3] IT-B23: set time recorded<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.3 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.4 IT-B23: clear the history while the flag is active</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.4] IT-B23: clear the history while the flag is active<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.4 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.5 IT-B23: active entry counts once</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.5] IT-B23: active entry counts once<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.5 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.6 IT-B23: active entry keeps its cause</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.6] IT-B23: active entry keeps its cause<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.6 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.7 IT-B23: board limits, condition resolved</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.7] IT-B23: board limits, condition resolved<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.7 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.8 IT-B23: port off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.8] IT-B23: port off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.8 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.9 IT-B23: live flag cleared</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.9] IT-B23: live flag cleared<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.9 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.10 IT-B23: history mask keeps the flag</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.10] IT-B23: history mask keeps the flag<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.10 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.11 IT-B23: clear time recorded</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.11] IT-B23: clear time recorded<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.11 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.12 IT-B23: event log names the flag</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.12] IT-B23: event log names the flag<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.12 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.13 IT-B23: clear the resolved entry</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.13] IT-B23: clear the resolved entry<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.13 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.14 IT-B23: resolved entry count 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.14] IT-B23: resolved entry count 0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.14 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.15 IT-B23: resolved entry without set time</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5.15] IT-B23: resolved entry without set time<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5.15 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+<details class='step-card'>
+<summary><div class='step-header'><div class='step-name'>Step Log</div>
+<div class='step-right'><span class='badge detail'>DETAIL</span></div></div></summary>
+<div class='step-content'>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 5] IT-B23: health flag, history, cause and clearing<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 5 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6 IT-B19: high-current limit with the load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>9 substeps</span>
+</div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.1 IT-B19: high-current limit below the load current</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6.1] IT-B19: high-current limit below the load current<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6.1 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.2 IT-B19: load port on</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6.2] IT-B19: load port on<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6.2 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.3 IT-B19: load above the limit</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6.3] IT-B19: load above the limit<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6.3 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.4 IT-B19: 1000 ms after switching on with load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6.4] IT-B19: 1000 ms after switching on with load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6.4 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.5 IT-B19: limit status mask 4, current high</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6.5] IT-B19: limit status mask 4, current high<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6.5 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.6 IT-B19: no switch fault with the load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6.6] IT-B19: no switch fault with the load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6.6 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.7 IT-B19: load off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6.7] IT-B19: load off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6.7 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.8 IT-B19: load port off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6.8] IT-B19: load port off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6.8 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.9 IT-B19: board current limit again</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6.9] IT-B19: board current limit again<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6.9 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+<details class='step-card'>
+<summary><div class='step-header'><div class='step-name'>Step Log</div>
+<div class='step-right'><span class='badge detail'>DETAIL</span></div></div></summary>
+<div class='step-content'>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 6] IT-B19: high-current limit with the load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 6 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7 IT-B20: PD and USB-A fault events</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>15 substeps</span>
+</div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.1 IT-B20: PD port automatic recovery</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.1] IT-B20: PD port automatic recovery<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.1 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.2 IT-B20: PD port on</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.2] IT-B20: PD port on<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.2 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.3 IT-B20: PD fault events before</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.3] IT-B20: PD fault events before<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.3 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.4 IT-B20: PD short applied and removed</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.4] IT-B20: PD short applied and removed<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.4 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.5 IT-B20: PD fault event counted</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.5] IT-B20: PD fault event counted<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.5 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.6 IT-B20: PD fault registers, phase, VBUS and time</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.6] IT-B20: PD fault registers, phase, VBUS and time<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.6 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.7 IT-B20: PD fault registers recorded</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.7] IT-B20: PD fault registers recorded<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.7 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.8 IT-B20: PD fault setpoint recorded</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.8] IT-B20: PD fault setpoint recorded<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.8 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.9 IT-B20: PD fault in the flag history</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.9] IT-B20: PD fault in the flag history<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.9 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.10 IT-B20: USB-A port on</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.10] IT-B20: USB-A port on<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.10 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.11 IT-B20: USB-A fault events before</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.11] IT-B20: USB-A fault events before<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.11 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.12 IT-B20: USB-A short applied and removed</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.12] IT-B20: USB-A short applied and removed<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.12 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.13 IT-B20: USB-A switch fault counted</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.13] IT-B20: USB-A switch fault counted<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.13 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.14 IT-B20: USB-A fault in the flag history</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.14] IT-B20: USB-A fault in the flag history<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.14 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.15 IT-B20: all outputs off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7.15] IT-B20: all outputs off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7.15 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+<details class='step-card'>
+<summary><div class='step-header'><div class='step-name'>Step Log</div>
+<div class='step-right'><span class='badge detail'>DETAIL</span></div></div></summary>
+<div class='step-content'>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 7] IT-B20: PD and USB-A fault events<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 7 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8 IT-B21: manual recovery, latched fault and clear</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>17 substeps</span>
+</div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.1 IT-B21: PD port manual recovery</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.1] IT-B21: PD port manual recovery<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.1 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.2 IT-B21: USB-A port manual recovery</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.2] IT-B21: USB-A port manual recovery<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.2 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.3 IT-B21: PD port on</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.3] IT-B21: PD port on<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.3 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.4 IT-B21: USB-A port on</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.4] IT-B21: USB-A port on<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.4 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.5 IT-B21: PD short applied and removed</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.5] IT-B21: PD short applied and removed<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.5 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.6 IT-B21: PD fault latched</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.6] IT-B21: PD fault latched<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.6 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.7 IT-B21: only the faulty output off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.7] IT-B21: only the faulty output off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.7 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.8 IT-B21: USB-A output still on</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.8] IT-B21: USB-A output still on<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.8 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.9 IT-B21: pd.fault_clear = 1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.9] IT-B21: pd.fault_clear = 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.9 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.10 IT-B21: PD fault cleared, retry count reset</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.10] IT-B21: PD fault cleared, retry count reset<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.10 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.11 IT-B21: PD output back to its requested state</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.11] IT-B21: PD output back to its requested state<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.11 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.12 IT-B21: USB-A short applied and removed</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.12] IT-B21: USB-A short applied and removed<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.12 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.13 IT-B21: USB-A fault latched</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.13] IT-B21: USB-A fault latched<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.13 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.14 IT-B21: usba.fault_clear = 1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.14] IT-B21: usba.fault_clear = 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.14 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.15 IT-B21: USB-A fault cleared</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.15] IT-B21: USB-A fault cleared<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.15 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.16 IT-B21: USB-A output back to its requested state</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.16] IT-B21: USB-A output back to its requested state<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.16 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.17 IT-B21: all outputs off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8.17] IT-B21: all outputs off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8.17 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+<details class='step-card'>
+<summary><div class='step-header'><div class='step-name'>Step Log</div>
+<div class='step-right'><span class='badge detail'>DETAIL</span></div></div></summary>
+<div class='step-content'>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 8] IT-B21: manual recovery, latched fault and clear<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 8 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9 IT-B22: automatic recovery with delay and retry limit</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>17 substeps</span>
+</div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.1 IT-B22: PD automatic recovery, delay and retry limit</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.1] IT-B22: PD automatic recovery, delay and retry limit<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.1 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.2 IT-B22: PD port on</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.2] IT-B22: PD port on<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.2 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.3 IT-B22: first PD short applied and removed</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.3] IT-B22: first PD short applied and removed<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.3 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.4 IT-B22: output off, waiting for the retry</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.4] IT-B22: output off, waiting for the retry<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.4 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.5 IT-B22: output on again after the retry delay</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.5] IT-B22: output on again after the retry delay<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.5 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.6 IT-B22: one retry counted</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.6] IT-B22: one retry counted<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.6 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.7 IT-B22: second PD short applied and removed</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.7] IT-B22: second PD short applied and removed<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.7 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.8 IT-B22: second retry</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.8] IT-B22: second retry<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.8 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.9 IT-B22: third PD short applied and removed</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.9] IT-B22: third PD short applied and removed<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.9 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.10 IT-B22: latched after the retry limit</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.10] IT-B22: latched after the retry limit<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.10 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.11 IT-B22: clear the latched fault</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.11] IT-B22: clear the latched fault<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.11 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.12 IT-B22: retry limit 0 means unlimited</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.12] IT-B22: retry limit 0 means unlimited<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.12 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.13 IT-B22: PD short for the 60 s reset</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.13] IT-B22: PD short for the 60 s reset<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.13 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.14 IT-B22: output on again</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.14] IT-B22: output on again<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.14 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.15 IT-B22: 60 s without a fault</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.15] IT-B22: 60 s without a fault<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.15 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.16 IT-B22: retry count cleared after 60 s without a fault</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.16] IT-B22: retry count cleared after 60 s without a fault<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.16 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.17 IT-B22: all outputs off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9.17] IT-B22: all outputs off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9.17 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+<details class='step-card'>
+<summary><div class='step-header'><div class='step-name'>Step Log</div>
+<div class='step-right'><span class='badge detail'>DETAIL</span></div></div></summary>
+<div class='step-content'>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [STEP 9] IT-B22: automatic recovery with delay and retry limit<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> STEP 9 skipped (prior step failed)<br>
+</div>
+</div>
+</details>
+</div>
+</details>
+<details class='step-card teardown'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1 Testend, Teardown</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+<span>10 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 192.168.0.24</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.1 Load input off</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.1] Load input off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.1 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.2 Disconnect electronic load</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.2] Disconnect electronic load<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.2 skipped (not run: No load is connected to the rear USB-A port.)<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.3 All outputs off</span>
+<span class='step-got-expected'>Got: OFF &nbsp;&bull;&nbsp; Expected: State: OFF</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>pd.enable.1..4 = 0, usba.enable.1..2 = 0</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>OFF</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.3] All outputs off<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: pd.enable.1..4 = 0, usba.enable.1..2 = 0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.1=0, pd.enable.2=0, pd.enable.3=0, pd.enable.4=0, usba.enable.1=0, usba.enable.2=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.1=0, pd.state.1=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.3=0, pd.state.3=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.4=0, pd.state.4=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.2=0, usba.state.2=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.4 Board limits of the USB-A port</span>
+<span class='step-got-expected'>Got: usba.voltage_high.1=5500, usba.voltage_low.1=4500, usba.current_high.1=700, usba.current_low.1=0, usba.alert_enable.1=3</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>usba.voltage_*/current_*/alert_enable (channel USBA1)</td></tr><tr><th>Got</th><td>usba.voltage_high.1=5500, usba.voltage_low.1=4500, usba.current_high.1=700, usba.current_low.1=0, usba.alert_enable.1=3</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.4] Board limits of the USB-A port<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: usba.voltage_*/current_*/alert_enable (channel USBA1)<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.voltage_high.1=5500, usba.voltage_low.1=4500, usba.current_high.1=700, usba.current_low.1=0, usba.alert_enable.1=3<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: usba.voltage_high.1=5500, usba.voltage_low.1=4500, usba.current_high.1=700, usba.current_low.1=0, usba.alert_enable.1=3<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.5 Board measurement codes of the USB-A port</span>
+<span class='step-got-expected'>Got: full scale 4.0 A, applied 1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>usba.*_sample_time/_averaging/current_range (channel USBA1)</td></tr><tr><th>Got</th><td>full scale 4.0 A, applied 1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.5] Board measurement codes of the USB-A port<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: usba.*_sample_time/_averaging/current_range (channel USBA1)<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.current_sample_time.1=5, usba.current_averaging.1=0, usba.current_range.1=3, usba.voltage_sample_time.1=2, usba.voltage_averaging.1=0<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.full_scale.1=4000, usba.config_applied.1=1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: full scale 4.0 A, applied 1<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.6 PD port manual recovery</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.6] PD port manual recovery<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.6 skipped (not run: No switchable short circuit is connected to the PD and USB-A outputs, or no operator is present at the test bench.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.7 USB-A port manual recovery</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.7] USB-A port manual recovery<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.7 skipped (not run: No switchable short circuit is connected to the PD and USB-A outputs, or no operator is present at the test bench.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.8 Clear the PD fault</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.8] Clear the PD fault<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.8 skipped (not run: No switchable short circuit is connected to the PD and USB-A outputs, or no operator is present at the test bench.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.9 Clear the USB-A fault</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.9] Clear the USB-A fault<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.9 skipped (not run: No switchable short circuit is connected to the PD and USB-A outputs, or no operator is present at the test bench.)<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.10 Disconnect PDNode</span>
+<span class='step-got-expected'>Got: disconnected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:10:14</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-18 00:10:14</span>
+<span>Finished: 2026-12-18 00:10:14</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 192.168.0.24</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> [TEARDOWN 1.10] Disconnect PDNode<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect 192.168.0.24<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected 192.168.0.24<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-18 00:10:14]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.10 completed successfully<br>
+<br>
+--- TEST RUN SUMMARY -------------------------------------------------<br>
+  Test:     tc_usba_faults_health<br>
+  Duration: 0s<br>
+  Steps:    45 total, 15 passed, 0 accepted, 1 failed, 0 aborted, 29 skipped<br>
+<br>
+  [PASS    ]  [PRE-STEP 1.1] Connect PDNode web API<br>
+  [PASS    ]  [PRE-STEP 1.2] All outputs off<br>
+  [SKIPPED ]  [PRE-STEP 1.3] Connect electronic load<br>
+  [SKIPPED ]  [PRE-STEP 1.4] Load input off<br>
+  [PASS    ]  [STEP 1.1] IT-B18: sample times, averaging and range<br>
+  [PASS    ]  [STEP 1.2] IT-B18: configuration written and read back<br>
+  [PASS    ]  [STEP 1.3] IT-B18: full scale of the 80 mV range<br>
+  [PASS    ]  [STEP 1.4] IT-B18: current sample time stored<br>
+  [PASS    ]  [STEP 1.5] IT-B18: voltage averaging stored<br>
+  [PASS    ]  [STEP 1.6] IT-B18: power monitor answers<br>
+  [SKIPPED ]  [STEP 2] IT-B18: measurement against the load<br>
+  [PASS    ]  [STEP 3.1] IT-B18: current limit 2 A in the 80 mV range<br>
+  [PASS    ]  [STEP 3.2] IT-B18: 10 mV range with the 2 A limit rejected<br>
+  [PASS    ]  [STEP 3.3] IT-B18: board current limit<br>
+  [FAIL    ]  [STEP 4.1] IT-B19: voltage high limit below the output voltage<br>
+              -&gt; Web write: POST /api/set: HTTP 400 invalid value<br>
+                 (usba.current_low.1)<br>
+  [SKIPPED ]  [STEP 4.2] IT-B19: limit events before<br>
+  [SKIPPED ]  [STEP 4.3] IT-B19: port on without load<br>
+  [SKIPPED ]  [STEP 4.4] IT-B19: 1000 ms after switching on<br>
+  [SKIPPED ]  [STEP 4.5] IT-B19: limit status mask 1, voltage high<br>
+  [SKIPPED ]  [STEP 4.6] IT-B19: limit events counted<br>
+  [SKIPPED ]  [STEP 4.7] IT-B19: monitor alert active<br>
+  [SKIPPED ]  [STEP 4.8] IT-B19: limit does not switch the port off<br>
+  [SKIPPED ]  [STEP 4.9] IT-B19: no switch fault for a limit indication<br>
+  [SKIPPED ]  [STEP 4.10] IT-B19: voltage low limit above the output voltage<br>
+  [SKIPPED ]  [STEP 4.11] IT-B19: poll with the low limit<br>
+  [SKIPPED ]  [STEP 4.12] IT-B19: limit status mask 2, voltage low<br>
+  [SKIPPED ]  [STEP 4.13] IT-B19: voltage window around the output, low-current limit 100 mA<br>
+  [SKIPPED ]  [STEP 4.14] IT-B19: poll with the low-current limit<br>
+  [SKIPPED ]  [STEP 4.15] IT-B19: limit status mask 8, current low<br>
+  [SKIPPED ]  [STEP 4.16] IT-B19: mask is exactly current low<br>
+  [SKIPPED ]  [STEP 5] IT-B23: health flag, history, cause and clearing<br>
+  [SKIPPED ]  [STEP 6] IT-B19: high-current limit with the load<br>
+  [SKIPPED ]  [STEP 7] IT-B20: PD and USB-A fault events<br>
+  [SKIPPED ]  [STEP 8] IT-B21: manual recovery, latched fault and clear<br>
+  [SKIPPED ]  [STEP 9] IT-B22: automatic recovery with delay and retry limit<br>
+  [SKIPPED ]  [TEARDOWN 1.1] Load input off<br>
+  [SKIPPED ]  [TEARDOWN 1.2] Disconnect electronic load<br>
+  [PASS    ]  [TEARDOWN 1.3] All outputs off<br>
+  [PASS    ]  [TEARDOWN 1.4] Board limits of the USB-A port<br>
+  [PASS    ]  [TEARDOWN 1.5] Board measurement codes of the USB-A port<br>
+  [SKIPPED ]  [TEARDOWN 1.6] PD port manual recovery<br>
+  [SKIPPED ]  [TEARDOWN 1.7] USB-A port manual recovery<br>
+  [SKIPPED ]  [TEARDOWN 1.8] Clear the PD fault<br>
+  [SKIPPED ]  [TEARDOWN 1.9] Clear the USB-A fault<br>
+  [PASS    ]  [TEARDOWN 1.10] Disconnect PDNode<br>
+<br>
+  FAILURE REASON: Web write: POST /api/set: HTTP 400 invalid value (usba.current_low.1)<br>
+----------------------------------------------------------------------<br>
+<br>
+===== tc_usba_faults_health: RESULT: FAIL =====<br>
+<br>
+<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</section>
+<section>
+<h3>UTFW Test Environment</h3>
+<div class='trace-section'>
+<h4>Test Execution</h4>
+<table class='device-table'>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>Test Result</td><td><span class='result-badge result-fail'>FAIL</span></td></tr>
+<tr><td>Test Duration</td><td>0s</td></tr>
+<tr><td>Started</td><td>2026-12-18 00:10:14</td></tr>
+<tr><td>Finished</td><td>2026-12-18 00:10:14</td></tr>
+<tr><td>Steps</td><td>11 total, 4 passed, 1 failed, 0 accepted, 0 aborted, 6 skipped</td></tr>
+<tr><td>Session ID</td><td>2f888774</td></tr>
+</tbody></table>
+</div>
+<div class='trace-section'>
+<h4>Framework</h4>
+<table class='device-table'>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>Command Line</td><td>.\tc_usba_faults_health.py --hwcfg ..</td></tr>
+<tr><td>Hardware Config</td><td>..\hardware_config.py</td></tr>
+<tr><td>ATS Setup</td><td>DEV</td></tr>
+<tr><td>Log Format</td><td>[%Y-%m-%d %H:%M:%S] [LEVEL] message</td></tr>
+<tr><td>UTFW Version</td><td>4.27.2</td></tr>
+</tbody></table>
+</div>
+<div class='trace-section'>
+<h4>Devices</h4>
+<table class='device-table'>
+<thead><tr><th>Role</th><th>Manufacturer</th><th>Model</th><th>Serial Number</th><th>Firmware</th><th>Address</th></tr></thead><tbody>
+<tr>
+<td>PDU</td>
+<td>DMT-Hardware</td>
+<td>PDNode-Mini</td>
+<td>SN968768</td>
+<td>1.0.2</td>
+<td>192.168.0.24</td>
+</tr>
+</tbody></table>
+</div>
+</section>
+<div class='report-footer'>Generated by UTFW Report Engine &mdash; 2026-12-18 00:10:14</div>
+</main>
+<script>
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  var icon=document.querySelector('.toggle-icon');
+  var isDark=document.body.classList.contains('dark');
+  icon.innerHTML=isDark?'☆':'☾';
+  try{localStorage.setItem('utfw-theme',isDark?'dark':'light')}catch(e){}
+}
+(function(){
+  try{if(localStorage.getItem('utfw-theme')==='dark'){
+    document.body.classList.add('dark');
+    var i=document.querySelector('.toggle-icon');if(i)i.innerHTML='☆';
+  }}catch(e){}
+})();
+</script>
+</body></html>

@@ -25,7 +25,7 @@ The password protection of the web interface does not apply to SNMP.
 
 ## 2. OID tree
 
-```
+```text
 1.3.6.1.2.1.1                       system group (MIB-II)
   .1.0  sysDescr      "<vendor> <product>, firmware <version>"
   .2.0  sysObjectID   1.3.6.1.4.1.<enterprise>.<product>
@@ -36,7 +36,7 @@ The password protection of the web interface does not apply to SNMP.
   .<group>.<item>.<instance>
 ```
 
-`<enterprise>` is `CFG_SNMP_ENTERPRISE_NUMBER` and `<product>` is `CFG_SNMP_PRODUCT_ID` (1) in `CONFIG.h`. `CONFIG.h` is the only place where the two numbers are defined. The sub-trees written as `.1.<group>` in this document start with the product number. The enterprise number 68013 is the IANA private enterprise number of DMT-Hardware ([IANA registry](https://www.iana.org/assignments/enterprise-numbers/)). Firmware before this change used the placeholder 99999. Monitoring set up against those units has to change the OID prefix.
+`<enterprise>` is `CFG_SNMP_ENTERPRISE_NUMBER` and `<product>` is `CFG_SNMP_PRODUCT_ID` (1) in `CONFIG.h`. `CONFIG.h` is the only place where the two numbers are defined. The sub-trees written as `.1.<group>` in this document start with the product number. The enterprise number 68013 is the IANA private enterprise number of DMT-Hardware ([IANA registry](https://www.iana.org/assignments/enterprise-numbers/)). Earlier firmware builds used the placeholder 99999; monitoring set up for units with such a build has to change the OID prefix after the update.
 
 `<group>` and `<item>` are the two bytes of the parameter identifier of the application API. `<instance>` is 0 for single values and the port number (firmware slot number + 1 for `fw.slot_version`) for per-port values.
 
@@ -94,6 +94,8 @@ Values are integers in the unit of the parameter reference (mV, mA, mW, ms, s). 
 
 A value that is not available is never returned as 0. A management station therefore has to accept that an object of a port is missing from a walk while its source does not answer.
 
+Each GetBulk repetition returns the next available object for each column, in request order. Skipped instances do not count toward the repetition limit. For example, when no faults have been recorded, a walk can pass the whole range of fault timestamps in one repetition. The agent can shorten the response at a binding boundary to stay within 484 bytes.
+
 A Set request with several variables is applied variable by variable. It is not rolled back when a later variable is rejected. The error index names the rejected variable.
 
 ## 6. Why there is no SMIv2 module file
@@ -102,7 +104,7 @@ Per-port objects are addressed as `<group>.<item>.<port>`, without the table and
 
 ## 7. Examples (net-snmp)
 
-```
+```bash
 snmpget  -v2c -c public  <ip> 1.3.6.1.4.1.68013.1.2.1.0          # in.voltage in mV
 snmpwalk -v2c -c public  <ip> 1.3.6.1.4.1.68013.1.3               # all PD port objects
 snmpset  -v2c -c private <ip> 1.3.6.1.4.1.68013.1.3.2.2 i 0       # pd.enable.2 = 0

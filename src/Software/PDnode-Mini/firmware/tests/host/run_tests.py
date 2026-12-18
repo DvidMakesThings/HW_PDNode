@@ -48,7 +48,7 @@ TESTS = {
                                "bsp/bsp_can_timing.c", "services/fault_recovery/fault_recovery.c"], []),
     "nvm":   ("test_nvm.c",   ["services/settings/settings.c", "drivers/mpq4242/mpq4242_pdo.c", "services/settings/nvm_store.c",
                                "services/calibration/calibration.c", "services/identity/identity.c",
-                               "services/auth/auth.c", "services/auth/sha256.c"], []),
+                               "services/auth/auth.c", "services/auth/sha256.c", "drivers/pac1720/pac1720_conv.c"], []),
     "fw":    ("test_fw.c",    ["services/fw_update/fw_update.c", "services/fw_update/fw_store.c",
                                "services/fw_update/fw_install.c", "services/fw_update/fw_boot.c"], ["-include", str(HERE / "hostmem.h")]),
     "can":   ("test_can.c",   ["services/param/param.c"], []),
@@ -56,6 +56,9 @@ TESTS = {
     "snmp":  ("test_snmp.c",  ["services/param/param.c"], []),
     "http":  ("test_http.c",  ["services/param/param.c", "services/auth/auth.c", "services/auth/sha256.c",
                                "services/settings/nvm_store.c", "services/measurement_log/measurement_store.c"], []),
+    "phy":   ("test_phy.c",   [], []),
+    "eth_buffers": ("test_eth_buffers.c", [], []),
+    "pd_profile": ("test_pd_profile.c", ["drivers/mpq4242/mpq4242_pdo.c"], []),
 }
 
 

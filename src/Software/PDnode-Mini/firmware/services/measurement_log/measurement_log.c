@@ -186,7 +186,7 @@ static void logger_task(void *argument)
 }
 
 /**
- * @brief  Allocate the worker and queue from the existing FreeRTOS heap.
+ * @brief  Allocate the logger task and its queue from the FreeRTOS heap.
  * @param  None
  * @return true on success.
  */

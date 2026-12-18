@@ -1,6 +1,7 @@
 /**
  * @file    measurement_log.h
- * @brief   Background persistence fed exclusively by the central power task.
+ * @brief   Measurement logger: writes the samples the power task queues into
+ *          the flash rings and reads history pages for the web server.
  */
 #ifndef MEASUREMENT_LOG_H
 #define MEASUREMENT_LOG_H
@@ -8,7 +9,7 @@
 
 #define MEAS_PAGE_RECORDS 64U
 
-/** Bounded history page. Allocate outside static SRAM (HTTP uses the RTOS heap). */
+/** History page of up to MEAS_PAGE_RECORDS records. Allocate outside static SRAM (HTTP uses the RTOS heap). */
 typedef struct
 {
   uint64_t next;
@@ -23,21 +24,24 @@ typedef struct
 } meas_page_t;
 
 /**
- * @brief  Create the bounded sample queue and low-priority worker after settings load.
+ * @brief  Create the sample queue (CFG_MEAS_QUEUE_DEPTH samples) and the
+ *         low-priority logger task after the settings are loaded.
  * @param  None
  * @return true when resources were allocated; failures are reported in syslog.
  */
 bool measurement_log_start(void);
 
 /**
- * @brief  Queue one sample each second after central acquisition, without flash I/O.
+ * @brief  Queue one sample per second from the cached measurements of the
+ *         power task; no flash access.
  * @param  None
  * @return None
  */
 void measurement_log_capture(void);
 
 /**
- * @brief  Copy a bounded page, releasing all locks before network transmission.
+ * @brief  Copy one history page; all locks are released before the caller
+ *         sends it.
  * @param  channel  Zero-based channel.
  * @param  cursor   Zero begins a snapshot, otherwise a returned next cursor.
  * @param  end      Zero follows the current tail, otherwise a fixed snapshot end.

@@ -370,6 +370,22 @@ def main() -> int:
     failures += check("getnext passes over values that are not available",
                       r["err"] == 0 and r["vbs"][0][0] == device + (6, 1, 0), r)
 
+    # All four pd.measured_current instances are unavailable. A short bulk
+    # page must still reach the next readable object, just like GetNext.
+    before_gap = device + (3, 5, 4)
+    next_binding = r["vbs"]
+    r = ask(agent, request(1, "public", PDU_GETBULK, 9, [(before_gap, None)], field2=1))
+    failures += check("getbulk crosses an unavailable range in one repetition",
+                      r["err"] == 0 and r["vbs"] == next_binding, r)
+
+    last = device + (8, 3, 0)
+    r = ask(agent, request(1, "public", PDU_GETBULK, 10,
+                           [(before_gap, None), (device + (7, 2, 0), None)], field2=2))
+    failures += check("getbulk preserves column order across gaps and end of MIB",
+                      r["err"] == 0 and [v[0] for v in r["vbs"]] ==
+                      [device + (6, 1, 0), last, device + (7, 2, 0), last] and
+                      r["vbs"][-1][2] == "endOfMibView", r)
+
     # The agent switched off: no answer, not even with the right community.
     r = ask(agent, request(1, "private", PDU_SET, 9, [(device + (8, 3, 0), encode_integer(0))]))
     failures += check("agent switched off by set", r["err"] == 0, r)

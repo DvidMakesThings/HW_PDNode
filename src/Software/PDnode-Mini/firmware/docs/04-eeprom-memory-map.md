@@ -185,7 +185,7 @@ When the firmware loads a record, it replaces values that are still the default 
 
 A port that follows a profile without a name uses its own table.
 
-The USB-A sampling defaults are the power-on values of the PAC1720. The warning limit defaults are those of a USB 2.0 port (5 V +/-10 %, up to 0.7 A). The names and profiles of the PD ports 5 to 8 are stored but not used on this hardware, which has four PD ports.
+The USB-A sampling defaults are the power-on values of the PAC1720. The warning limits default to 5 V +/-10 % and -0.05 through 0.70 A. On load a negative upper threshold is restored to 0.70 A and one above 0.80 A is capped. A lower threshold below -0.05 A or at or above the upper threshold is restored to -0.05 A. The names and profiles of the PD ports 5 to 8 are stored but not used on this hardware, which has four PD ports.
 
 The parameter registry enforces the ranges when a value is written. When a loaded record holds a coefficient outside its range, the firmware replaces it by gain 1, offset 0.
 

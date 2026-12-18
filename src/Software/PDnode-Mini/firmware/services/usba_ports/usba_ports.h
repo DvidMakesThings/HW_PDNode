@@ -122,9 +122,8 @@ bool usba_ports_fault_clear(uint8_t port);
 
 /**
  * @brief  Build the PAC1720 channel configuration of a port from the
- *         settings. The current limits are converted for the uncorrected
- *         reading the monitor compares with: they are lowered by
- *         CFG_PAC_CURRENT_OFFSET_MA and kept inside the limit register range.
+ *         settings. Current limits stay in reported mA until the power
+ *         task converts its private copy for the monitor registers.
  * @param  settings  Configuration to read.
  * @param  port      Port number 1..usba_ports_count().
  * @param  config    Receives the channel configuration.

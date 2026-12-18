@@ -53,6 +53,9 @@ def main():
             rows.append([1, second, voltage, current, power])
         records.append(rows)
     writes = []
+    batches = []
+    reads = []
+    history_single = []
     history_down = [False]
     flaky_csv = set()
 
@@ -68,18 +71,30 @@ def main():
         if url.path == "/api/meta":
             request_route.fulfill(json=[])
         elif url.path == "/api/params":
+            reads.append(url.query)
             request_route.fulfill(json=params)
         elif url.path == "/api/set":
             writes.append(request.post_data)
             if "sys.clear_meas_history=1" in (request.post_data or ""):
                 params["sys.meas_clearing"] = 1
             request_route.fulfill(json={"ok": True})
-        elif url.path in ["/api/history", "/api/history.csv"] and history_down[0]:
+        elif url.path in ["/api/history", "/api/history.csv", "/api/history/batch"] and history_down[0]:
             request_route.abort()
         elif url.path == "/api/history.csv" and "on" in flaky_csv and request.url not in flaky_csv:
             flaky_csv.add(request.url)
             request_route.abort("connectionreset")
+        elif url.path == "/api/history/batch":
+            batches.append(request.url)
+            channels = []
+            for pair in query["c"][0].split(","):
+                channel, cursor = (int(value) for value in pair.split(":"))
+                offset = max(0, cursor - 1000)
+                rows = records[channel][offset:offset + 64]
+                channels.append({"c": channel, "next": 1000 + offset + len(rows), "end": 1300, "gaps": 0,
+                                 "records": rows})
+            request_route.fulfill(json={"ch": channels, "boot": 1, "now": 600, "dropped": 0, "errors": 0})
         elif url.path in ["/api/history", "/api/history.csv"]:
+            history_single.append(request.url)
             channel = int(query.get("channel", [0])[0])
             cursor = int(query.get("cursor", [0])[0])
             offset = max(0, cursor - 1000)
@@ -119,6 +134,14 @@ def main():
         assert page.get_by_text("not measured on this hardware revision").count() == 0
         assert page.get_by_text("axis").count() == 0
         print("PASS six port graphs, PD current/power not shown while not measured, measured/negotiated values")
+        assert not history_single, history_single
+        assert len(batches) == 5 and all(url.split("c=")[1].count(":") == 7 for url in batches), batches
+        print("PASS graphs read all channels with one request per batch; five minutes need five batches")
+        reads_before, batches_before = len(reads), len(batches)
+        page.wait_for_timeout(3000)
+        assert len(reads) - reads_before >= 4, len(reads) - reads_before
+        assert 1 <= len(batches) - batches_before <= 4, len(batches) - batches_before
+        print("PASS values refresh twice a second, the graphs at most once a second with one request")
         sidebar = page.locator("#sidebar")
         assert page.locator("main").get_by_text("Supply input", exact=True).count() == 0
         assert sidebar.locator("#sInV").inner_text() != "-" and sidebar.locator("#sInS").inner_text() == "normal"
@@ -180,6 +203,7 @@ def main():
         print("PASS PD graphs show the total current of the unit in red and no port current; USB-A graphs unchanged")
         print("PASS voltage and current curves render on independent axes")
         page.locator("#dpd1S").click()
+        assert not page.evaluate("byId('dpd1S').classList.contains('on')")
         page.wait_for_function("!busy")
         assert any("pd.enable.1=0" in write for write in writes)
         print("PASS existing output switch still sends its original control command")

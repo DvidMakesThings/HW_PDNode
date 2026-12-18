@@ -12,6 +12,7 @@
 #include "health.h"
 #include "ksz8081.h"
 #include "mx_hal_def.h"
+#include "syslog.h"
 #include "FreeRTOS.h"
 #include "semphr.h"
 
@@ -69,11 +70,24 @@ static mx_phy_interface_t s_interface =
 static StaticSemaphore_t s_mdio_mutex_storage;
 static SemaphoreHandle_t s_mdio_mutex;
 
-/** Last link state read from the PHY. Written by the link monitor thread,
- *  read by status reporting; single-word fields, no lock needed. */
+/** Link state handed to the Ethernet interface (after the debounce of a link
+ *  loss). Written by the link monitor thread, read by status reporting;
+ *  single-word fields, no lock needed. */
 static volatile bool     s_link_up;
 static volatile bool     s_full_duplex;
 static volatile uint32_t s_speed_mbps;
+
+/** Link mode handed to the Ethernet interface at the last call. Only the link
+ *  monitor thread uses the members below. */
+static mx_phy_link_mode_t s_reported;
+/** true while the PHY reports the link down but the loss is not confirmed. */
+static bool     s_loss_pending;
+/** bsp_millis() when the PHY first reported the pending loss. */
+static uint32_t s_loss_since_ms;
+/** Interruptions ignored since the last log entry about them. */
+static uint32_t s_ignored;
+/** bsp_millis() of the last log entry about ignored interruptions; 0 = none yet. */
+static uint32_t s_ignored_log_ms;
 
 /**
  * @brief  MDIO read through the ETH1 station management interface.
@@ -122,34 +136,82 @@ static bool phy1_mdio_write(void *context, uint8_t phy_addr, uint8_t reg, uint16
 }
 
 /**
- * @brief  Report the current link mode to the Ethernet interface and mirror
- *         it on the link LED.
+ * @brief  Report the link mode to the Ethernet interface and mirror it on the
+ *         link LED. Called by the link monitor thread every
+ *         MX_LWIP_LINK_MONITOR_PERIOD_MS (100 ms).
+ *
+ * A link that comes up, or changes speed or duplex mode, is reported at once.
+ * A loss is reported only when the PHY has read "down" for
+ * CFG_ETH_LINK_LOSS_CONFIRM_MS; until then the previous mode is reported.
+ * Every reported loss makes the stack drop outgoing frames and, when the link
+ * returns, restart its mDNS announcement. Contact bounce while a cable is
+ * plugged in or a single failed MDIO read would otherwise turn into several
+ * losses in a row. An ignored interruption is logged, at most once per
+ * CFG_ETH_LINK_LOG_INTERVAL_MS.
+ *
  * @param  p_link_mode  Receives the link mode.
  * @return None
  */
 static void phy1_get_link_mode(mx_phy_link_mode_t *p_link_mode)
 {
   ksz8081_link_t link;
+  mx_phy_link_mode_t current;
+  uint32_t now = bsp_millis();
   bool answered;
 
   if (p_link_mode == NULL)
   {
     return;
   }
-  MX_PHY_LINK_MODE_CLEAR(p_link_mode);
+  MX_PHY_LINK_MODE_CLEAR(&current);
 
   answered = (ksz8081_get_link(&s_phy, &link) == KSZ8081_OK);
   health_set(HEALTH_PHY, !answered);
   if (answered && link.link_up)
   {
-    p_link_mode->status = MX_PHY_LINK_UP;
-    p_link_mode->speed  = (link.speed == KSZ8081_SPEED_100) ? MX_PHY_LINK_SPEED_100 : MX_PHY_LINK_SPEED_10;
-    p_link_mode->duplex = link.full_duplex ? MX_PHY_LINK_FULL_DUPLEX : MX_PHY_LINK_HALF_DUPLEX;
+    current.status = MX_PHY_LINK_UP;
+    current.speed  = (link.speed == KSZ8081_SPEED_100) ? MX_PHY_LINK_SPEED_100 : MX_PHY_LINK_SPEED_10;
+    current.duplex = link.full_duplex ? MX_PHY_LINK_FULL_DUPLEX : MX_PHY_LINK_HALF_DUPLEX;
   }
 
-  s_link_up     = (p_link_mode->status == MX_PHY_LINK_UP);
-  s_full_duplex = (p_link_mode->duplex == MX_PHY_LINK_FULL_DUPLEX);
-  s_speed_mbps  = (uint32_t)p_link_mode->speed;
+  if (current.status == MX_PHY_LINK_UP)
+  {
+    if (s_loss_pending)
+    {
+      s_loss_pending = false;
+      s_ignored++;
+      if ((s_ignored_log_ms == 0U) || ((now - s_ignored_log_ms) >= CFG_ETH_LINK_LOG_INTERVAL_MS))
+      {
+        syslog_write(SYSLOG_WARNING, "NET: %lu link interruption(s) shorter than %u ms ignored",
+                     (unsigned long)s_ignored, (unsigned)CFG_ETH_LINK_LOSS_CONFIRM_MS);
+        s_ignored = 0U;
+        s_ignored_log_ms = now | 1U;
+      }
+    }
+    s_reported = current;
+  }
+  else if (s_reported.status == MX_PHY_LINK_UP)
+  {
+    if (!s_loss_pending)
+    {
+      s_loss_pending = true;
+      s_loss_since_ms = now;
+    }
+    if ((now - s_loss_since_ms) >= CFG_ETH_LINK_LOSS_CONFIRM_MS)
+    {
+      s_loss_pending = false;
+      s_reported = current;
+    }
+  }
+  else
+  {
+    /* Down, and already reported as down. */
+  }
+
+  *p_link_mode  = s_reported;
+  s_link_up     = (s_reported.status == MX_PHY_LINK_UP);
+  s_full_duplex = (s_reported.duplex == MX_PHY_LINK_FULL_DUPLEX);
+  s_speed_mbps  = (uint32_t)s_reported.speed;
   bsp_gpio_set(BSP_SIG_PHY_LINK_LED, s_link_up);
 }
 
@@ -178,6 +240,8 @@ mx_phy_status_t mx_phy1_init(void)
   s_link_up = false;
   s_full_duplex = false;
   s_speed_mbps = 0U;
+  MX_PHY_LINK_MODE_CLEAR(&s_reported);
+  s_loss_pending = false;
   bsp_gpio_set(BSP_SIG_PHY_LINK_LED, false);
 
   if (s_mdio_mutex == NULL)
@@ -198,6 +262,8 @@ mx_phy_status_t mx_phy1_deinit(void)
 {
   bsp_gpio_set(BSP_SIG_PHY_LINK_LED, false);
   s_link_up = false;
+  MX_PHY_LINK_MODE_CLEAR(&s_reported);
+  s_loss_pending = false;
   return (ksz8081_set_power_down(&s_phy, true) == KSZ8081_OK) ? MX_PHY_STATUS_OK : MX_PHY_STATUS_ERROR;
 }
 

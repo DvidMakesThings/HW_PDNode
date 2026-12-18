@@ -2,8 +2,7 @@
  * @file    usb_role.c
  * @brief   USB service: USBX bring-up and role management.
  *
- * What STM32CubeMX2 generates and what is done here
- * -------------------------------------------------
+ * What STM32CubeMX2 generates and what is done here:
  *  - mx_usb_drd_fs.c initialises the controller once as device (PCD) and once
  *    as host (HCD). Its interrupt handler calls the PCD and the HCD handler
  *    on every interrupt. Only one of them may act on the controller, so the

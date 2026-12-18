@@ -26,7 +26,7 @@ typedef struct
   uint32_t valid;
 } meas_values_t;
 
-/** Decoded persistent record, with an explicit boot-relative timestamp. */
+/** Decoded record; its time is the boot ID and the uptime in that boot. */
 typedef struct
 {
   uint32_t boot;

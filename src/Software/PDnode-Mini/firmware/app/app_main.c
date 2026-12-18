@@ -22,8 +22,9 @@
  * reports the free stack of each task; the power, CAN, USB and network tasks
  * are supervised in addition.
  *
- * The existing tasks are allocated statically. The measurement writer and
- * its bounded queue use the existing RTOS heap (see RAM budget). The supervisor and power tasks are
+ * All tasks except measure-log are allocated statically. The measure-log
+ * task and its 64-sample queue are allocated from the FreeRTOS heap (see
+ * RAM budget). The supervisor and power tasks are
  * created before the scheduler starts; the power task creates the others
  * after the stored settings were loaded, because they depend on them.
  */
@@ -166,14 +167,14 @@ static void supervisor_task(void *argument)
 }
 
 /**
- * @brief  Network task: bring up LwIP and Ethernet, then report link and
- *         address changes.
+ * @brief  Network task: bring up LwIP and Ethernet, then report address
+ *         changes. Link changes are logged by the network service when they
+ *         happen (services/net/net.c).
  * @param  argument  Not used.
  * @return None
  */
 static void net_task(void *argument)
 {
-  bool link = false;
   bool address = false;
 
   (void)argument;
@@ -186,19 +187,6 @@ static void net_task(void *argument)
 
     health_task_alive();
     net_get_status(&status);
-    if (status.link_up != link)
-    {
-      link = status.link_up;
-      if (link)
-      {
-        syslog_write(SYSLOG_INFO, "NET: link up, %u Mbit/s %s duplex", (unsigned)status.speed_mbps,
-                     status.full_duplex ? "full" : "half");
-      }
-      else
-      {
-        syslog_write(SYSLOG_WARNING, "NET: link down");
-      }
-    }
     if (status.has_address != address)
     {
       address = status.has_address;

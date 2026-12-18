@@ -1,6 +1,6 @@
 # PDNode-Mini - Firmware architecture
 
-Applies to firmware 1.0.0 for hardware revision 1.0.0 (STM32C5A3VGT6).
+Applies to firmware 1.0.2 for hardware revision 1.0.0 (STM32C5A3VGT6).
 
 ## 1. Two parts: generated foundation and application
 
@@ -15,13 +15,15 @@ The application is attached to the generated project at two points only:
 1. `PDnode-Mini_cmake/CMakeLists.txt` includes `../firmware/cmake/firmware.cmake` directly after `enable_language(C CXX ASM)`.
 2. The generated `main.c` calls `app_main()` after the generated initialisation.
 
-`firmware/cmake/firmware.cmake` adds the application sources and include paths to the generated target and embeds the web page. It also corrects the link order of the C library for the thread-safe libc pack and creates the update image after each build. `firmware/cmake/mx2_export_fixes.cmake` holds two corrections of the generated export (FileX path, USBX host/device switches). Each one states its evidence and does nothing once the defect is gone.
+`firmware/cmake/firmware.cmake` adds the application sources and include paths to the generated target and embeds the web page. It also corrects the link order of the C library for the thread-safe libc pack and creates the update image after each build. `firmware/cmake/mx2_export_fixes.cmake` holds the corrections to the generated export.
+
+For ST LwIP 2.5.1, the build copies `eth_interface_freertos.c` into the build directory and replaces the transmit and receive callbacks with `port/eth_buffers.h`. Both images use the corrected copy. The worker holds one reference per queued frame and copies chained or volatile payloads before the caller can reuse them. The 1528-byte RX descriptor holds a complete standard Ethernet frame. If the stack rejects it, the callback frees the frame and lets HAL refill the descriptor. Review these assumptions when changing the Ethernet pack or DMA buffer size.
 
 The application takes the peripheral settings (bit timing, bus speed, clock, interrupt priorities, middleware options) from the generated code and does not duplicate them. The one exception is the CAN bit timing: when a bit rate is stored in the configuration, `bsp/bsp_can_timing.c` calculates the timing from the kernel clock of the FDCAN at the start. Without a stored rate, the generated timing is used (see Hardware drivers, CAN bit rates).
 
 ## 2. Layers
 
-```
+```text
 firmware/
 |-- app/          start-up sequence, RTOS tasks of the application
 |-- boot/         bootloader: start-up, hardware it uses, start of an image
@@ -64,9 +66,9 @@ A layer only calls the layers below it:
 | `pd_ports` | USB-C PD ports: enable outputs, start-up state, MPQ4242 status and advertised objects, stored power profiles and protection settings and their upkeep, fault recovery, VBUS measurement |
 | `usba_ports` | Rear USB-A ports: enable, start-up state, fault and fault recovery, PAC1720 configuration, measurement and limits |
 | `power_mon` | Supply voltage and current, CAN supply current, management VBUS, analog multiplexer |
-| `measurement_log` | Once-per-second copies of central acquisition caches, queued background writes into seven independent flash rings, bounded history reads and CSV conversion |
+| `measurement_log` | Once per second, a copy of the cached measurements of the power task into a queue; a separate task writes the queue into seven flash rings; history pages and CSV conversion for the web server |
 | `can_bus` | CAN connector supply, termination, device detection, connector indicator, bit rates, error state and bus-off recovery |
-| `net` | LwIP and Ethernet bring-up, address settings, mDNS, link state |
+| `net` | LwIP and Ethernet bring-up, address settings, mDNS, link state; link changes logged when they happen, TCP retransmissions resumed when the link returns |
 | `usb` | USB role switching, CDC ACM transport, memory stick |
 | `fw_update` | Firmware reception, image store, installation request (`fw_install`); validation and installation functions of the bootloader (`fw_boot`) |
 
@@ -80,7 +82,7 @@ A value has one of two origins, and the parameter name says which: measured by t
 
 ## 4. FreeRTOS tasks
 
-The original application tasks, stacks, mutexes and queues remain statically allocated. The measurement logger's 640-word stack, task control block, mutex and 64-sample queue use the existing FreeRTOS heap because static SRAM is almost fully reserved. Priorities and stack sizes are in `CONFIG.h`, section B1. No existing heap, pool or stack was reduced.
+The application tasks and their stacks, mutexes and queues are allocated statically, except for the measurement logger: its 640-word stack, task control block, mutex and 64-sample queue are taken from the FreeRTOS heap, because almost all static SRAM is reserved. Priorities and stack sizes are in `CONFIG.h`, section B1.
 
 | Task | Priority | Stack (words) | Function |
 |---|---:|---:|---|
@@ -88,7 +90,7 @@ The original application tasks, stacks, mutexes and queues remain statically all
 | power | 10 | 640 | Start-up of the power hardware, then every 250 ms: supply, PD ports, USB-A ports, configuration storage, firmware installation |
 | can | 9 | 640 | CAN protocol, status broadcast, CAN supervision |
 | usb | 8 | 1024 | USBX start, role switching, memory stick. Period 50 ms |
-| net | 7 | 768 | LwIP and Ethernet start, link supervision |
+| net | 7 | 768 | LwIP and Ethernet start, address supervision |
 | http | 6 | 1536 | Web interface, JSON API, Prometheus endpoint |
 | snmp | 6 | 1024 | SNMP agent |
 | cli | 5 | 1024 | Command line on USB CDC |
@@ -124,7 +126,7 @@ The MCU flash holds three images built from this source tree: bootloader, applic
 
 The MCP23017 keeps its outputs while the MCU restarts, so PD ports that were on stay on across a firmware restart.
 
-The power task starts the measurement logger after the other application tasks. After each central acquisition pass, `measurement_log_capture()` copies the cached measured values when the one-second deadline has elapsed. It performs no flash operations and no independent hardware polling. The writer operates even with every management interface disconnected. See [Measurement logging](19-measurement-logging.md) for scheduling, power-loss recovery and memory accounting.
+The power task starts the measurement logger after the other application tasks. After each measurement cycle of the power task, `measurement_log_capture()` copies the cached measured values once a second has passed since the last copy. It does not access the flash or the hardware. Logging does not depend on a connected management interface. See [Measurement logging](19-measurement-logging.md) for scheduling, power-loss recovery and memory accounting.
 
 Defaults of a new or factory-reset unit: PD ports enabled with the factory configuration of the controllers (45 W), USB-A outputs off, CAN supply off, CAN termination on, DHCP on.
 
@@ -152,6 +154,6 @@ The values are the contract the controller reports, not measurements.
 
 Values in part C carry a source tag: schematic, datasheet, generated code, measured during bring-up, or "no local datasheet copy available".
 
-## 7. What is not implemented
+## 7. Limits and verification state
 
-See `README.md` in this folder for the list of specification items that are not implemented and of everything that has not been verified on hardware.
+The sections "Limits" and "Not verified" of [README.md](README.md) list the specification items that cannot be met and everything that has not been verified on hardware.

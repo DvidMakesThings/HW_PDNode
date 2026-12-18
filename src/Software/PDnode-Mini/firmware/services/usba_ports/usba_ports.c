@@ -153,6 +153,14 @@ static void monitor_recover(void)
 }
 
 /**
+ * @brief  Convert a reported current limit to a PAC1720 reading.
+ * @param  limit_ma  User limit in mA.
+ * @param  range     Sense range code.
+ * @return Raw threshold in mA, clipped to the selected range.
+ */
+static int32_t raw_current_limit(int32_t limit_ma, uint8_t range);
+
+/**
  * @brief  Write the stored monitor configuration of one port to the PAC1720
  *         when that was requested.
  * @param  index  Port index 0..CFG_USBA_PORT_COUNT-1.
@@ -167,6 +175,9 @@ static void config_step(uint8_t index)
 
   (void)xSemaphoreTake(s_mutex, portMAX_DELAY);
   dirty = s_config_dirty[index];
+  /* Consume this request before the transfer. An edit during I2C must
+     remain pending for the next poll. */
+  s_config_dirty[index] = false;
   (void)xSemaphoreGive(s_mutex);
   if (!dirty)
   {
@@ -177,16 +188,22 @@ static void config_step(uint8_t index)
   (void)usba_ports_config_from_settings(settings, (uint8_t)(index + 1U), &config);
   settings_unlock(false);
 
+  /* Only this private copy uses the sensor's uncorrected current. */
+  config.current_high_ma = (int16_t)raw_current_limit(config.current_high_ma, config.current_range);
+  config.current_low_ma = (int16_t)raw_current_limit(config.current_low_ma, config.current_range);
   ok = pac1720_configure(index, CFG_PAC_SHUNT_UOHM, &config);
 
   (void)xSemaphoreTake(s_mutex, portMAX_DELAY);
   if (ok)
   {
-    s_config_dirty[index] = false;
     s_sense_config[index] = (uint8_t)((config.current_sample_time << 4) | (config.current_averaging << 2) |
                                       config.current_range);
   }
-  s_ports[index].config_applied = ok;
+  else
+  {
+    s_config_dirty[index] = true;
+  }
+  s_ports[index].config_applied = !s_config_dirty[index];
   (void)xSemaphoreGive(s_mutex);
 
   if (!ok && !s_config_failed[index])
@@ -618,8 +635,7 @@ static int32_t raw_current_limit(int32_t limit_ma, uint8_t range)
 
 /**
  * @brief  Build the PAC1720 channel configuration of a port from the
- *         settings. The current limits are converted for the uncorrected
- *         reading the monitor compares with, see raw_current_limit().
+ *         settings. Keep current limits in reported mA for parameter edits.
  * @param  settings  Configuration to read.
  * @param  port      Port number 1..usba_ports_count().
  * @param  config    Receives the channel configuration.
@@ -643,8 +659,8 @@ bool usba_ports_config_from_settings(const settings_t *settings, uint8_t port, p
   config->alert_current = (settings->usba_alert_enable[index] & 0x02U) != 0U;
   config->voltage_high_mv = settings->usba_voltage_high_mv[index];
   config->voltage_low_mv = settings->usba_voltage_low_mv[index];
-  config->current_high_ma = (int16_t)raw_current_limit(settings->usba_current_high_ma[index], config->current_range);
-  config->current_low_ma = (int16_t)raw_current_limit(settings->usba_current_low_ma[index], config->current_range);
+  config->current_high_ma = settings->usba_current_high_ma[index];
+  config->current_low_ma = settings->usba_current_low_ma[index];
   return true;
 }
 
@@ -662,6 +678,7 @@ bool usba_ports_apply_config(uint8_t port)
   }
   (void)xSemaphoreTake(s_mutex, portMAX_DELAY);
   s_config_dirty[port - 1U] = true;
+  s_ports[port - 1U].config_applied = false;
   (void)xSemaphoreGive(s_mutex);
   return true;
 }

@@ -45,7 +45,7 @@ Parameter names, units and ranges: [parameter-reference.md](parameter-reference.
 
 ### Parameter line
 
-```
+```text
 <name>[.<instance>]      = <value> <unit>[  [rw]]
 ```
 
@@ -82,7 +82,7 @@ The name is padded to 24 characters. `[rw]` marks a writable parameter. Other fo
 
 ## 4. Example session
 
-```
+```text
 > get in.voltage
 in.voltage               = 18012 mV
 > get pd.measured_current.1
@@ -104,7 +104,7 @@ Send one command per line and read until the next prompt `> `. The echo of the c
 
 ## 6. Recovery of the web interface password
 
-A factory reset keeps the password and the protection state (see [11-web-ui.md](11-web-ui.md), section 8). When the password is lost, access is restored on the command line:
+A factory reset keeps the password and the protection state (see [11-web-ui.md](11-web-ui.md), section 9). When the password is lost, access is restored on the command line:
 
 | Step | Command | Result |
 |---|---|---|
@@ -114,7 +114,3 @@ A factory reset keeps the password and the protection state (see [11-web-ui.md](
 | 4 | `auth on` | The protection is on again with the new password |
 
 Step 2 is only needed when the web interface is to be used before a new password is set. All sessions end when the password or the protection state changes.
-
-## 7. Not implemented
-
-Nothing of the specification is left out in this protocol. The commands of the test firmware are not part of it; see [Hardware test firmware](18-test-firmware.md).

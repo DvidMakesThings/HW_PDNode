@@ -49,6 +49,18 @@ struct timeval
 #define SO_RCVTIMEO  1  /**< Socket option: receive timeout. */
 #define SO_SNDTIMEO  2  /**< Socket option: send timeout. */
 #define SHUT_WR      1  /**< Shutdown direction: sending. */
+#define IPPROTO_TCP  6  /**< Option level of the TCP options. */
+#define TCP_NODELAY  1  /**< TCP option: send without waiting to coalesce data. */
+
+/** Socket set of lwip_select(); the tests use socket numbers below 64. */
+typedef struct
+{
+  uint64_t bits; /**< One bit per socket number. */
+} fd_set;
+
+#define FD_ZERO(p)    ((p)->bits = 0U)                                      /**< Empty a socket set. */
+#define FD_SET(n, p)  ((p)->bits |= (UINT64_C(1) << (unsigned)(n)))         /**< Add a socket to a set. */
+#define FD_ISSET(n, p) ((((p)->bits) >> (unsigned)(n)) & UINT64_C(1))       /**< Test a socket of a set. */
 
 /** As in the generated lwipopts.h: SO_RCVTIMEO and SO_SNDTIMEO take an int in ms. */
 #define LWIP_SO_SNDRCVTIMEO_NONSTANDARD 1
@@ -144,6 +156,17 @@ int lwip_recv(int s, void *b, size_t l, int f);
  * @return Number of bytes sent, -1 on failure.
  */
 int lwip_send(int s, const void *b, size_t l, int f);
+
+/**
+ * @brief  Wait until one of the given sockets can be read.
+ * @param  n  Highest socket number plus one.
+ * @param  r  Sockets to watch for reading; receives the readable ones.
+ * @param  w  Sockets to watch for writing; may be NULL.
+ * @param  e  Sockets to watch for exceptions; may be NULL.
+ * @param  t  Longest wait; NULL waits without limit.
+ * @return Number of ready sockets, 0 on timeout, -1 on failure.
+ */
+int lwip_select(int n, fd_set *r, fd_set *w, fd_set *e, struct timeval *t);
 
 /**
  * @brief  Receive a datagram.

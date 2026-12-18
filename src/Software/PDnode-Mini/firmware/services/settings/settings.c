@@ -14,6 +14,7 @@
 #include "health.h"
 #include "mpq4242.h"
 #include "nvm_store.h"
+#include "pac1720.h"
 #include "syslog.h"
 #include "FreeRTOS.h"
 #include "semphr.h"
@@ -46,6 +47,8 @@ static settings_t s_shadow;
 static settings_t s_settings;
 /** true while the RAM copy differs from the EEPROM. */
 static volatile bool s_dirty;
+/** A snapshot is being written and checked, including the health result. */
+static volatile bool s_saving;
 /** Time of the last change, for the save delay. */
 static uint32_t s_dirty_since_ms;
 /** true = write at the next settings_process() regardless of the delay. */
@@ -255,6 +258,28 @@ static void update_earlier_defaults(settings_t *settings)
       settings->usba_current_high_ma[i] = CFG_USBA_CURRENT_HIGH_DEFAULT_MA;
       settings->usba_current_low_ma[i] = CFG_USBA_CURRENT_LOW_DEFAULT_MA;
     }
+    /* Earlier firmware repeatedly subtracted the sensor offset during
+       edits. Repair invalid thresholds independently of the other port. */
+    if (settings->usba_current_high_ma[i] < 0)
+    {
+      settings->usba_current_high_ma[i] = CFG_USBA_CURRENT_HIGH_DEFAULT_MA;
+    }
+    if (settings->usba_current_high_ma[i] > CFG_USBA_CURRENT_MAX_MA)
+    {
+      settings->usba_current_high_ma[i] = CFG_USBA_CURRENT_MAX_MA;
+    }
+    if ((settings->usba_current_low_ma[i] < CFG_USBA_CURRENT_LOW_DEFAULT_MA) ||
+        (settings->usba_current_low_ma[i] >= settings->usba_current_high_ma[i]))
+    {
+      settings->usba_current_low_ma[i] = CFG_USBA_CURRENT_LOW_DEFAULT_MA;
+    }
+    if ((settings->usba_current_range[i] > PAC1720_CURRENT_RANGE_MAX) ||
+        (settings->usba_current_high_ma[i] > pac1720_current_limit_ma(127, settings->usba_current_range[i],
+                                                                      CFG_PAC_SHUNT_UOHM) + 1) ||
+        ((settings->usba_current_range[i] == 0U) && (settings->usba_current_high_ma[i] == 0)))
+    {
+      settings->usba_current_range[i] = CFG_USBA_CURRENT_RANGE_DEFAULT;
+    }
   }
   for (size_t i = 0U; i < CFG_PD_LIBRARY_COUNT; i++)
   {
@@ -462,6 +487,7 @@ void settings_process(void)
   {
     return;
   }
+  s_saving = true;
   s_dirty = false;
   s_save_now = false;
 
@@ -474,6 +500,7 @@ void settings_process(void)
     health_set_detail(HEALTH_SETTINGS, "settings could not be written to the EEPROM");
   }
   health_set(HEALTH_SETTINGS, !ok);
+  s_saving = false;
   if (ok)
   {
     syslog_write(SYSLOG_INFO, "configuration stored (seq %lu)", (unsigned long)s_store.sequence);
@@ -491,5 +518,5 @@ void settings_process(void)
  */
 bool settings_pending(void)
 {
-  return s_dirty;
+  return s_dirty || s_saving;
 }

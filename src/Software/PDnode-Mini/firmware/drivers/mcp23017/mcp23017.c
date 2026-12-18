@@ -22,6 +22,10 @@
 #define REG_OLATB   0x15U  /**< Output latch port B. */
 /** @} */
 
+/** Reset leaves all pins as inputs. Latch writes cannot select the analog
+ *  multiplexer until both direction registers have been programmed. */
+static bool s_configured;
+
 /**
  * @brief  Write one register.
  * @param  reg    Register address.
@@ -73,6 +77,7 @@ bool mcp23017_init(uint8_t out_mask_a, uint8_t out_val_a, uint8_t out_mask_b, ui
 {
   bool ok;
 
+  s_configured = false;
   if (!bsp_i2c_probe(CFG_MCP23017_I2C_ADDR))
   {
     hardware_reset();
@@ -91,6 +96,7 @@ bool mcp23017_init(uint8_t out_mask_a, uint8_t out_val_a, uint8_t out_mask_b, ui
        write_reg(REG_OLATB, (uint8_t)(out_val_b & out_mask_b)) &&
        write_reg(REG_IODIRA, (uint8_t)~out_mask_a) &&
        write_reg(REG_IODIRB, (uint8_t)~out_mask_b);
+  s_configured = ok;
   bsp_i2c_unlock();
   return ok;
 }
@@ -112,7 +118,7 @@ bool mcp23017_write(mcp23017_port_t port, uint8_t mask, uint8_t value)
   {
     return false;
   }
-  ok = read_reg(reg, &latch);
+  ok = s_configured && read_reg(reg, &latch);
   if (ok)
   {
     latch = (uint8_t)((latch & (uint8_t)~mask) | (value & mask));

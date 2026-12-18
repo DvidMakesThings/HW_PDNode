@@ -101,9 +101,7 @@ static uint8_t s_tx[CFG_SNMP_PACKET_MAX];
 /** Write position and limit of the variable list in s_tx. */
 static size_t s_tx_len;
 
-/* ========================================================================== */
-/* BER reading                                                                */
-/* ========================================================================== */
+/* BER reading */
 
 /**
  * @brief  Read tag and length of the next element.
@@ -247,9 +245,7 @@ static bool ber_oid(const uint8_t *content, size_t len, oid_t *oid)
   return true;
 }
 
-/* ========================================================================== */
-/* BER writing (variable list, forwards)                                      */
-/* ========================================================================== */
+/* BER writing (variable list, forwards) */
 
 /**
  * @brief  Encode a length field.
@@ -385,9 +381,7 @@ static bool append_varbind(const oid_t *oid, uint8_t tag, const uint8_t *content
   return true;
 }
 
-/* ========================================================================== */
-/* MIB                                                                        */
-/* ========================================================================== */
+/* MIB */
 
 /**
  * @brief  Compare two object identifiers.
@@ -485,26 +479,6 @@ static bool mib_step(mib_cursor_t *cursor, mib_object_t *object)
     }
     cursor->position++;
     cursor->instance = 0xFFU;
-  }
-  return false;
-}
-
-/**
- * @brief  Find the first object behind an identifier.
- * @param  oid     Identifier.
- * @param  object  Receives the object.
- * @return false when there is none (end of the MIB).
- */
-static bool mib_next(const oid_t *oid, mib_object_t *object)
-{
-  mib_cursor_t cursor = { 1U, 0U, 0xFFU };
-
-  while (mib_step(&cursor, object))
-  {
-    if (oid_compare(&object->oid, oid) > 0)
-    {
-      return true;
-    }
   }
   return false;
 }
@@ -649,6 +623,37 @@ static int append_object(const mib_object_t *object)
 }
 
 /**
+ * @brief  Append one GetNext result. Each GetBulk column uses the same
+ *         lookup so unavailable instances never consume a repetition.
+ * @param  oid  Starting identifier, advanced only after a successful append.
+ * @return ERR_NO_SUCH_NAME at the end of the MIB, otherwise append_object's result.
+ */
+static int append_next(oid_t *oid)
+{
+  mib_cursor_t cursor = { 1U, 0U, 0xFFU };
+  mib_object_t object;
+
+  while (mib_step(&cursor, &object))
+  {
+    if (oid_compare(&object.oid, oid) > 0)
+    {
+      int result = append_object(&object);
+
+      if (result == ERR_UNAVAILABLE)
+      {
+        continue;
+      }
+      if (result == ERR_NONE)
+      {
+        *oid = object.oid;
+      }
+      return result;
+    }
+  }
+  return ERR_NO_SUCH_NAME;
+}
+
+/**
  * @brief  Write a received value to an object.
  * @param  object   Object.
  * @param  tag      Tag of the received value.
@@ -728,9 +733,7 @@ static int write_object(const mib_object_t *object, uint8_t tag, const uint8_t *
   return (status == PARAM_ERR_VALUE) ? ERR_WRONG_VALUE : ERR_GEN;
 }
 
-/* ========================================================================== */
-/* Message handling                                                           */
-/* ========================================================================== */
+/* Message handling */
 
 /**
  * @brief  Put an element in front of the data that starts at *start.
@@ -960,36 +963,11 @@ static size_t process(size_t rx_len, size_t *tx_start)
     }
     else
     {
-      /* GetNext, and the non-repeated variables of GetBulk. Objects whose
-         value is not available now are passed over, so that a walk does not
-         stop at them. */
-      oid_t cursor = oid;
-      bool found = mib_next(&cursor, &object);
-
-      error = ERR_UNAVAILABLE;
-      while (found && (error == ERR_UNAVAILABLE))
-      {
-        size_t mark = s_tx_len;
-
-        error = append_object(&object);
-        if (error == ERR_UNAVAILABLE)
-        {
-          s_tx_len = mark;
-          cursor = object.oid;
-          found = mib_next(&cursor, &object);
-        }
-      }
-      if (found)
-      {
-        /* error holds the result of the object that was appended. */
-      }
-      else if (version == 1)
+      /* GetNext and the non-repeated variables of GetBulk. */
+      error = append_next(&oid);
+      if ((error == ERR_NO_SUCH_NAME) && (version == 1))
       {
         error = append_varbind(&oid, SNMP_END_OF_MIB_VIEW, NULL, 0U) ? ERR_NONE : ERR_TOO_BIG;
-      }
-      else
-      {
-        error = ERR_NO_SUCH_NAME;
       }
     }
     if (error != ERR_NONE)
@@ -1008,25 +986,24 @@ static size_t process(size_t rx_len, size_t *tx_start)
       any = false;
       for (uint8_t i = 0U; room && (i < repeater_count); i++)
       {
-        mib_object_t object;
-        size_t mark = s_tx_len;
+        int result = append_next(&repeaters[i]);
 
-        if (mib_next(&repeaters[i], &object))
+        if (result == ERR_NONE)
         {
-          int result = append_object(&object);
-
-          room = (result != ERR_TOO_BIG);
-          if ((result == ERR_GEN) || (result == ERR_UNAVAILABLE))
-          {
-            /* Keep walking past an object that cannot be read right now. */
-            s_tx_len = mark;
-          }
-          repeaters[i] = object.oid;
           any = true;
+        }
+        else if (result == ERR_NO_SUCH_NAME)
+        {
+          room = append_varbind(&repeaters[i], SNMP_END_OF_MIB_VIEW, NULL, 0U);
         }
         else
         {
-          room = append_varbind(&repeaters[i], SNMP_END_OF_MIB_VIEW, NULL, 0U);
+          room = false;
+          if (result != ERR_TOO_BIG)
+          {
+            error = result;
+            error_index = ((field1 > 0) ? field1 : 0) + (int32_t)i + 1;
+          }
         }
       }
     }

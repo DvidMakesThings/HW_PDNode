@@ -1,11 +1,10 @@
 /**
  * @file    CONFIG.h
- * @brief   Global configuration of the PDNode-Mini 1.0.0 firmware.
+ * @brief   Global configuration of the PDNode-Mini firmware.
  *
  * This is the only file that holds project-wide configuration and macros.
  *
- * Layout
- * ------
+ * Layout:
  *  PART A - USER CONFIGURATION (top of the file). Defaults and behaviour that
  *           an integrator is expected to change. Most of the values in
  *           sections A2..A5 are only the factory defaults: at run time they
@@ -13,13 +12,12 @@
  *           USB-CDC, CAN and SNMP.
  *  PART B - FIRMWARE TUNING. RTOS tasks, buffers, polling periods. Change only
  *           with an understanding of the firmware.
- *  PART C - HARDWARE DESCRIPTION - DO NOT TOUCH. Mirrors the PDNode-Mini 1.0.0
+ *  PART C - HARDWARE DESCRIPTION. Mirrors the PDNode-Mini 1.0.0
  *           schematic and the component datasheets. A change here is only
  *           correct after a change of the board.
- *  PART D - DERIVED VALUES AND CONSISTENCY CHECKS - DO NOT TOUCH.
+ *  PART D - DERIVED VALUES AND CONSISTENCY CHECKS. Not to be edited.
  *
- * What is NOT configured here
- * ---------------------------
+ * Not configured here:
  * Clock tree, pin multiplexing, peripheral set-up (I2C/SMBus timing, XSPI
  * prescaler, default FDCAN bit timing, ADC clock, interrupt priorities) and
  * middleware options (FreeRTOS, LwIP, USBX, FileX) belong to STM32CubeMX2
@@ -33,15 +31,11 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-/* ########################################################################## */
-/* #                                                                        # */
-/* #  PART A - USER CONFIGURATION                                           # */
-/* #                                                                        # */
-/* ########################################################################## */
+/* PART A - USER CONFIGURATION */
 
-/* ==========================================================================
+/*
  * A1. Device identity
- * ========================================================================== */
+ */
 #define CFG_DEVICE_NAME                 "PDNode-Mini"       /**< Product name reported on all interfaces. */
 #define CFG_DEVICE_VENDOR               "DMT-Hardware"      /**< Vendor name reported on all interfaces. */
 #define CFG_HW_VERSION                  "1.0.0"             /**< Board revision this firmware is built for. */
@@ -50,12 +44,12 @@
    (PDNMINI_Firmware_v<major><minor><patch>.hex and .bin). */
 #define CFG_FW_VERSION_MAJOR            1                   /**< Firmware version, major. */
 #define CFG_FW_VERSION_MINOR            0                   /**< Firmware version, minor. */
-#define CFG_FW_VERSION_PATCH            0                   /**< Firmware version, patch. */
+#define CFG_FW_VERSION_PATCH            2                   /**< Firmware version, patch. */
 #define CFG_DEVICE_LABEL_DEFAULT        "PDNode-Mini"       /**< Default free-text label (location, rack, ...). */
 
-/* ==========================================================================
+/*
  * A2. Power ports - factory defaults
- * ========================================================================== */
+ */
 /** Number of USB-PD ports managed. 4 on the base board; up to 8 with a board
  *  on expansion connector J5 (TCA9548A channels 4..7, MCP23017 GPB4..7). */
 #define CFG_PD_PORT_COUNT               4U
@@ -129,7 +123,8 @@
 #define CFG_USBA_VOLTAGE_HIGH_DEFAULT_MV 5500U              /**< Voltage high limit. */
 #define CFG_USBA_VOLTAGE_LOW_DEFAULT_MV 4500U               /**< Voltage low limit. */
 #define CFG_USBA_CURRENT_HIGH_DEFAULT_MA 700                /**< Current high limit. */
-#define CFG_USBA_CURRENT_LOW_DEFAULT_MA 0                   /**< Current low limit. */
+#define CFG_USBA_CURRENT_LOW_DEFAULT_MA (-50)               /**< Allow a small reverse reading at no load. */
+#define CFG_USBA_CURRENT_MAX_MA         800                 /**< Upper bound for a USB-A current warning. */
 /** Time a rear USB-A port has to be on before its warning limits are
  *  checked; covers the rise of the output and the inrush current. */
 #define CFG_USBA_LIMIT_SETTLE_MS        1000U
@@ -142,9 +137,9 @@
  *  The over-voltage protection of the MPQ4242-0001 trips at 21.4 V minimum. */
 #define CFG_VIN_OVERVOLTAGE_MV          21000U
 
-/* ==========================================================================
+/*
  * A3. Network - factory defaults
- * ========================================================================== */
+ */
 #define CFG_NET_HOSTNAME_DEFAULT        "pdnode-mini"       /**< Hostname; also the mDNS name (<name>.local). */
 #define CFG_NET_DHCP_DEFAULT            0U                  /**< 1 = obtain the address by DHCP, 0 = static (192.168.0.24). */
 #define CFG_NET_STATIC_IP_DEFAULT       { 192U, 168U, 0U, 24U }  /**< Static IPv4 address. */
@@ -166,9 +161,9 @@
 #define CFG_METRICS_ENABLE_DEFAULT      1U                  /**< 1 = Prometheus endpoint /metrics on. */
 #define CFG_NET_MDNS_DEFAULT            1U                  /**< 1 = mDNS responder on. */
 
-/* ==========================================================================
+/*
  * A4. CAN - factory defaults
- * ========================================================================== */
+ */
 #define CFG_CAN_NODE_ID_DEFAULT         1U                  /**< Node address 1..127 of this unit. */
 #define CFG_CAN_SUPPLY_DEFAULT          0U                  /**< 1 = switch the CAN connector supply on at start-up. */
 #define CFG_CAN_TERMINATION_DEFAULT     1U                  /**< 1 = connect the 120 Ohm termination at start-up. */
@@ -192,9 +187,9 @@
 #define CFG_CAN_ID_RESPONSE_BASE        0x180U              /**< 11-bit ID of a response = base + node ID. */
 #define CFG_CAN_ID_STATUS_BASE          0x200U              /**< 11-bit ID of the status broadcast = base + node ID. */
 
-/* ==========================================================================
+/*
  * A5. Front USB port and firmware update
- * ========================================================================== */
+ */
 /** File name searched in the root directory of a USB stick plugged into the
  *  front USB-A connector. '*' stands for the version digits, for example
  *  PDNMINI_Firmware_v100.bin; upper and lower case are not distinguished.
@@ -211,9 +206,9 @@
  *  firmware; the password of the web interface is required as well. */
 #define CFG_TEST_MODE_MAGIC             "PDNM-HARDWARE-TEST"
 
-/* ==========================================================================
+/*
  * A6. Indicators and supervision
- * ========================================================================== */
+ */
 #define CFG_HEARTBEAT_ENABLE            1U                  /**< 1 = drive the heartbeat LED. */
 #define CFG_HEARTBEAT_PERIOD_MS         2000U               /**< Duration of one heartbeat cycle in normal operation. */
 #define CFG_HEARTBEAT_FAULT_PERIOD_MS   200U                /**< Duration of one cycle while a fault flag is set. */
@@ -231,26 +226,22 @@
  *  watchdog period configured in STM32CubeMX2. */
 #define CFG_WATCHDOG_TASK_TIMEOUT_MS    30000U
 
-/* ==========================================================================
+/*
  * A7. Password protection of the web interface
  *     Protection is off and no password is set when the device is new. Both
  *     are changed on the web page (System) or on the USB command line.
- * ========================================================================== */
+ */
 #define CFG_AUTH_PASSWORD_MIN           8U                  /**< Shortest password accepted, in characters. */
 #define CFG_AUTH_PASSWORD_MAX           63U                 /**< Longest password accepted, in characters. */
 #define CFG_AUTH_SESSION_IDLE_S         900U                /**< A login ends after this time without a request. */
 
-/* ########################################################################## */
-/* #                                                                        # */
-/* #  PART B - FIRMWARE TUNING                                              # */
-/* #                                                                        # */
-/* ########################################################################## */
+/* PART B - FIRMWARE TUNING */
 
-/* ==========================================================================
+/*
  * B1. RTOS tasks: priority (higher number = higher priority) and stack size
  *     in words. Reference points from the generated middleware configuration:
  *     LwIP TCP/IP thread and Ethernet workers run at priority 25.
- * ========================================================================== */
+ */
 #define CFG_TASK_SUPERVISOR_PRIO        12U
 #define CFG_TASK_SUPERVISOR_STACK       384U
 #define CFG_TASK_POWER_PRIO             10U
@@ -268,13 +259,13 @@
 #define CFG_TASK_CLI_PRIO               5U
 #define CFG_TASK_CLI_STACK              1024U
 #define CFG_TASK_MEAS_PRIO              4U                  /**< Background flash writer, below communication tasks. */
-#define CFG_TASK_MEAS_STACK             640U                /**< Words, allocated from the existing RTOS heap. */
+#define CFG_TASK_MEAS_STACK             640U                /**< Words, allocated from the FreeRTOS heap. */
 #define CFG_TASK_TEST_PRIO              5U                  /**< Console task of the test firmware. */
 #define CFG_TASK_TEST_STACK             1536U
 
-/* ==========================================================================
+/*
  * B2. Polling periods and time-outs in ms
- * ========================================================================== */
+ */
 #define CFG_SUPERVISOR_PERIOD_MS        20U                 /**< Heartbeat, watchdog and fast GPIO supervision. */
 #define CFG_STACK_SCAN_PERIOD_MS        5000U               /**< Stack usage of all tasks is read again. */
 #define CFG_FAULT_RETRY_RESET_MS        60000U              /**< Time without a fault after which the retry counter of a port starts again at 0. */
@@ -290,7 +281,11 @@
 #define CFG_USB_PMA_CDC_IN              0x100U              /**< CDC data IN, 64 bytes. */
 #define CFG_USB_PMA_CDC_NTF             0x140U              /**< CDC notification IN, 8 bytes. */
 #define CFG_IO_COMP_READY_TIMEOUT_MS    50U                 /**< Longest wait for the I/O compensation cell to report ready. */
-#define CFG_I2C_TIMEOUT_MS              25U                 /**< Time-out of one I2C1 transfer. */
+/** The HAL times the entire I2C1 transfer. Even a register access can be
+ *  preempted by both current measurements (about 60 ms combined). Allow
+ *  for a 64-byte EEPROM page at 100 kHz and scheduling overhead as well. */
+#define CFG_I2C_TIMEOUT_MS              100U
+#define CFG_I2C_PROBE_TIMEOUT_MS        25U                 /**< Address-only presence check. */
 #define CFG_SMBUS_TIMEOUT_MS            25U                 /**< Time-out of one I2C2/SMBus transfer. */
 #define CFG_BUS_LOCK_TIMEOUT_MS         200U                /**< Maximum wait for a bus mutex. */
 #define CFG_ADC_TIMEOUT_MS              20U                 /**< Time-out of one ADC conversion. */
@@ -323,7 +318,7 @@
  *  controller. A difference to the stored profile (custom mode) makes the
  *  firmware write the profile again. */
 #define CFG_PD_PROFILE_CHECK_MS         2000U
-#define CFG_PD_PROFILE_RETRY_MS         5000U               /**< Pause between two attempts to write a profile. */
+#define CFG_PD_PROFILE_RETRY_MS         5000U               /**< Pause before retrying a failed profile write. */
 /** While a device is attached without a contract, the controller is made to
  *  send its source capabilities again every CFG_PD_CAPS_RESEND_PERIOD_MS (at
  *  most once per poll), from CFG_PD_CAPS_RESEND_START_MS after attachment
@@ -353,9 +348,9 @@
 #define CFG_PERIPH_CHECK_PERIOD_MS      10000U              /**< Period of the presence check of EEPROM and external flash. */
 #define CFG_USBA_MONITOR_RETRY_MS       5000U               /**< Pause between attempts to contact or configure the PAC1720. */
 
-/* ==========================================================================
+/*
  * B2a. Authentication and calibration limits
- * ========================================================================== */
+ */
 #define CFG_AUTH_SESSION_COUNT          4U                  /**< Simultaneous logins. */
 /** Iterations of PBKDF2-HMAC-SHA-256 for a new password hash. The count is
  *  stored with the hash, so changing it does not invalidate a password. More
@@ -365,18 +360,20 @@
 #define CFG_CAL_GAIN_MAX_PPM            2000000             /**< Largest calibration gain accepted (2.0). */
 #define CFG_CAL_OFFSET_MAX              100000              /**< Largest calibration offset accepted, in mV or mA. */
 
-/* ==========================================================================
+/*
  * B3. Buffers
- * ========================================================================== */
+ */
 #define CFG_CLI_LINE_MAX                160U                /**< Longest accepted command line. */
 #define CFG_CLI_TX_BUFFER               1024U               /**< Stream buffer between writers and the CDC transmitter. */
 #define CFG_SYSLOG_ENTRIES              32U                 /**< Messages kept in the event log. */
 #define CFG_SYSLOG_TEXT_MAX             72U                 /**< Characters per log message. */
 #define CFG_HTTP_RX_BUFFER              1460U               /**< Request and upload chunk buffer. */
 #define CFG_HTTP_TX_BUFFER              1460U               /**< Response assembly buffer. */
-#define CFG_HTTP_RECV_TIMEOUT_MS        5000U               /**< Idle time after which a connection is dropped. */
-#define CFG_HTTP_IDLE_TIMEOUT_MS        1000U               /**< Time a new connection may stay silent before it is dropped; browsers open spare connections that would otherwise hold the server. */
-#define CFG_HTTP_BACKLOG                4                   /**< Connections that wait while one is served. */
+#define CFG_HTTP_RECV_TIMEOUT_MS        5000U               /**< Longest pause inside a request (header, body, upload) before the connection is dropped. */
+#define CFG_HTTP_IDLE_TIMEOUT_MS        10000U              /**< Time a new connection may stay silent before it is closed; browsers open spare connections in advance. While it waits, the connection takes a connection slot and does not block the server. */
+#define CFG_HTTP_KEEPALIVE_MS           20000U              /**< Time a connection may stay idle between two requests before it is closed. */
+#define CFG_HTTP_MAX_CLIENTS            4U                  /**< Open connections watched at the same time; with the listener and the SNMP socket this has to fit MEMP_NUM_NETCONN (8). The least recently used one is closed for a new one. */
+#define CFG_HTTP_BACKLOG                4                   /**< Connections that wait for a free connection slot. */
 #define CFG_SNMP_PACKET_MAX             484U                /**< Largest SNMP message handled (RFC 1157 minimum). */
 #define CFG_PARAM_STR_MAX               48U                 /**< Longest string parameter including terminator. */
 #define CFG_CAN_RX_QUEUE_LEN            16U                 /**< Frames buffered between the interrupt and the CAN task. */
@@ -385,9 +382,9 @@
 #define CFG_FWUP_USB_NAME_MAX           64U                 /**< Longest firmware file name considered, with terminator. */
 #define CFG_FWUP_USB_FILES_MAX          4U                  /**< Firmware files compared on one USB stick. */
 
-/* ==========================================================================
+/*
  * B4. Firmware image store on the W25Q128JV (see PART C for the device)
- * ========================================================================== */
+ */
 #define CFG_FWSTORE_BASE_ADDR           0x000000UL          /**< First byte of the firmware store in the flash. */
 #define CFG_FWSTORE_SIZE                0x400000UL          /**< 4 MB reserved for firmware images. */
 #define CFG_FWSTORE_SLOT_SIZE           0x100000UL          /**< One slot: image header, image and the installation mark in the last sector. */
@@ -399,7 +396,7 @@
 #define CFG_FWSTORE_SLOT_SPARE          3U                  /**< Unassigned slot. */
 #define CFG_XSPI_TEST_ADDR              0xFFF000UL          /**< Sector written by the test firmware (last sector). */
 #define CFG_XSPI_TEST_SIZE              0x1000UL            /**< One sector. */
-#define CFG_MEAS_BASE_ADDR              0x400000UL          /**< First byte after the unchanged 4 MiB update store. */
+#define CFG_MEAS_BASE_ADDR              0x400000UL          /**< First byte after the 4 MB firmware store. */
 #define CFG_MEAS_CHANNEL_BYTES          0x100000UL          /**< 1 MiB per measurement channel. */
 #define CFG_MEAS_QUEUE_DEPTH            64U                 /**< Seconds buffered; covers a 1 MiB update erase at maximum timings. */
 #define CFG_MEAS_MAX_AGE_MS              2000U               /**< Reject stale cached port measurements. */
@@ -411,7 +408,7 @@
 #error "Measurement history overlaps the flash test sector"
 #endif
 
-/* ==========================================================================
+/*
  * B5. EEPROM memory map (AT24C256C, 32 KB)
  *
  *     | Address         | Size | Content                                     |
@@ -431,7 +428,7 @@
  *
  *     Record format and the two-copy scheme: services/settings/nvm_store.h.
  *     A factory reset rewrites the user configuration only.
- * ========================================================================== */
+ */
 #define CFG_NVM_MAP_VERSION             1U                  /**< Version of this memory map. */
 #define CFG_NVM_ADDR_HEADER             0x0000U             /**< Memory map header. */
 #define CFG_NVM_ADDR_FACTORY_A          0x0040U             /**< Factory information, copy A. */
@@ -448,15 +445,11 @@
 #define CFG_NVM_TEST_SIZE               0x0100U             /**< Size of that region. */
 #define CFG_NVM_RECORD_MAX_BYTES        1024U               /**< Work buffer: largest record including header and CRC. */
 
-/* ########################################################################## */
-/* #                                                                        # */
-/* #  PART C - HARDWARE DESCRIPTION - DO NOT TOUCH                          # */
-/* #                                                                        # */
-/* ########################################################################## */
+/* PART C - HARDWARE DESCRIPTION. Change only together with a board change. */
 
-/* ==========================================================================
+/*
  * C1. MCU
- * ========================================================================== */
+ */
 #define CFG_MCU_FLASH_BASE              0x08000000UL        /**< Start of the MCU flash. */
 #define CFG_MCU_FLASH_SIZE              0x00100000UL        /**< STM32C5A3VGT6: 1 MB. */
 #define CFG_MCU_FLASH_BANK_SIZE         0x00080000UL        /**< The flash controller addresses a page by bank and page number: 2 banks of 512 KB. */
@@ -489,9 +482,9 @@
 #define CFG_ADC_FULL_SCALE              4095U               /**< ADC3 resolution 12 bit. */
 #define CFG_ADC_VREF_MV                 3400U               /**< Voltage on VREF+ (+3V3 rail, TP1305). */
 
-/* ==========================================================================
+/*
  * C2. I2C1 bus devices
- * ========================================================================== */
+ */
 #define CFG_EEPROM_I2C_ADDR             0x50U               /**< AT24C256C. */
 #define CFG_EEPROM_SIZE_BYTES           32768U              /**< 256 kbit. */
 #define CFG_EEPROM_PAGE_BYTES           64U                 /**< Page write size. */
@@ -514,9 +507,9 @@
 #define CFG_RESET_PULSE_MS              2U                  /**< Low time applied to MCP_RESET and TCA_RST. */
 #define CFG_RESET_RECOVERY_MS           5U                  /**< Wait after releasing MCP_RESET and TCA_RST. */
 
-/* ==========================================================================
+/*
  * C3. MCP23017 pin assignment
- * ========================================================================== */
+ */
 #define CFG_MCP_GPB_PD_ENABLE_MASK      0xFFU               /**< GPB0..7 = ENABLE_PORT1..8, active high. */
 #define CFG_MCP_GPA_MUX_S0_BIT          7U                  /**< GPA7 = CD74HC4067 S0. */
 #define CFG_MCP_GPA_MUX_S1_BIT          6U                  /**< GPA6 = CD74HC4067 S1. */
@@ -525,9 +518,9 @@
 #define CFG_MCP_GPA_MUX_NEN_BIT         3U                  /**< GPA3 = CD74HC4067 /E, low = enabled. */
 #define CFG_MCP_GPA_OUTPUT_MASK         0xF8U               /**< GPA7..3 are outputs, GPA2..0 are not used. */
 
-/* ==========================================================================
+/*
  * C4. Analog multiplexer CD74HC4067 -> LMP7701 buffer -> PDB_ADC
- * ========================================================================== */
+ */
 /** Multiplexer input of the VBUS divider of PD ports 1..8. 0xFF = not wired. */
 #define CFG_MUX_CH_PD_VBUS              { 7U, 6U, 5U, 4U, 0xFFU, 0xFFU, 0xFFU, 0xFFU }
 #define CFG_MUX_CH_VIN                  12U                 /**< Multiplexer input of the supply voltage divider. */
@@ -535,9 +528,9 @@
 #define CFG_MUX_DIVIDER_DEN             1U
 #define CFG_MUX_SETTLE_MS               30U                 /**< Settling time after a channel change. */
 
-/* ==========================================================================
+/*
  * C5. ADC3 channel assignment and scaling
- * ========================================================================== */
+ */
 #define CFG_ADC_CH_REF_1V25             4U                  /**< PE8  ADC3_IN4:  +1V25_REF. */
 #define CFG_ADC_CH_INPUT_CURRENT        5U                  /**< PE9  ADC3_IN5:  INA190A1 input current. */
 #define CFG_ADC_CH_VBUS_MGMT            9U                  /**< PE13 ADC3_IN9:  management USB-C VBUS. */
@@ -549,9 +542,9 @@
 #define CFG_VBUS_MGMT_DIV_TOP_OHM       3300U               /**< Management VBUS divider, upper resistor. */
 #define CFG_VBUS_MGMT_DIV_BOTTOM_OHM    5100U               /**< Management VBUS divider, lower resistor. */
 
-/* ==========================================================================
+/*
  * C6. I2C2 / SMBus: PAC1720 on the rear USB-A ports
- * ========================================================================== */
+ */
 #define CFG_PAC1720_SMBUS_ADDR          0x4DU               /**< ADDR_SEL = 100 Ohm to GND. */
 #define CFG_PAC_SHUNT_UOHM              20000U              /**< R183 / R184 = 20 mOhm. */
 /** The 100 Ohm series resistors R179..R182 in the sense lines shift the
@@ -559,9 +552,9 @@
 #define CFG_PAC_CURRENT_OFFSET_MA       500
 #define CFG_USBA_PORT_COUNT             2U                  /**< Rear USB-A power ports with AP22653 switches. */
 
-/* ==========================================================================
+/*
  * C7. Ethernet PHY KSZ8081RNACA
- * ========================================================================== */
+ */
 #define CFG_ETH_PHY_ADDR                0U                  /**< PHYAD[2:0] strapped low. */
 #define CFG_ETH_PHY_ID1                 0x0022U             /**< PHY identifier 1. */
 #define CFG_ETH_PHY_ID2                 0x1560U             /**< PHY identifier 2 without revision. */
@@ -569,10 +562,19 @@
 #define CFG_ETH_RST_PULSE_MS            10U                 /**< High time on ETH_nRST_MCU (BSS138 pulls the reset line low). */
 /** Wait after releasing the reset: STM6719 reset time-out plus PHY start-up. */
 #define CFG_ETH_RST_RECOVERY_MS         350U
+/** A link loss is passed to the network stack only when the PHY reports the
+ *  link down for this long (the link monitor reads it every 100 ms). Shorter
+ *  interruptions - contact bounce while a cable is plugged in, a single failed
+ *  MDIO read - are logged and otherwise ignored; each passed-on loss makes the
+ *  stack drop frames and restart its mDNS announcement. */
+#define CFG_ETH_LINK_LOSS_CONFIRM_MS    300U
+/** Shortest time between two event log entries about ignored link
+ *  interruptions; a bad cable would otherwise fill the log. */
+#define CFG_ETH_LINK_LOG_INTERVAL_MS    5000U
 
-/* ==========================================================================
+/*
  * C8. External flash W25Q128JVPIQ on XSPI1
- * ========================================================================== */
+ */
 #define CFG_W25Q_JEDEC_MANUFACTURER     0xEFU               /**< Winbond. */
 #define CFG_W25Q_JEDEC_MEMORY_TYPE      0x40U               /**< W25Q..JV-IQ. */
 #define CFG_W25Q_JEDEC_CAPACITY         0x18U               /**< 128 Mbit. */
@@ -591,10 +593,10 @@
 #error "Measurement format requires 4 KiB sectors"
 #endif
 
-/* ==========================================================================
+/*
  * C9. Signal polarity of the MCU GPIOs
  *     1 = the function is active when the MCU pin is high.
- * ========================================================================== */
+ */
 #define CFG_POL_ETH_RESET               1U                  /**< PB0 high holds the PHY in reset. */
 #define CFG_POL_PHY_LINK_LED            1U                  /**< PB1 high lights the link LED. */
 #define CFG_POL_MCP_RESET               0U                  /**< PB4 low holds the MCP23017 in reset. */
@@ -609,11 +611,7 @@
 #define CFG_POL_PGOOD                   1U                  /**< PE3 high = 3.3 V and 5 V rails good. */
 #define CFG_POL_CAN_LINKDET             1U                  /**< PD14 high lights the CAN connector indicator. */
 
-/* ########################################################################## */
-/* #                                                                        # */
-/* #  PART D - DERIVED VALUES AND CONSISTENCY CHECKS - DO NOT TOUCH         # */
-/* #                                                                        # */
-/* ########################################################################## */
+/* PART D - DERIVED VALUES AND CONSISTENCY CHECKS. Not to be edited. */
 
 #define CFG_STR_(x)                     #x
 #define CFG_STR(x)                      CFG_STR_(x)

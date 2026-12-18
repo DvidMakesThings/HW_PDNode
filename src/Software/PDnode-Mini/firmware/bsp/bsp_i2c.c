@@ -6,7 +6,10 @@
 #include "bsp_i2c.h"
 
 #include "CONFIG.h"
+#include "bsp_system.h"
 #include "mx_hal_def.h"
+#include "stm32c5xx_ll_gpio.h"
+#include "stm32c5xx_ll_i2c.h"
 #include "FreeRTOS.h"
 #include "semphr.h"
 
@@ -15,6 +18,57 @@ static StaticSemaphore_t s_mutex_storage;
 static SemaphoreHandle_t s_mutex;
 /** Number of failed transfers. */
 static uint32_t s_errors;
+
+/** I2C1 pins, configured as open drain in mx_i2c1.c. */
+#define LOCAL_SCL LL_GPIO_PIN_6
+#define LOCAL_SDA LL_GPIO_PIN_7
+
+/**
+ * @brief  Release a stalled local bus before the first transaction or
+ *         after a failed blocking transfer while the caller owns the bus.
+ *         I2C1 is the only master. Keep both lines open drain throughout.
+ * @param  None
+ * @return None
+ */
+static void release_bus(void)
+{
+  /* The HAL can return idle with BUSY and TCR still set and SCL held
+     low. Disabling the peripheral releases the lines and clears TCR. */
+  LL_I2C_Disable(I2C1);
+  LL_GPIO_SetOutputPin(GPIOB, LOCAL_SCL | LOCAL_SDA);
+  LL_GPIO_SetPinMode(GPIOB, LOCAL_SCL, LL_GPIO_MODE_OUTPUT);
+  LL_GPIO_SetPinMode(GPIOB, LOCAL_SDA, LL_GPIO_MODE_OUTPUT);
+  bsp_delay_ms(2U);
+
+  /* Finish at most one interrupted byte. Never drive either line high
+     or keep clocking a device that holds SCL low. */
+  for (unsigned i = 0U; (i < 9U) && !LL_GPIO_IsInputPinSet(GPIOB, LOCAL_SDA); ++i)
+  {
+    if (!LL_GPIO_IsInputPinSet(GPIOB, LOCAL_SCL))
+    {
+      break;
+    }
+    LL_GPIO_ResetOutputPin(GPIOB, LOCAL_SCL);
+    bsp_delay_ms(2U);
+    LL_GPIO_SetOutputPin(GPIOB, LOCAL_SCL);
+    bsp_delay_ms(2U);
+  }
+  if (LL_GPIO_IsInputPinSet(GPIOB, LOCAL_SCL))
+  {
+    /* STOP: release SDA after SCL. */
+    LL_GPIO_ResetOutputPin(GPIOB, LOCAL_SCL);
+    LL_GPIO_ResetOutputPin(GPIOB, LOCAL_SDA);
+    bsp_delay_ms(2U);
+    LL_GPIO_SetOutputPin(GPIOB, LOCAL_SCL);
+    bsp_delay_ms(2U);
+    LL_GPIO_SetOutputPin(GPIOB, LOCAL_SDA);
+    bsp_delay_ms(2U);
+  }
+  LL_GPIO_SetPinMode(GPIOB, LOCAL_SDA, LL_GPIO_MODE_ALTERNATE);
+  LL_GPIO_SetPinMode(GPIOB, LOCAL_SCL, LL_GPIO_MODE_ALTERNATE);
+  I2C1->CR2 = 0U;
+  LL_I2C_Enable(I2C1);
+}
 
 /**
  * @brief  Convert a 7-bit address to the format expected by the HAL.
@@ -36,6 +90,10 @@ static bool finish(hal_status_t status)
   if (status != HAL_OK)
   {
     s_errors++;
+    if (LL_I2C_IsActiveFlag_BUSY(I2C1))
+    {
+      release_bus();
+    }
   }
   bsp_i2c_unlock();
   return status == HAL_OK;
@@ -49,6 +107,10 @@ static bool finish(hal_status_t status)
 void bsp_i2c_init(void)
 {
   s_mutex = xSemaphoreCreateRecursiveMutexStatic(&s_mutex_storage);
+  if (!LL_GPIO_IsInputPinSet(GPIOB, LOCAL_SCL | LOCAL_SDA) || LL_I2C_IsActiveFlag_BUSY(I2C1))
+  {
+    release_bus();
+  }
 }
 
 /**
@@ -92,7 +154,11 @@ bool bsp_i2c_probe(uint8_t addr7)
     return false;
   }
   present = (HAL_I2C_MASTER_PollForSlaveReady(mx_i2c1_i2c_gethandle(), hal_addr(addr7),
-                                              CFG_I2C_TIMEOUT_MS) == HAL_OK);
+                                              CFG_I2C_PROBE_TIMEOUT_MS) == HAL_OK);
+  if (!present && LL_I2C_IsActiveFlag_BUSY(I2C1))
+  {
+    release_bus();
+  }
   bsp_i2c_unlock();
   return present;
 }

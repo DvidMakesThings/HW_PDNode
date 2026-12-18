@@ -3,10 +3,11 @@
  * @brief   Seven independent NOR rings with CRC and a separate commit write.
  *
  * A sector is 32 header bytes followed by 127 records of 32 bytes. Integers
- * are explicitly little endian; no native structure is written to flash.
- * Each boot starts a fresh sector, avoiding all torn tail writes. A sector
- * is erased only when it is reused, and fully checked before its new header
- * is committed. No frequently rewritten index or metadata sector is needed.
+ * are encoded little endian byte by byte; no native structure is written to
+ * flash. Each boot starts a new sector, so no record is appended behind a
+ * tail that a reset may have interrupted. A sector is erased only when it is
+ * reused, and checked to be blank before its new header is committed. There
+ * is no index or metadata sector.
  */
 #include "measurement_store.h"
 #include "CONFIG.h"

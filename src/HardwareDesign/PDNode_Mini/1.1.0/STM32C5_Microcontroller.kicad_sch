@@ -7415,10 +7415,6 @@
 		(at 173.99 184.15)
 		(uuid "dc8ffbae-d800-417d-ba45-7b79762ba2bc")
 	)
-	(no_connect
-		(at 209.55 87.63)
-		(uuid "fe1bd64f-6f55-420e-9f29-e56e85e05ca9")
-	)
 	(wire
 		(pts
 			(xy 220.98 255.27) (xy 240.03 255.27)
@@ -8191,6 +8187,16 @@
 	)
 	(wire
 		(pts
+			(xy 316.23 182.88) (xy 340.36 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d1e0482-e5bf-4ad0-81e4-b4f1721da4fe")
+	)
+	(wire
+		(pts
 			(xy 72.39 82.55) (xy 54.61 82.55)
 		)
 		(stroke
@@ -8588,6 +8594,16 @@
 			(type default)
 		)
 		(uuid "7f8c8794-f3a9-4011-b2f3-b0d9d4e94049")
+	)
+	(wire
+		(pts
+			(xy 223.52 87.63) (xy 209.55 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8356fd24-809d-446d-b7c3-402e120333bd")
 	)
 	(wire
 		(pts
@@ -11120,6 +11136,16 @@
 		)
 		(uuid "b7e9e634-c8ae-4853-83a5-064679061b85")
 	)
+	(label "VCAN_VMON"
+		(at 223.52 87.63 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ba742297-9cbb-4874-9818-ad4b077ab579")
+	)
 	(label "TDO"
 		(at 200.66 260.35 0)
 		(effects
@@ -11329,6 +11355,16 @@
 			(justify right bottom)
 		)
 		(uuid "ecc42ecd-112c-489d-b338-8d83af978c67")
+	)
+	(label "VCAN_VMON"
+		(at 316.23 182.88 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f026f664-fe21-401e-9c6b-2d14373257b2")
 	)
 	(label "XSPI_IO0"
 		(at 102.87 167.64 180)
@@ -22320,6 +22356,16 @@
 		(pin "V_CAN_ENABLE" input
 			(at 340.36 175.26 180)
 			(uuid "fc42a468-5546-4898-9c0b-949c13816360")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VCAN_VMON" output
+			(at 340.36 182.88 180)
+			(uuid "911432ad-7f03-4cbf-8279-9eac23129a94")
 			(effects
 				(font
 					(size 1.27 1.27)

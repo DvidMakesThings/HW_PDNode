@@ -12,6 +12,7 @@
 
 #include "CONFIG.h"
 #include "auth.h"
+#include "bsp_system.h"
 #include "diag.h"
 #include "fw_update.h"
 #include "health.h"
@@ -27,6 +28,16 @@
 
 #include "lwip/sockets.h"
 
+/** Bytes kept free at the end of the response buffer for the end of a chunk
+    ("\r\n") and the last chunk ("0\r\n\r\n"). */
+#define TX_TRAILER  8U
+/** Bytes of the size line in front of a chunk: four hexadecimal digits, CR LF. */
+#define CHUNK_HEAD  6U
+
+#if CFG_HTTP_TX_BUFFER > 0xFFFFU
+#error "CFG_HTTP_TX_BUFFER: the chunk size line holds four hexadecimal digits"
+#endif
+
 /** Request buffer: header, and body of small requests. */
 static char s_rx[CFG_HTTP_RX_BUFFER + 1U];
 /** Response assembly buffer. */
@@ -34,6 +45,15 @@ static char s_tx[CFG_HTTP_TX_BUFFER];
 static size_t s_tx_len;
 /** Socket of the connection being served; -1 after a send error. */
 static int s_sock;
+/** true = the request is HTTP/1.1: the body of a generated response is sent
+    in chunks and the connection may stay open. */
+static bool s_http11;
+/** true = the connection stays open after the response (keep-alive). */
+static bool s_keep;
+/** true while the body of the response is sent in chunks. */
+static bool s_chunked;
+/** Position in s_tx of the size line of the open chunk (while s_chunked). */
+static size_t s_chunk_at;
 /** Additional header lines of the next response ("Name: value\r\n"), or "". */
 static const char *s_extra_header = "";
 /** Buffer for a Set-Cookie header line. */
@@ -46,9 +66,7 @@ static const char *s_basic;
 /** Name of the session cookie, including the equals sign. */
 #define SESSION_COOKIE  "pdnm_session="
 
-/* ========================================================================== */
-/* Output                                                                     */
-/* ========================================================================== */
+/* Output */
 
 /**
  * @brief  Send a block completely.
@@ -76,14 +94,89 @@ static void send_all(const void *data, size_t len)
 }
 
 /**
- * @brief  Send what is collected in the response buffer.
+ * @brief  Reserve the size line of a new chunk at the end of the buffer.
+ * @param  None
+ * @return None
+ */
+static void chunk_open(void)
+{
+  s_chunk_at = s_tx_len;
+  s_tx_len += CHUNK_HEAD;
+}
+
+/**
+ * @brief  Complete the open chunk: write its size line, append CR LF. An empty
+ *         chunk is removed instead, because a chunk of size 0 ends the body.
+ * @param  None
+ * @return None
+ */
+static void chunk_close(void)
+{
+  size_t size = s_tx_len - s_chunk_at - CHUNK_HEAD;
+  static const char digits[] = "0123456789abcdef";
+
+  if (size == 0U)
+  {
+    s_tx_len = s_chunk_at;
+    return;
+  }
+  for (size_t i = 0U; i < 4U; i++)
+  {
+    s_tx[s_chunk_at + i] = digits[(size >> (12U - (4U * i))) & 0xFU];
+  }
+  s_tx[s_chunk_at + 4U] = '\r';
+  s_tx[s_chunk_at + 5U] = '\n';
+  s_tx[s_tx_len++] = '\r';
+  s_tx[s_tx_len++] = '\n';
+}
+
+/**
+ * @brief  Send what is collected in the response buffer; the response goes on.
+ *         Every call sends one block of at most one TCP segment.
  * @param  None
  * @return None
  */
 static void out_flush(void)
 {
+  if (s_chunked)
+  {
+    chunk_close();
+  }
   send_all(s_tx, s_tx_len);
   s_tx_len = 0U;
+  if (s_chunked)
+  {
+    chunk_open();
+  }
+}
+
+/**
+ * @brief  Send the rest of the response and, for a chunked body, the last
+ *         chunk that ends it.
+ * @param  None
+ * @return None
+ */
+static void out_end(void)
+{
+  if (s_chunked)
+  {
+    chunk_close();
+    (void)memcpy(&s_tx[s_tx_len], "0\r\n\r\n", 5U);
+    s_tx_len += 5U;
+    s_chunked = false;
+  }
+  send_all(s_tx, s_tx_len);
+  s_tx_len = 0U;
+}
+
+/**
+ * @brief  Header line that tells whether the connection stays open.
+ * @param  None
+ * @return "Connection: keep-alive\r\n" or "Connection: close\r\n".
+ */
+static const char *connection_header(void)
+{
+  return s_keep ? "Connection: keep-alive\r\n" : "Connection: close\r\n";
 }
 
 /**
@@ -102,19 +195,21 @@ static void out_printf(const char *format, ...) __attribute__((format(printf, 1,
  */
 static void out_printf(const char *format, ...)
 {
+  /* The end of the buffer is kept free for the chunk trailer, see out_end(). */
+  const size_t limit = sizeof(s_tx) - TX_TRAILER;
   va_list args;
   int length;
 
-  if ((sizeof(s_tx) - s_tx_len) < 256U)
+  if ((limit - s_tx_len) < 256U)
   {
     out_flush();
   }
   va_start(args, format);
-  length = vsnprintf(&s_tx[s_tx_len], sizeof(s_tx) - s_tx_len, format, args);
+  length = vsnprintf(&s_tx[s_tx_len], limit - s_tx_len, format, args);
   va_end(args);
   if (length > 0)
   {
-    size_t room = sizeof(s_tx) - s_tx_len - 1U;
+    size_t room = limit - s_tx_len - 1U;
 
     s_tx_len += ((size_t)length < room) ? (size_t)length : room;
   }
@@ -149,7 +244,10 @@ static void out_json_string(const char *text)
 }
 
 /**
- * @brief  Start a response.
+ * @brief  Start a generated response. Its length is not known in advance: an
+ *         HTTP/1.1 client gets the body in chunks, so the connection can stay
+ *         open; an HTTP/1.0 client gets the body up to the end of the
+ *         connection. Every response is completed with out_end().
  * @param  status        Status line text, for example "200 OK".
  * @param  content_type  Media type of the body.
  * @return None
@@ -157,9 +255,19 @@ static void out_json_string(const char *text)
 static void out_header(const char *status, const char *content_type)
 {
   s_tx_len = 0U;
-  out_printf("HTTP/1.1 %s\r\nContent-Type: %s\r\nCache-Control: no-store\r\n%sConnection: close\r\n\r\n", status,
-             content_type, s_extra_header);
+  s_chunked = false;
+  if (!s_http11)
+  {
+    s_keep = false;
+  }
+  out_printf("HTTP/1.1 %s\r\nContent-Type: %s\r\nCache-Control: no-store\r\n", status, content_type);
+  out_printf("%s%s%s\r\n", s_extra_header, s_http11 ? "Transfer-Encoding: chunked\r\n" : "", connection_header());
   s_extra_header = "";
+  if (s_http11)
+  {
+    s_chunked = true;
+    chunk_open();
+  }
 }
 
 /**
@@ -185,12 +293,10 @@ static void send_result(const char *status, bool ok, const char *error, const ch
     out_json_string(detail);
   }
   out_printf("}");
-  out_flush();
+  out_end();
 }
 
-/* ========================================================================== */
-/* API                                                                        */
-/* ========================================================================== */
+/* API */
 
 /**
  * @brief  Append the value of one parameter instance as JSON.
@@ -315,6 +421,51 @@ static void history_cursor(uint64_t value, char *text)
 }
 
 /**
+ * @brief  Append the records of a history page as a JSON array of
+ *         [boot, uptime_s, voltage_mV, current_mA, power_mW]; a value that was
+ *         not measured is null.
+ * @param  page  History page.
+ * @return None
+ */
+static void out_history_records(const meas_page_t *page)
+{
+  out_printf("[");
+  for (unsigned i = 0U; (i < page->count) && (s_sock >= 0); ++i)
+  {
+    const meas_record_t *r = &page->records[i];
+    out_printf("%s[%lu,%lu,", i ? "," : "", (unsigned long)r->boot, (unsigned long)r->uptime_s);
+    if (r->values.valid & MEAS_VOLTAGE)
+    {
+      out_printf("%lu", (unsigned long)r->values.voltage_mv);
+    }
+    else
+    {
+      out_printf("null");
+    }
+    out_printf(",");
+    if (r->values.valid & MEAS_CURRENT)
+    {
+      out_printf("%ld", (long)r->values.current_ma);
+    }
+    else
+    {
+      out_printf("null");
+    }
+    out_printf(",");
+    if (r->values.valid & MEAS_POWER)
+    {
+      out_printf("%lu", (unsigned long)r->values.power_mw);
+    }
+    else
+    {
+      out_printf("null");
+    }
+    out_printf("]");
+  }
+  out_printf("]");
+}
+
+/**
  * @brief  GET history as bounded JSON pages or firmware-converted CSV chunks.
  *         Authentication is checked by serve(). No flash lock covers a send.
  * @param  query  channel=0..6, cursor, end and recent=1 (all numbers).
@@ -366,45 +517,148 @@ static void api_history(const char *query, bool csv)
   else
   {
     out_header("200 OK", "application/json");
-    out_printf("{\"next\":%s,\"end\":%s,\"boot\":%lu,\"now\":%lu,\"dropped\":%lu,\"errors\":%lu,\"gaps\":%lu,\"records\":[",
+    out_printf("{\"next\":%s,\"end\":%s,\"boot\":%lu,\"now\":%lu,\"dropped\":%lu,\"errors\":%lu,\"gaps\":%lu,\"records\":",
                next_text, end_text, (unsigned long)page->boot, (unsigned long)page->now_s,
                (unsigned long)page->dropped, (unsigned long)page->errors, (unsigned long)page->gaps);
-    for (unsigned i = 0U; (i < page->count) && (s_sock >= 0); ++i)
-    {
-      const meas_record_t *r = &page->records[i];
-      out_printf("%s[%lu,%lu,", i ? "," : "", (unsigned long)r->boot, (unsigned long)r->uptime_s);
-      if (r->values.valid & MEAS_VOLTAGE)
-      {
-        out_printf("%lu", (unsigned long)r->values.voltage_mv);
-      }
-      else
-      {
-        out_printf("null");
-      }
-      out_printf(",");
-      if (r->values.valid & MEAS_CURRENT)
-      {
-        out_printf("%ld", (long)r->values.current_ma);
-      }
-      else
-      {
-        out_printf("null");
-      }
-      out_printf(",");
-      if (r->values.valid & MEAS_POWER)
-      {
-        out_printf("%lu", (unsigned long)r->values.power_mw);
-      }
-      else
-      {
-        out_printf("null");
-      }
-      out_printf("]");
-    }
-    out_printf("]}");
+    out_history_records(page);
+    out_printf("}");
   }
   vPortFree(page);
-  out_flush();
+  out_end();
+}
+
+/**
+ * @brief  GET /api/history/batch?c=<channel>:<cursor>[,<channel>:<cursor>...]:
+ *         the next page of every listed channel in one response, as
+ *         /api/history?channel=<channel>&cursor=<cursor>&recent=1 gives it for
+ *         one channel. The graphs of the web page read all channels with one
+ *         request instead of one request per channel.
+ *
+ * Response: {"ch":[{"c":channel,"next":n,"end":e,"gaps":g,"records":[...]},
+ * ...],"boot":b,"now":s,"dropped":d,"errors":x}. A channel whose store is busy
+ * is listed as {"c":channel,"busy":true}; the channels after it are listed the
+ * same way without waiting for the store again. When the store is busy for the
+ * first channel the answer is 503. Authentication is checked by serve().
+ *
+ * @param  query  Query string of the request, or NULL; modified.
+ * @return None
+ */
+static void api_history_batch(char *query)
+{
+  uint8_t channels[MEAS_CHANNELS];
+  uint64_t cursors[MEAS_CHANNELS];
+  uint32_t listed = 0U;
+  size_t count = 0U;
+  const char *p = query_value(query, "c=");
+  meas_page_t *page;
+  uint32_t boot;
+  uint32_t now_s;
+  uint32_t dropped;
+  uint32_t errors;
+  bool busy = false;
+
+  /* Pairs "<channel>:<cursor>", separated by commas; every channel once. */
+  while ((p != NULL) && (*p != '\0') && (*p != '&'))
+  {
+    uint64_t channel = 0U;
+    uint64_t cursor = 0U;
+
+    if ((count >= MEAS_CHANNELS) || (*p < '0') || (*p > '9'))
+    {
+      p = NULL;
+      break;
+    }
+    while ((*p >= '0') && (*p <= '9') && (channel < MEAS_CHANNELS))
+    {
+      channel = channel * 10U + (unsigned)(*p++ - '0');
+    }
+    if ((channel >= MEAS_CHANNELS) || ((listed & (1UL << channel)) != 0U) || (*p != ':') || (p[1] < '0') ||
+        (p[1] > '9'))
+    {
+      p = NULL;
+      break;
+    }
+    p++;
+    while ((*p >= '0') && (*p <= '9'))
+    {
+      cursor = cursor * 10U + (unsigned)(*p++ - '0');
+      if (cursor > ((uint64_t)UINT32_MAX + 1U) * MEAS_SECTOR_SLOTS)
+      {
+        break;
+      }
+    }
+    if (cursor > ((uint64_t)UINT32_MAX + 1U) * MEAS_SECTOR_SLOTS)
+    {
+      p = NULL;
+      break;
+    }
+    listed |= 1UL << channel;
+    channels[count] = (uint8_t)channel;
+    cursors[count] = cursor;
+    count++;
+    if ((*p == ',') && (p[1] >= '0') && (p[1] <= '9'))
+    {
+      p++;
+    }
+    else if ((*p != '\0') && (*p != '&'))
+    {
+      p = NULL;
+      break;
+    }
+    else
+    {
+      /* End of the list. */
+    }
+  }
+  if ((p == NULL) || (count == 0U))
+  {
+    send_result("400 Bad Request", false, "invalid history query", NULL);
+    return;
+  }
+
+  page = pvPortMalloc(sizeof(*page));
+  if ((page == NULL) || !measurement_log_page(channels[0], cursors[0], 0U, true, page))
+  {
+    if (page != NULL)
+    {
+      vPortFree(page);
+    }
+    send_result("503 Service Unavailable", false, "history busy or unavailable; retry shortly", NULL);
+    return;
+  }
+  boot = page->boot;
+  now_s = page->now_s;
+  dropped = page->dropped;
+  errors = page->errors;
+
+  out_header("200 OK", "application/json");
+  out_printf("{\"ch\":[");
+  for (size_t i = 0U; (i < count) && (s_sock >= 0); i++)
+  {
+    char next_text[21];
+    char end_text[21];
+
+    /* The first channel was read above. */
+    if ((i > 0U) && (busy || !measurement_log_page(channels[i], cursors[i], 0U, true, page)))
+    {
+      busy = true;
+      out_printf(",{\"c\":%u,\"busy\":true}", (unsigned)channels[i]);
+      continue;
+    }
+    history_cursor(page->next, next_text);
+    history_cursor(page->end, end_text);
+    out_printf("%s{\"c\":%u,\"next\":%s,\"end\":%s,\"gaps\":%lu,\"records\":", (i == 0U) ? "" : ",",
+               (unsigned)channels[i], next_text, end_text, (unsigned long)page->gaps);
+    out_history_records(page);
+    out_printf("}");
+    now_s = page->now_s;
+    dropped = page->dropped;
+    errors = page->errors;
+  }
+  out_printf("],\"boot\":%lu,\"now\":%lu,\"dropped\":%lu,\"errors\":%lu}", (unsigned long)boot, (unsigned long)now_s,
+             (unsigned long)dropped, (unsigned long)errors);
+  vPortFree(page);
+  out_end();
 }
 
 /**
@@ -519,7 +773,7 @@ static void api_params(const char *filter)
     }
   }
   out_printf("}");
-  out_flush();
+  out_end();
 }
 
 /**
@@ -549,7 +803,7 @@ static void api_meta(const char *filter)
     first_member = false;
   }
   out_printf("]");
-  out_flush();
+  out_end();
 }
 
 /**
@@ -593,7 +847,7 @@ static void api_registers(const char *query)
     }
   }
   out_printf("]}");
-  out_flush();
+  out_end();
 }
 
 /**
@@ -636,7 +890,7 @@ static void api_log(void)
     }
   }
   out_printf("]");
-  out_flush();
+  out_end();
 }
 
 /**
@@ -766,9 +1020,7 @@ static void api_fw_upload(const char *body, size_t body_len, size_t content_len)
   }
 }
 
-/* ========================================================================== */
-/* Prometheus metrics                                                         */
-/* ========================================================================== */
+/* Prometheus metrics */
 
 /** Conversion of a parameter unit into the unit of the metric. */
 typedef struct
@@ -967,12 +1219,10 @@ static void api_metrics(void)
       }
     }
   }
-  out_flush();
+  out_end();
 }
 
-/* ========================================================================== */
-/* Authentication                                                             */
-/* ========================================================================== */
+/* Authentication */
 
 /**
  * @brief  Decode Base64 text up to the first character that is not part of
@@ -1123,7 +1373,7 @@ static void api_auth_state(void)
   out_header("200 OK", "application/json");
   out_printf("{\"enabled\":%s,\"password_set\":%s,\"authenticated\":%s}", auth_enabled() ? "true" : "false",
              auth_password_is_set() ? "true" : "false", request_authorized() ? "true" : "false");
-  out_flush();
+  out_end();
 }
 
 /**
@@ -1224,9 +1474,7 @@ static void api_auth_enable(char *body)
   }
 }
 
-/* ========================================================================== */
-/* Connection handling                                                        */
-/* ========================================================================== */
+/* Connection handling */
 
 /**
  * @brief  Find a header field, ignoring case.
@@ -1296,16 +1544,19 @@ static void set_recv_timeout(uint32_t ms)
 }
 
 /**
- * @brief  Serve one connection: read the request and send the response.
+ * @brief  Serve one request of a connection: read the request and send the
+ *         response. Called when the connection has data (or was closed by the
+ *         client), so the first read does not wait.
  * @param  None
- * @return None
+ * @return true when the connection stays open for the next request.
  */
-static void serve(void)
+static bool serve(void)
 {
   size_t received = 0U;
   char *header_end = NULL;
   char *method;
   char *path;
+  char *version;
   char *save = NULL;
   char *query;
   const char *field;
@@ -1314,23 +1565,23 @@ static void serve(void)
   size_t content_len = 0U;
   bool accepts_gzip = false;
   bool not_modified = false;
+  bool close_requested = false;
 
-  /* Read until the end of the header. A connection that sends nothing (a
-     browser opens spare connections in advance) is given up after
-     CFG_HTTP_IDLE_TIMEOUT_MS, so it does not hold the server; once data
-     arrives the normal timeout applies. */
-  set_recv_timeout(CFG_HTTP_IDLE_TIMEOUT_MS);
+  s_http11 = false;
+  s_keep = false;
+  s_chunked = false;
+  s_extra_header = "";
+
+  /* Read until the end of the header. A pause longer than
+     CFG_HTTP_RECV_TIMEOUT_MS inside the header drops the connection. */
+  set_recv_timeout(CFG_HTTP_RECV_TIMEOUT_MS);
   while ((header_end == NULL) && (received < CFG_HTTP_RX_BUFFER))
   {
     int got = lwip_recv(s_sock, &s_rx[received], CFG_HTTP_RX_BUFFER - received, 0);
 
     if (got <= 0)
     {
-      return;
-    }
-    if (received == 0U)
-    {
-      set_recv_timeout(CFG_HTTP_RECV_TIMEOUT_MS);
+      return false;
     }
     received += (size_t)got;
     s_rx[received] = '\0';
@@ -1339,7 +1590,7 @@ static void serve(void)
   if (header_end == NULL)
   {
     send_result("431 Request Header Fields Too Large", false, "header too large", NULL);
-    return;
+    return false;
   }
   body = header_end + 4;
   body_len = received - (size_t)(body - s_rx);
@@ -1349,6 +1600,14 @@ static void serve(void)
   if (field != NULL)
   {
     content_len = (size_t)strtoul(field, NULL, 10);
+  }
+  field = find_field(s_rx, "connection:");
+  if (field != NULL)
+  {
+    const char *line_end = strstr(field, "\r\n");
+    const char *close = strstr(field, "close");
+
+    close_requested = (close != NULL) && ((line_end == NULL) || (close < line_end));
   }
 
   /* Credentials of the request: session cookie or Basic authorization. The
@@ -1388,18 +1647,27 @@ static void serve(void)
     s_basic = field + 6;
   }
 
+  /* The request line. Every header field was looked up above: the line is cut
+     into pieces here. */
   method = strtok_r(s_rx, " ", &save);
   path = strtok_r(NULL, " ", &save);
+  version = strtok_r(NULL, " \r\n", &save);
   if ((method == NULL) || (path == NULL))
   {
     send_result("400 Bad Request", false, "malformed request", NULL);
-    return;
+    return false;
   }
   query = strchr(path, '?');
   if (query != NULL)
   {
     *query = '\0';
   }
+
+  /* An HTTP/1.1 connection stays open unless the client asks otherwise.
+     Bytes beyond the request (a pipelined request) are not kept: such a
+     connection is closed after the response. */
+  s_http11 = (version != NULL) && (strcmp(version, "HTTP/1.1") == 0);
+  s_keep = s_http11 && !close_requested && (body_len <= content_len);
 
   if (strcmp(method, "GET") == 0)
   {
@@ -1419,17 +1687,17 @@ static void serve(void)
       else if (not_modified)
       {
         s_tx_len = 0U;
-        out_printf("HTTP/1.1 304 Not Modified\r\nETag: \"%s\"\r\nConnection: close\r\n\r\n", g_web_assets_tag);
-        out_flush();
+        out_printf("HTTP/1.1 304 Not Modified\r\nETag: \"%s\"\r\n%s\r\n", g_web_assets_tag, connection_header());
+        out_end();
       }
       else
       {
         s_tx_len = 0U;
         out_printf("HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Encoding: gzip\r\nContent-Length: %lu\r\n"
-                   "ETag: \"%s\"\r\nCache-Control: %s\r\nConnection: close\r\n\r\n",
+                   "ETag: \"%s\"\r\nCache-Control: %s\r\n%s\r\n",
                    asset->type, (unsigned long)asset->size, g_web_assets_tag,
-                   asset->versioned ? "max-age=31536000, immutable" : "no-cache");
-        out_flush();
+                   asset->versioned ? "max-age=31536000, immutable" : "no-cache", connection_header());
+        out_end();
         send_all(asset->data, asset->size);
       }
     }
@@ -1473,6 +1741,10 @@ static void serve(void)
     {
       api_history(query ? query + 1 : NULL, strcmp(path, "/api/history.csv") == 0);
     }
+    else if (strcmp(path, "/api/history/batch") == 0)
+    {
+      api_history_batch((query != NULL) ? (query + 1) : NULL);
+    }
     else if (strcmp(path, "/api/registers") == 0)
     {
       api_registers((query != NULL) ? (query + 1) : NULL);
@@ -1487,7 +1759,9 @@ static void serve(void)
     if (strcmp(path, "/api/fw/upload") == 0)
     {
       /* Checked before the body is received: it overwrites the request
-         buffer. */
+         buffer. The connection is closed after an upload: a refused or
+         failed upload leaves the rest of the body unread. */
+      s_keep = false;
       if (request_authorized())
       {
         api_fw_upload(body, body_len, content_len);
@@ -1496,14 +1770,15 @@ static void serve(void)
       {
         send_result("401 Unauthorized", false, "login required", NULL);
       }
-      return;
+      return false;
     }
 
     /* The body of every other request has to fit into the request buffer. */
     if (content_len > (CFG_HTTP_RX_BUFFER - (size_t)(body - s_rx)))
     {
+      s_keep = false;
       send_result("413 Content Too Large", false, "request too large", NULL);
-      return;
+      return false;
     }
     while (body_len < content_len)
     {
@@ -1511,7 +1786,7 @@ static void serve(void)
 
       if (got <= 0)
       {
-        return;
+        return false;
       }
       body_len += (size_t)got;
     }
@@ -1548,12 +1823,100 @@ static void serve(void)
   }
   else
   {
+    /* The body of an unknown method is not read. */
+    s_keep = false;
     send_result("405 Method Not Allowed", false, "method not allowed", NULL);
   }
+  return s_keep && (s_sock >= 0);
+}
+
+/** One open connection of a client. */
+typedef struct
+{
+  int      sock;     /**< Socket; -1 = the slot is free. */
+  uint32_t last_ms;  /**< bsp_millis() when the connection was accepted or its last request was answered. */
+  bool     used;     /**< true once a request was answered on the connection. */
+} http_client_t;
+
+/** Open connections. A browser keeps a few connections open and sends its
+    requests on any of them; each is watched, so a connection on which nothing
+    arrives does not delay the others. */
+static http_client_t s_clients[CFG_HTTP_MAX_CLIENTS];
+
+/**
+ * @brief  Close a connection and free its slot.
+ * @param  client  Connection.
+ * @return None
+ */
+static void client_close(http_client_t *client)
+{
+  (void)lwip_shutdown(client->sock, SHUT_WR);
+  (void)lwip_close(client->sock);
+  client->sock = -1;
+}
+
+/**
+ * @brief  Accept a waiting connection. When every slot is taken, the
+ *         connection idle for the longest time is closed for it, one that
+ *         never carried a request first.
+ * @param  listener  Listening socket.
+ * @param  now       bsp_millis().
+ * @return None
+ */
+static void client_accept(int listener, uint32_t now)
+{
+  http_client_t *slot = NULL;
+  int on = 1;
+  int sock;
+
+  for (size_t i = 0U; (i < CFG_HTTP_MAX_CLIENTS) && (slot == NULL); i++)
+  {
+    if (s_clients[i].sock < 0)
+    {
+      slot = &s_clients[i];
+    }
+  }
+  if (slot == NULL)
+  {
+    for (size_t i = 0U; i < CFG_HTTP_MAX_CLIENTS; i++)
+    {
+      http_client_t *candidate = &s_clients[i];
+
+      if ((slot == NULL) || (!candidate->used && slot->used) ||
+          ((candidate->used == slot->used) && ((now - candidate->last_ms) > (now - slot->last_ms))))
+      {
+        slot = candidate;
+      }
+    }
+    client_close(slot);
+  }
+
+  sock = lwip_accept(listener, NULL, NULL);
+  if (sock < 0)
+  {
+    /* No socket for the connection; it is dropped and the client tries
+       again. Do not spin while the condition lasts. */
+    vTaskDelay(pdMS_TO_TICKS(10U));
+    return;
+  }
+  set_socket_timeout(sock, SO_RCVTIMEO, CFG_HTTP_RECV_TIMEOUT_MS);
+  set_socket_timeout(sock, SO_SNDTIMEO, CFG_HTTP_RECV_TIMEOUT_MS);
+  /* Each response goes out in blocks of up to one segment; without this the
+     last block waits for the delayed acknowledgement of the client (up to
+     200 ms). */
+  (void)lwip_setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, &on, sizeof(on));
+  slot->sock = sock;
+  slot->last_ms = now;
+  slot->used = false;
 }
 
 /**
  * @brief  Task function of the web server. Never returns.
+ *
+ * Requests are answered one at a time, but up to CFG_HTTP_MAX_CLIENTS
+ * connections stay open between requests (HTTP keep-alive) and are watched
+ * together: the next request is answered on whichever connection it arrives.
+ *
  * @param  argument  Not used.
  * @return None
  */
@@ -1564,6 +1927,11 @@ void http_server_task(void *argument)
 
   (void)argument;
 
+  for (size_t i = 0U; i < CFG_HTTP_MAX_CLIENTS; i++)
+  {
+    s_clients[i].sock = -1;
+  }
+
   /* The network task brings up the stack. */
   while (!net_is_started())
   {
@@ -1572,7 +1940,11 @@ void http_server_task(void *argument)
 
   for (;;)
   {
-    int client;
+    fd_set readable;
+    struct timeval timeout;
+    int highest;
+    int ready;
+    uint32_t now;
 
     if (listener < 0)
     {
@@ -1594,21 +1966,81 @@ void http_server_task(void *argument)
       }
     }
 
-    client = lwip_accept(listener, NULL, NULL);
-    if (client < 0)
+    FD_ZERO(&readable);
+    FD_SET(listener, &readable);
+    highest = listener;
+    for (size_t i = 0U; i < CFG_HTTP_MAX_CLIENTS; i++)
     {
+      if (s_clients[i].sock >= 0)
+      {
+        FD_SET(s_clients[i].sock, &readable);
+        if (s_clients[i].sock > highest)
+        {
+          highest = s_clients[i].sock;
+        }
+      }
+    }
+    /* Wake up now and then to close idle connections. */
+    timeout.tv_sec = 0;
+    timeout.tv_usec = 500000;
+    ready = lwip_select(highest + 1, &readable, NULL, NULL, &timeout);
+    if (ready < 0)
+    {
+      /* A socket of the set is no longer valid: start again with a new
+         listener and no connections. */
+      for (size_t i = 0U; i < CFG_HTTP_MAX_CLIENTS; i++)
+      {
+        if (s_clients[i].sock >= 0)
+        {
+          client_close(&s_clients[i]);
+        }
+      }
       (void)lwip_close(listener);
       listener = -1;
+      vTaskDelay(pdMS_TO_TICKS(100U));
       continue;
     }
 
-    set_socket_timeout(client, SO_RCVTIMEO, CFG_HTTP_RECV_TIMEOUT_MS);
-    set_socket_timeout(client, SO_SNDTIMEO, CFG_HTTP_RECV_TIMEOUT_MS);
+    /* A connection is readable when a request arrived or the client closed
+       it; serve() tells the two apart. */
+    for (size_t i = 0U; (ready > 0) && (i < CFG_HTTP_MAX_CLIENTS); i++)
+    {
+      http_client_t *client = &s_clients[i];
 
-    s_sock = client;
-    s_tx_len = 0U;
-    serve();
-    (void)lwip_shutdown(client, SHUT_WR);
-    (void)lwip_close(client);
+      if ((client->sock >= 0) && FD_ISSET(client->sock, &readable))
+      {
+        s_sock = client->sock;
+        s_tx_len = 0U;
+        if (serve())
+        {
+          client->last_ms = bsp_millis();
+          client->used = true;
+        }
+        else
+        {
+          client_close(client);
+        }
+      }
+    }
+
+    now = bsp_millis();
+    if ((ready > 0) && FD_ISSET(listener, &readable))
+    {
+      client_accept(listener, now);
+    }
+
+    /* A connection that stays silent is closed: a new one after
+       CFG_HTTP_IDLE_TIMEOUT_MS, one between requests after
+       CFG_HTTP_KEEPALIVE_MS. */
+    for (size_t i = 0U; i < CFG_HTTP_MAX_CLIENTS; i++)
+    {
+      http_client_t *client = &s_clients[i];
+
+      if ((client->sock >= 0) &&
+          ((now - client->last_ms) > (client->used ? CFG_HTTP_KEEPALIVE_MS : CFG_HTTP_IDLE_TIMEOUT_MS)))
+      {
+        client_close(client);
+      }
+    }
   }
 }

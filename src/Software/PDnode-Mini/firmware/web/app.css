@@ -190,7 +190,9 @@ summary{cursor:pointer;color:var(--muted);font-size:13px;margin:8px 0}
 .bar i{display:block;height:100%;width:0;transition:width .3s;background:var(--accent)}
 #log{font:12px var(--mono);max-height:62vh;overflow:auto;white-space:pre-wrap}
 #log .W{color:var(--warn)}#log .E{color:var(--bad)}
-#dRegs{font:12px var(--mono);white-space:pre;overflow-x:auto;margin-top:10px}
+#dRegs{margin-top:10px}#dRegs pre{font:12px var(--mono);white-space:pre;overflow-x:auto;margin:0}
+table.regs td.mono{white-space:nowrap}tr.regsec td{color:var(--muted);font-weight:600;padding-top:14px}
+table.regsum{width:auto;margin:6px 0}
 #toast{position:fixed;right:20px;bottom:20px;padding:10px 14px;border-radius:var(--r2);background:var(--panel);
 border:1px solid var(--line2);font-size:13px;opacity:0;transition:opacity .15s;pointer-events:none;z-index:90}
 #toast.show{opacity:1}#toast.err{border-color:var(--bad);color:var(--bad)}

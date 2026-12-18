@@ -57,7 +57,7 @@ hal_fdcan_handle_t *mx_fdcan1_init(void)
   fdcan_nominal_bit_timing.nominal_prescaler  = 1;
   fdcan_nominal_bit_timing.nominal_time_seg1  = 229;
   fdcan_nominal_bit_timing.nominal_time_seg2  = 58;
-  fdcan_nominal_bit_timing.nominal_jump_width = 1;
+  fdcan_nominal_bit_timing.nominal_jump_width = 58;
 
   /* Data bitrate                             = 2000.000 kbps */
   /* Data time quanta                         = 13.89 ns */
@@ -67,7 +67,7 @@ hal_fdcan_handle_t *mx_fdcan1_init(void)
   fdcan_data_bit_timing.data_prescaler        = 2;
   fdcan_data_bit_timing.data_time_seg1        = 26;
   fdcan_data_bit_timing.data_time_seg2        = 9;
-  fdcan_data_bit_timing.data_jump_width       = 1;
+  fdcan_data_bit_timing.data_jump_width       = 9;
 
   fdcan_config.nominal_bit_timing   = fdcan_nominal_bit_timing;
   fdcan_config.data_bit_timing      = fdcan_data_bit_timing;

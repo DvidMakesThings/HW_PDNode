@@ -105,6 +105,46 @@ unset(_pdnm_host)
 unset(_pdnm_filex_cmake)
 unset(_pdnm_ux_user)
 
+# ST LwIP 2.5.1 takes a reference per TX segment but releases only the
+# chain head, and replays a freed RX buffer when the TCP/IP queue fills.
+# Replace the callbacks in the build copy only. They use the pack's private
+# queue and cache helpers, so must be compiled in the same translation unit.
+function(pdnm_fix_lwip_ethernet source)
+  set(code "${${source}}")
+  foreach(signature "hal_status_t tx_complete_cb" "hal_status_t rx_complete_cb"
+                    "err_t lwip_eth_interface_low_level_output")
+    # Prototypes are static or in the header. Each definition starts at
+    # column zero and ends at the next closing brace at column zero.
+    string(FIND "${code}" "\n${signature}(" start)
+    string(FIND "${code}" "\n${signature}(" last REVERSE)
+    if(start LESS 0 OR NOT start EQUAL last)
+      message(FATAL_ERROR "Review LwIP Ethernet pack change near '${signature}'")
+    endif()
+    string(SUBSTRING "${code}" 0 ${start} prefix)
+    string(SUBSTRING "${code}" ${start} -1 tail)
+    string(FIND "${tail}" "\n}" stop)
+    if(stop LESS 0)
+      message(FATAL_ERROR "Missing end of LwIP function '${signature}'")
+    endif()
+    math(EXPR after "${stop} + 2")
+    string(SUBSTRING "${tail}" ${after} -1 suffix)
+    set(code "${prefix}${suffix}")
+  endforeach()
+
+  # HAL will not call tx_complete_cb for a rejected TX request.
+  set(retry "} while (hal_status == HAL_BUSY);")
+  string(FIND "${code}" "${retry}" pos)
+  if(pos LESS 0)
+    message(FATAL_ERROR "Review LwIP Ethernet TX worker error handling")
+  endif()
+  string(REPLACE "${retry}" "${retry}\n        if (hal_status != HAL_OK) { pbuf_free(message.pbuf); }"
+         code "${code}")
+  string(REPLACE "MX_LWIP_MAX_ETH_TX_BUFFERS * sizeof(hal_eth_buffer_t *)"
+                 "MX_LWIP_MAX_ETH_TX_BUFFERS * sizeof(*eth_tx_buffer)" code "${code}")
+  string(APPEND code "\n#include \"eth_buffers.h\"\n")
+  set(${source} "${code}" PARENT_SCOPE)
+endfunction()
+
 # ------------------------------------------------------------------------------
 # Linker script: memory regions from the build
 # ------------------------------------------------------------------------------

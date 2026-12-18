@@ -12,6 +12,8 @@
  * | GET  /api/meta        | description of every parameter (identifier, unit,|
  * |                       | type, flags, instances, limits); "?p=" as above  |
  * | GET  /api/log         | event log                                        |
+ * | GET  /api/history/batch | "?c=<channel>:<cursor>,...": new history       |
+ * |                       | samples of several channels in one response      |
  * | POST /api/set         | body "name=value&name=value": write parameters   |
  * | POST /api/fw/upload   | body = firmware image file; stored and checked,  |
  * |                       | installed with a write to fw.install             |
@@ -28,7 +30,10 @@
  * /metrics also accepts HTTP Basic authorization with the same password
  * (any user name). Details: services/auth/auth.h.
  *
- * One connection is served at a time; every response closes the connection.
+ * Requests are answered one at a time. Up to CFG_HTTP_MAX_CLIENTS
+ * connections stay open between requests (HTTP/1.1 keep-alive; generated
+ * responses are sent with chunked transfer coding) and are watched together,
+ * so a connection on which nothing arrives does not delay the others.
  */
 
 #ifndef HTTP_SERVER_H

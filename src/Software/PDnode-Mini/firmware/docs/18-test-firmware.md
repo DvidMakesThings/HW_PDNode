@@ -49,7 +49,7 @@ USB CDC on the management port, the same port as the console of the application.
 
 Result lines of `test`:
 
-```
+```text
 RESULT <test> PASS|FAIL|ERROR [text]
 SUMMARY passed=<n> failed=<n>
 ```

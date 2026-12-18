@@ -22,7 +22,9 @@
 #include "lwip/memp.h"
 #include "lwip/netif.h"
 #include "lwip/stats.h"
+#include "lwip/tcp.h"
 #include "lwip/tcpip.h"
+#include "lwip/priv/tcp_priv.h"
 
 /** The Ethernet network interface. */
 static struct netif s_netif;
@@ -34,6 +36,8 @@ static volatile bool s_started;
 static bool s_dhcp;
 /** true when the mDNS responder was started (setting net.mdns). */
 static bool s_mdns;
+/** Registration of link_changed() with the network stack. */
+static netif_ext_callback_t s_ext_callback;
 
 /**
  * @brief  Supply the TXT record of the mDNS "_http" service.
@@ -60,6 +64,78 @@ static void status_callback(struct netif *netif)
   {
     /* Announce the (new) address. */
     mdns_resp_netif_settings_changed(netif);
+  }
+}
+
+/**
+ * @brief  Send the waiting data of every TCP connection again at once and
+ *         restart its retransmission back-off. Called when the link returns.
+ *
+ * While the link is down nothing can be sent, and each retransmission time-out
+ * doubles the next one (tcp_slowtmr(), tcp_backoff[]). After a few seconds
+ * without a link the next attempt can be many seconds away, so replies,
+ * handshakes and connection ends would wait that long after the cable is
+ * back. Connections without outstanding data are not touched.
+ *
+ * Runs with the TCP/IP core lock held.
+ * @param  None
+ * @return None
+ */
+static void tcp_resume_all(void)
+{
+  for (struct tcp_pcb *pcb = tcp_active_pcbs; pcb != NULL; pcb = pcb->next)
+  {
+    if ((pcb->unacked == NULL) && (pcb->unsent == NULL))
+    {
+      continue;
+    }
+    pcb->nrtx = 0U;
+    pcb->rto = (s16_t)((pcb->sa >> 3) + pcb->sv);
+    pcb->rtime = 0;
+    if (pcb->unacked != NULL)
+    {
+      /* Unacknowledged segments are queued again and sent. */
+      tcp_rexmit_rto(pcb);
+    }
+    else
+    {
+      (void)tcp_output(pcb);
+    }
+  }
+}
+
+/**
+ * @brief  LwIP callback: a state of the interface changed. On a link change
+ *         the event log gets an entry at once (the network task only polls
+ *         once a second, a short loss would not show); when the link returns
+ *         the TCP connections continue without waiting for their backed-off
+ *         retransmission timers. The link state reaches the stack through the
+ *         link monitor thread, after the debounce of mx_phy1.c.
+ *
+ * Runs with the TCP/IP core lock held.
+ * @param  netif   Interface.
+ * @param  reason  Changes, LWIP_NSC_* bits.
+ * @param  args    Details of the changes.
+ * @return None
+ */
+static void link_changed(struct netif *netif, netif_nsc_reason_t reason, const netif_ext_callback_args_t *args)
+{
+  uint32_t speed = 0U;
+  bool full_duplex = false;
+
+  if ((netif != &s_netif) || ((reason & LWIP_NSC_LINK_CHANGED) == 0U) || (args == NULL))
+  {
+    return;
+  }
+  if (args->link_changed.state != 0U)
+  {
+    tcp_resume_all();
+    (void)mx_phy1_link_state(&speed, &full_duplex);
+    syslog_write(SYSLOG_INFO, "NET: link up, %u Mbit/s %s duplex", (unsigned)speed, full_duplex ? "full" : "half");
+  }
+  else
+  {
+    syslog_write(SYSLOG_WARNING, "NET: link down");
   }
 }
 
@@ -113,6 +189,7 @@ bool net_start(void)
   bsp_eth_set_mac(mac);
 
   LOCK_TCPIP_CORE();
+  netif_add_ext_callback(&s_ext_callback, link_changed);
   /* mx_lwip_init_interface_1() resets and identifies the PHY and connects the
      interface to ETH1. */
   ok = (netif_add(&s_netif, &ip, &mask, &gateway, mx_lwip_get_interface_context_1(),

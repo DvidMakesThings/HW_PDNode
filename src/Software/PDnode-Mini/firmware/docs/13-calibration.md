@@ -6,13 +6,13 @@ Code: `firmware/services/calibration/`, measurement in `firmware/services/power_
 
 Every calibrated channel has two coefficients:
 
-```
+```text
 calibrated = raw x gain / 1000000 + offset
 ```
 
-- **raw**: the value the firmware calculates from the hardware (divider ratio, shunt, amplifier gain, reference subtraction), in mV or mA.
-- **gain**: in parts per million; 1000000 = 1.0. Accepted range 500000..2000000.
-- **offset**: in mV or mA. Accepted range -100000..100000.
+- `raw`: the value the firmware calculates from the hardware (divider ratio, shunt, amplifier gain, reference subtraction), in mV or mA.
+- `gain`: in parts per million; 1000000 = 1.0. Accepted range 500000..2000000.
+- `offset`: in mV or mA. Accepted range -100000..100000.
 
 The calculation uses 64-bit integer arithmetic. The measurement services apply the calibration once, so every interface shows the same calibrated value. A new unit has gain 1000000 and offset 0 on all channels.
 
@@ -44,7 +44,7 @@ Derived values use the calibrated values: `in.power` = `in.voltage` x `in.curren
 
 The PD port voltages (channels 9 to 12) are `pd.measured_voltage`; the VBUS value in a recorded PD fault (`pd.fault_vbus`) is calibrated as well.
 
-**Not calibrated**: all values reported by the MPQ4242 controllers (contract power, requested current, output voltage setting), which are passed on as the controllers deliver them.
+The values reported by the MPQ4242 controllers (contract power, requested current, output voltage setting) are not calibrated; they are passed on as the controllers deliver them.
 
 ## 3. Access
 
@@ -60,7 +60,7 @@ Group `cal` of the parameter registry; instance = channel number.
 | `cal.factory_present` | R | 1 = a factory calibration is stored |
 | `cal.restore_factory` | action | Replace the active coefficients by the factory calibration |
 
-Available on the web page (Settings, Calibration), the USB command line (`list cal.`, `set cal.gain.1 1003200`), CAN and the Prometheus endpoint. The calibration group is not part of the SNMP MIB.
+Available on the web page (Maintenance, Calibration), the USB command line (`list cal.`, `set cal.gain.1 1003200`), CAN and the Prometheus endpoint. The calibration group is not part of the SNMP MIB.
 
 A coefficient outside its range is rejected with "invalid value". New coefficients take effect with the next measurement cycle (250 ms).
 
@@ -75,7 +75,7 @@ Equipment: a reference voltmeter and ammeter, or a calibrated source and load, o
 3. Apply a high reference value `ref2`; read `raw2`.
 4. Calculate
 
-   ```
+   ```text
    gain   = (ref2 - ref1) x 1000000 / (raw2 - raw1)
    offset = ref1 - raw1 x gain / 1000000
    ```
@@ -110,8 +110,8 @@ The reference points are suggestions. They are not derived from a measured error
 | Factory calibration | Record of its own in the EEPROM | `mfg calstore` on the USB command line | kept |
 
 - Active coefficients are stored with the configuration (2 s after the last change, or at once with `sys.save`).
-- **Save as factory calibration** (manufacturing step): calibrate, verify, then `mfg calstore`. The command writes the active coefficients into the factory calibration record.
-- **Restore factory calibration**: `cal.restore_factory` on any interface, and automatically as part of a factory reset. A unit without a factory calibration gets gain 1000000 and offset 0.
+- Save as factory calibration (manufacturing step): calibrate, verify, then `mfg calstore`. The command writes the active coefficients into the factory calibration record.
+- Restore factory calibration: `cal.restore_factory` on any interface, and automatically as part of a factory reset. A unit without a factory calibration gets gain 1000000 and offset 0.
 - Coefficients found outside their range in a loaded record are not used. The channel runs with gain 1000000 and offset 0.
 
 Record layout: EEPROM memory map, sections 5 and 7.

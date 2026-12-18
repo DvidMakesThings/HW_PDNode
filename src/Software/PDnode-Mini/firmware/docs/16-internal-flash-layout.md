@@ -30,13 +30,13 @@ The two banks are used as one address range of 1 MB. The bank-swap option is not
 
 Protection settings: none. The option bytes for the write protection of the bootloader and the test firmware partition are not set by the firmware or by `tools/build.py`; see section 8.
 
-Sizes of the release build (`-Os`, GCC 14.3.1):
+Sizes of the release build of firmware 1.0.1 (`-Os`, GCC 14.3.1, 2026-12-16; `text` + `data` of `arm-none-eabi-size`):
 
 | Image | Flash bytes | Partition | Used |
 |---|---:|---:|---:|
-| Bootloader | 10872 | 32768 | 33 % |
-| Application | 262896 | 851904 (partition without image header) | 31 % |
-| Test firmware | 97872 | 163776 (partition without image header) | 60 % |
+| Bootloader | 10980 | 32768 | 34 % |
+| Application | 304720 | 851904 (partition without image header) | 36 % |
+| Test firmware | 99336 | 163776 (partition without image header) | 61 % |
 
 Only the release configuration is built. It is compiled with `-g`, so the ELF files (`PDNMINI_Firmware_vXYZ.elf`, `PDNMINI_TestFirmware_vXYZ.elf`, `PDNMINI_Bootloader_vXYZ.elf`) hold the debug information for debugging through SWD.
 

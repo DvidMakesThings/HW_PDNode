@@ -34,6 +34,8 @@
 static uint8_t g_ee[CFG_EEPROM_SIZE_BYTES];
 /** Number of at24c256_write() calls. */
 static int g_writes;
+/** State seen by a reader during the EEPROM write. */
+static bool g_pending_during_write;
 /** When not negative: the next EEPROM write stores this number of bytes only and fails. */
 static int g_fail_after = -1;
 /** Not 0: bsp_random() fails. */
@@ -82,6 +84,7 @@ bool at24c256_write(uint16_t a, const uint8_t *d, size_t n)
   {
     return false;
   }
+  g_pending_during_write = settings_pending();
   if (g_fail_after >= 0)
   {
     size_t part = (size_t)g_fail_after < n ? (size_t)g_fail_after : n;
@@ -338,6 +341,7 @@ int main(void)
   settings_process();
   CHECK("write waits for the save delay", g_writes == w);
   save();
+  CHECK("unsaved stays set through the write", g_pending_during_write && !settings_pending());
   CHECK("one write to copy A",
         g_writes == w + 1 && g_ee[CFG_SETTINGS_ADDR_COPY_A] == 'P' && g_ee[CFG_SETTINGS_ADDR_COPY_B] == 0xFF);
   CHECK("restart: configuration loaded", reboot());
@@ -402,7 +406,7 @@ int main(void)
             mpq4242_pdo_image_max_power_mw(s.pd_profile[0]) <= 45000);
       CHECK("older record: monitor, CAN and service defaults",
             s.usba_current_range[1] == 3 && s.usba_voltage_high_mv[0] == 5500 && s.usba_voltage_low_mv[1] == 4500 &&
-            s.usba_current_high_ma[0] == 700 && s.usba_current_low_ma[1] == 0 &&
+            s.usba_current_high_ma[0] == 700 && s.usba_current_low_ma[1] == -50 &&
             s.usba_alert_enable[0] == 3 && s.can_nominal_bitrate == 0 && s.can_data_bitrate == 0 &&
             s.can_tx_brs == 1 && s.snmp_enable == 1 && s.metrics_enable == 1 && s.net_mdns == 1);
     }
@@ -435,9 +439,21 @@ int main(void)
     CHECK("version 3: earlier default names renamed, own names and other numbers kept",
           strcmp(s.pd_name[0], "PD-Port1") == 0 && strcmp(s.pd_name[1], "Camera") == 0 &&
           strcmp(s.pd_name[2], "USB-C 1") == 0 && strcmp(s.usba_name[1], "USBA-Port2") == 0);
-    CHECK("version 3: earlier default USB-A limits replaced, changed limits kept",
+    CHECK("version 3: update USB-A defaults and bound legacy limits",
           s.usba_voltage_high_mv[0] == 5500 && s.usba_voltage_low_mv[0] == 4500 && s.usba_current_high_ma[0] == 700 &&
-          s.usba_current_low_ma[0] == 0 && s.usba_current_high_ma[1] == 1500 && s.usba_voltage_high_mv[1] == 39843);
+          s.usba_current_low_ma[0] == -50 && s.usba_current_high_ma[1] == 800 && s.usba_current_low_ma[1] == -50 &&
+          s.usba_voltage_high_mv[1] == 39843);
+    s.usba_current_high_ma[0] = -2800;
+    s.usba_current_low_ma[0] = -3000;
+    s.usba_current_high_ma[1] = 650;
+    s.usba_current_low_ma[1] = -500;
+    settings_set(&s);
+    save();
+    reboot();
+    settings_get(&s);
+    CHECK("repair offset drift on both USB-A ports without replacing a valid upper limit",
+          s.usba_current_high_ma[0] == 700 && s.usba_current_low_ma[0] == -50 &&
+          s.usba_current_high_ma[1] == 650 && s.usba_current_low_ma[1] == -50);
     CHECK("version 3: only the profile Default exists, no port follows one",
           strcmp(s.pd_library_name[0], "Default") == 0 && s.pd_library_name[1][0] == '\0' &&
           s.pd_library_name[3][0] == '\0' && s.pd_profile_source[0] == 0 &&

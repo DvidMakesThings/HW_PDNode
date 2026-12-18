@@ -80,9 +80,15 @@ const TOAST_MS = 2600;
 const IDLE_MS = 2000;
 /** Time after which a request to the device is given up, in ms. */
 const REQUEST_TIMEOUT_MS = 5000;
-/** Failed refreshes in a row after which the connection is shown as lost. The device serves one connection at a
+/** Time after which a periodic read is given up, in ms. The next refresh asks again, so a lost request costs one
+ *  refresh period instead of the full request timeout. */
+const POLL_TIMEOUT_MS = 2500;
+/** Failed refreshes in a row after which the connection is shown as lost. The device answers one request at a
  *  time, so a single request can fail while it is busy. */
 const OFFLINE_AFTER = 3;
+/** Counts the writes to the device; it changes when a write is sent and when its reply arrives. A read that was
+ *  under way meanwhile may hold the state from before the write and is not shown. */
+let writeSeq = 0;
 /** Failed refreshes in a row. */
 let failures = 0;
 /** Last values received from the device, indexed by parameter name. Holds only what the pages asked for. */
@@ -136,12 +142,13 @@ function showToast(text, isError) {
  *         request fails with the error 'login'; the login request itself is excluded from this, its reply is
  *         returned.
  * @param  url      Address of the request.
- * @param  options  Additional fetch() options (method, headers, body); may be omitted.
+ * @param  options    Additional fetch() options (method, headers, body); may be omitted.
+ * @param  timeoutMs  Time after which the request is given up, in ms; REQUEST_TIMEOUT_MS when omitted.
  * @return Promise of the decoded reply.
  */
-async function api(url, options) {
+async function api(url, options, timeoutMs) {
   const abort = new AbortController();
-  const timeout = setTimeout(() => abort.abort(), REQUEST_TIMEOUT_MS);
+  const timeout = setTimeout(() => abort.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
   try {
     const response = await fetch(url, Object.assign({ cache: 'no-store', credentials: 'same-origin',
       signal: abort.signal }, options || {}));
@@ -179,18 +186,22 @@ function post(url, fields) {
  * @return Promise of true when the device accepted all values, otherwise false.
  */
 async function setParams(fields) {
+  writeSeq++;
   const request = post('/api/set', fields);
   try {
     const reply = await request;
+    writeSeq++;
     if (!reply.ok) {
       showToast((reply.name ? reply.name + ': ' : '') + reply.error, true);
     }
     refresh();
     return reply.ok;
   } catch (error) {
+    writeSeq++;
     if (error.message != 'login') {
       showToast('No connection to the device', true);
     }
+    refresh();
     return false;
   }
 }
@@ -434,15 +445,34 @@ function setDot(element, style) {
 }
 
 /**
- * @brief  Show the state of a switch and set the function that is called when the switch is clicked.
- * @param  element  Switch element.
- * @param  on       State to show.
- * @param  handler  Click handler; it replaces the handler set before.
+ * @brief  Show the state of a switch and set the function that is called when the switch is clicked. A click shows
+ *         the new state at once; until the handler has finished, the switch ignores further clicks and keeps the
+ *         state shown. The next refresh then shows the state the device reports.
+ * @param  element     Switch element.
+ * @param  on          State to show.
+ * @param  handler     Click handler; it replaces the handler set before. May return a promise.
+ * @param  optimistic  false: the switch is not changed before the handler has finished, for example when the
+ *                     handler asks for a confirmation first. Default true.
  * @return None
  */
-function setSwitch(element, on, handler) {
-  element.classList.toggle('on', !!on);
-  element.onclick = handler;
+function setSwitch(element, on, handler, optimistic) {
+  if (!element.dataset.pending) {
+    element.classList.toggle('on', !!on);
+  }
+  element.onclick = async () => {
+    if (element.dataset.pending) {
+      return;
+    }
+    element.dataset.pending = '1';
+    if (optimistic !== false) {
+      element.classList.toggle('on', !on);
+    }
+    try {
+      await handler();
+    } finally {
+      delete element.dataset.pending;
+    }
+  };
 }
 
 /**
@@ -799,9 +829,16 @@ async function update() {
     return;
   }
   const lists = COMMON.concat(page.needs());
+  const seq = writeSeq;
   try {
     await loadMeta(lists);
-    Object.assign(params, await api('/api/params?p=' + lists.join(';')));
+    const values = await api('/api/params?p=' + lists.join(';'), null, POLL_TIMEOUT_MS);
+    if (seq != writeSeq) {
+      /* A write was sent or answered meanwhile: the values can be older than the write. */
+      again = true;
+      return;
+    }
+    Object.assign(params, values);
   } catch (error) {
     if (error.message == 'login') {
       setConnection('login required', 'warn');
@@ -889,7 +926,7 @@ function registerPage(name, page) {
 /** True while a history CSV download runs; graph refreshes pause meanwhile. */
 let historyDownloading = false;
 
-/** Network failures in a row after which a history request is given up. The device serves one connection at a time,
+/** Network failures in a row after which a history request is given up. The device answers one request at a time,
  *  so a request can be refused or cut while it serves another one, for example the parameter refresh. */
 const HISTORY_NETWORK_RETRIES = 6;
 
@@ -992,7 +1029,7 @@ async function historyDownload(channel, button) {
 }
 
 /**
- * @brief  Load the script file of a page. The device serves one connection at a time, so a request can be refused
+ * @brief  Load the script file of a page. The device answers one request at a time, so a request can be refused
  *         while it is busy; a failed load is repeated up to two times after a short pause.
  * @param  name  Page name.
  * @return Promise that is fulfilled when the script has run.

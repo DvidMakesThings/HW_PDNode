@@ -14,6 +14,7 @@
  * is the number of failed checks.
  */
 
+#include <setjmp.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -80,16 +81,48 @@ bool bsp_can_send(const bsp_can_frame_t *f)
   return true;
 }
 
+/* Drive one iteration of the real task, then leave its infinite polling loop. */
+static jmp_buf poll_done;
+static bool polled;
+static const bsp_can_frame_t *incoming;
+
 /**
- * @brief  Stand-in for the CAN controller: no frame is ever received. The
- *         test passes its requests to handle_request() directly.
- * @param  f  Receives the frame; not written.
- * @param  t  Maximum time to wait in milliseconds; not used.
- * @return false.
+ * @brief  Stand-in for the CAN driver: deliver the frame set by poll_once()
+ *         once, then leave the polling loop of the task under test.
+ * @param  f  Receives the frame.
+ * @param  t  Time-out in ms; not used.
+ * @return true when a frame was delivered, false when none was set.
  */
 bool bsp_can_receive(bsp_can_frame_t *f, uint32_t t)
 {
-  return false;
+  if (polled)
+  {
+    longjmp(poll_done, 1);
+  }
+  polled = true;
+  if (incoming == NULL)
+  {
+    return false;
+  }
+  *f = *incoming;
+  return true;
+}
+
+/**
+ * @brief  Run one iteration of can_proto_task() with one received frame and
+ *         return when the task polls for the next frame.
+ * @param  frame  Frame to deliver, or NULL for none.
+ * @return None
+ */
+static void poll_once(const bsp_can_frame_t *frame)
+{
+  incoming = frame;
+  polled = false;
+  if (setjmp(poll_done) == 0)
+  {
+    can_proto_task(NULL);
+  }
+  incoming = NULL;
 }
 
 /**
@@ -430,6 +463,58 @@ int main(void)
   CHECK("begin with invalid size", g_tx.data[1] == FW_ERR_SIZE);
   data(false, 0, img, 5);
   CHECK("...leaves no open transfer", g_tx.data[1] == FW_ERR_SEQUENCE);
+  rq(false, 4, end);
+  CHECK("END without BEGIN", g_tx.data[1] == FW_ERR_SEQUENCE);
+  rq(true, 4, abort_);
+  int aborted = g_abort;
+  rq(true, 4, abort_);
+  CHECK("duplicate ABORT is harmless", g_tx.data[1] == FW_OK && g_abort == aborted);
+  uint8_t short_begin[7] = {0x10};
+  rq(false, 7, short_begin);
+  CHECK("truncated BEGIN refused", g_tx.data[1] == FW_ERR_PARAM && !s_fw_active);
+  begin(1000);
+  uint8_t empty[4] = {0x11};
+  rq(true, 4, empty);
+  CHECK("zero length DATA refused", g_tx.data[1] == FW_ERR_PARAM && acked() == 0);
+  data(true, 0, img, 61);
+  rq(true, 4, end);
+  CHECK("incomplete image refused", g_tx.data[1] == FW_ERR_SIZE && !s_fw_active);
+  begin(1000);
+  data(false, 0, img, 5);
+  g_write_result = FW_ERR_EXT_FLASH;
+  int finished = g_finish;
+  rq(false, 4, end);
+  CHECK("last block failure prevents finish", g_tx.data[1] == FW_ERR_EXT_FLASH &&
+        g_finish == finished && !s_fw_active);
+  g_write_result = FW_OK;
+
+  /* Let the inactivity timer cross the 32-bit millisecond rollover. */
+  g_now = UINT32_MAX - 100U;
+  begin(1000);
+  data(false, 0, img, 5);
+  int sent = g_tx_count;
+  bsp_can_frame_t frame = {0};
+  frame.len = 4;
+  frame.data[0] = 0x13;
+  frame.id = CFG_CAN_ID_REQUEST_BASE + 2;
+  poll_once(&frame);
+  CHECK("other node ignored", g_tx_count == sent && s_fw_active);
+  frame.id = CFG_CAN_ID_REQUEST_BASE + 1;
+  frame.extended = true;
+  poll_once(&frame);
+  CHECK("extended alias ignored", g_tx_count == sent && s_fw_active);
+  g_now += CFG_CAN_FW_TIMEOUT_MS;
+  poll_once(NULL);
+  CHECK("transfer remains active at timeout boundary", s_fw_active);
+  g_now++;
+  poll_once(NULL);
+  CHECK("timeout aborts stalled transfer exactly once", !s_fw_active && g_abort == aborted + 1);
+  data(false, 1, img + 5, 5);
+  CHECK("late DATA after timeout refused", g_tx.data[1] == FW_ERR_SEQUENCE);
+  begin(1000);
+  CHECK("new transfer after timeout starts clean", transfer(true, img, 1000));
+  rq(true, 4, end);
+  CHECK("no stale data after timeout", g_tx.data[1] == FW_OK && g_len == 1000 && !memcmp(g_fw, img, 1000));
   printf("failures: %d\n", fails);
   return fails;
 }

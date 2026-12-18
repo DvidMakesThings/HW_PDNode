@@ -64,9 +64,6 @@
 #define PDO_I_MAX ((int32_t)MPQ4242_CURRENT_MAX_MA)
 /** Largest power of a power data object. */
 #define PDO_P_MAX ((int32_t)MPQ4242_POWER_MAX_MW)
-/** Largest current limit of the USB-A monitor: full scale of the widest
- *  sense range (80 mV) plus the rounding of the end value. */
-#define UA_I_MAX  ((int32_t)((80000ULL * 1000ULL) / CFG_PAC_SHUNT_UOHM) + 2)
 
 /** First item of the fields of PDO2; four items per object. */
 #define PD_ITEM_PDO2        44U
@@ -258,8 +255,8 @@ const param_desc_t g_param_table[] = {
   { PARAM_ID(PG_USBA, 19U), "usba.fault_retries", "",    T_U,  R,   UA_N, 0, 0 },
   { PARAM_ID(PG_USBA, 20U), "usba.voltage_high",  "mV",  T_U,  RW,  UA_N, 0, (int32_t)PAC1720_VSOURCE_FULL_SCALE_MV },
   { PARAM_ID(PG_USBA, 21U), "usba.voltage_low",   "mV",  T_U,  RW,  UA_N, 0, (int32_t)PAC1720_VSOURCE_FULL_SCALE_MV },
-  { PARAM_ID(PG_USBA, 22U), "usba.current_high",  "mA",  T_I,  RW,  UA_N, -UA_I_MAX, UA_I_MAX },
-  { PARAM_ID(PG_USBA, 23U), "usba.current_low",   "mA",  T_I,  RW,  UA_N, -UA_I_MAX, UA_I_MAX },
+  { PARAM_ID(PG_USBA, 22U), "usba.current_high",  "mA",  T_I,  RW,  UA_N, 0, CFG_USBA_CURRENT_MAX_MA },
+  { PARAM_ID(PG_USBA, 23U), "usba.current_low",   "mA",  T_I,  RW,  UA_N, CFG_USBA_CURRENT_LOW_DEFAULT_MA, CFG_USBA_CURRENT_MAX_MA - 1 },
   { PARAM_ID(PG_USBA, 24U), "usba.alert_enable",  "",    T_U,  RW,  UA_N, 0, 3 },
   { PARAM_ID(PG_USBA, 25U), "usba.current_sample_time", "", T_U, RW, UA_N, 0, (int32_t)PAC1720_CURRENT_SAMPLE_TIME_MAX },
   { PARAM_ID(PG_USBA, 26U), "usba.current_averaging", "", T_U, RW,  UA_N, 0, (int32_t)PAC1720_AVERAGING_MAX },
@@ -1739,7 +1736,10 @@ static param_status_t write_usba(uint8_t item, uint8_t instance, const param_val
     case 28U: config.voltage_sample_time = number; break;
     default:  config.voltage_averaging = number; break;
   }
-  ok = pac1720_config_valid(&config, CFG_PAC_SHUNT_UOHM);
+  /* At 10 mV the offset puts a zero upper limit at the lowest code,
+     leaving no room for a lower threshold. */
+  ok = pac1720_config_valid(&config, CFG_PAC_SHUNT_UOHM) &&
+       ((config.current_range != 0U) || (config.current_high_ma != 0));
   if (ok)
   {
     edit->usba_voltage_high_mv[index] = config.voltage_high_mv;

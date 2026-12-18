@@ -35,16 +35,17 @@ typedef struct
   bool     output_on;       /**< Level last written to the enable output. */
   uint32_t on_since_ms;     /**< bsp_millis() when the enable output was driven high. */
   uint32_t image_ms;        /**< bsp_millis() of the last read-back of the PDO registers. */
-  uint32_t write_ms;        /**< bsp_millis() of the last attempt to write the profile. */
-  bool     write_tried;     /**< write_ms is valid. */
+  uint32_t failed_write_ms; /**< bsp_millis() of the last failed profile write. */
+  bool     write_failed;    /**< A profile write failed and the error was logged. */
   bool     apply_request;   /**< Write the profile at the next poll, also when it matches. */
+  bool     fresh_start;     /**< The controller (re)started and has not received the stored profile yet: it
+                                 advertised its factory objects, and an attached sink negotiated with those. */
   bool     restart_request; /**< Restart of the controller requested. */
   bool     hard_reset_request; /**< USB PD hard reset to the device requested. */
   uint16_t caps_resends;    /**< Source capabilities sent again since the device attached without a contract. */
   uint32_t caps_ms;         /**< bsp_millis() when the source capabilities were last sent again. */
   bool     restart_active;  /**< The enable output is held low for a restart. */
   uint32_t restart_ms;      /**< bsp_millis() when the restart drove the output low. */
-  bool     failure_logged;  /**< The profile failure was written to the log. */
   bool     absence_logged;  /**< The missing controller was written to the log. */
   bool     clear_request;   /**< Clearing of the fault requested. */
   bool     protection_copy; /**< Copy of the protection settings from the controller requested. */
@@ -54,6 +55,8 @@ typedef struct
   const char *fault_cause;  /**< Cause of the last fault the controller reported, NULL = none yet. */
   bool     attached;        /**< The sink was attached at the last successful poll. */
   uint32_t attach_ms;       /**< bsp_millis() when the sink attached. */
+  uint32_t negotiate_ms;    /**< bsp_millis() when the sink attached or the last hard reset was sent: the start
+                                 of the negotiation that caps_resend_step() waits for. */
   uint8_t  pdo_index;       /**< Selected object at the last successful poll. */
   uint8_t  previous_pdo;    /**< Selected object before the last change. */
   uint32_t change_ms;       /**< bsp_millis() of the last change of the selected object. */
@@ -358,6 +361,10 @@ static void hard_reset_step(uint8_t index)
   {
     bool ok = mpq4242_send_hard_reset();
 
+    if (ok)
+    {
+      work->negotiate_ms = bsp_millis();
+    }
     syslog_write(ok ? SYSLOG_INFO : SYSLOG_ERROR, "PD port %u: hard reset %s", (unsigned)(index + 1U),
                  ok ? "sent" : "could not be sent");
   }
@@ -381,8 +388,9 @@ static void hard_reset_step(uint8_t index)
 static void caps_resend_step(uint8_t index, const mpq4242_status_t *status, uint32_t now)
 {
   port_work_t *work = &s_work[index];
-  /* work->attached and work->attach_ms are updated after this step. */
-  uint32_t attached_for = work->attached ? (now - work->attach_ms) : 0U;
+  /* work->attached and work->negotiate_ms are updated after this step for a
+     new attachment. After a hard reset the sink negotiates from the start. */
+  uint32_t attached_for = work->attached ? (now - work->negotiate_ms) : 0U;
 
   if (!status->attached || (status->pdo_index != 0U) || (attached_for >= CFG_PD_CAPS_RESEND_WINDOW_MS))
   {
@@ -420,20 +428,33 @@ static void caps_resend_step(uint8_t index, const mpq4242_status_t *status, uint
  * requested, followed by the command to send the source capabilities again.
  * After a failed attempt the next one waits CFG_PD_PROFILE_RETRY_MS.
  *
+ * The first write after the controller started is different when a sink is
+ * attached. The controller starts with its factory objects (45 W), and a
+ * sink that is already plugged in negotiates with those within a few hundred
+ * milliseconds, before the first poll can write the stored profile. Sending
+ * the capabilities again is not enough for every sink: some keep the
+ * contract they chose (observed: a 20 V 5 A decoy stays at PDO1 5 V). That
+ * write is therefore followed by a USB PD hard reset, so the sink negotiates
+ * again from the start with the stored objects. Its supply drops for a moment,
+ * less than a second after it was switched on. Later writes (an application
+ * of a changed profile) only send the capabilities again.
+ *
  * @param  index       Port index.
  * @param  now         bsp_millis().
+ * @param  attached    A sink is attached (status read in this poll).
  * @param  advertised  Registers 00h..15h read from the controller; updated
  *                     when the profile was written.
  * @param  writes      Incremented when the profile was written.
  * @return ::pd_profile_state_t of the port.
  */
-static uint8_t profile_step(uint8_t index, uint32_t now, uint8_t *advertised, uint32_t *writes)
+static uint8_t profile_step(uint8_t index, uint32_t now, bool attached, uint8_t *advertised, uint32_t *writes)
 {
   port_work_t *work = &s_work[index];
   uint8_t profile[MPQ4242_PDO_IMAGE_BYTES];
   uint8_t pdo1_code = 0U;
   bool custom;
   bool requested;
+  bool renegotiate;
 
   (void)xSemaphoreTake(s_mutex, portMAX_DELAY);
   custom = s_active_mode[index] == (uint8_t)PD_PROFILE_MODE_CUSTOM;
@@ -444,7 +465,8 @@ static uint8_t profile_step(uint8_t index, uint32_t now, uint8_t *advertised, ui
 
   if (!custom)
   {
-    work->failure_logged = false;
+    work->write_failed = false;
+    work->fresh_start = false;
     return (uint8_t)PD_PROFILE_STATE_FACTORY;
   }
   if (!mpq4242_get_pdo1_voltage(&pdo1_code))
@@ -453,29 +475,40 @@ static uint8_t profile_step(uint8_t index, uint32_t now, uint8_t *advertised, ui
   }
   if (mpq4242_pdo_image_equal(advertised, profile) && (pdo1_code == CFG_PD_PDO1_VOLTAGE_CODE) && !requested)
   {
-    work->failure_logged = false;
+    /* The controller already holds the profile (it kept running, for
+       example over a restart of the MCU): the sink negotiated with it. */
+    work->write_failed = false;
+    work->fresh_start = false;
     return (uint8_t)PD_PROFILE_STATE_APPLIED;
   }
-  if (!requested && work->write_tried && ((now - work->write_ms) < CFG_PD_PROFILE_RETRY_MS))
+  /* A restart can restore factory PDOs immediately after a successful write. */
+  if (!requested && work->write_failed && ((now - work->failed_write_ms) < CFG_PD_PROFILE_RETRY_MS))
   {
     return (uint8_t)PD_PROFILE_STATE_FAILED;
   }
 
-  work->write_ms = now;
-  work->write_tried = true;
+  renegotiate = work->fresh_start && attached;
   if (mpq4242_write_pdo_image(profile) && mpq4242_set_pdo1_voltage(CFG_PD_PDO1_VOLTAGE_CODE) &&
-      mpq4242_send_source_capabilities() && mpq4242_read_pdo_image(advertised))
+      (renegotiate ? mpq4242_send_hard_reset() : mpq4242_send_source_capabilities()) &&
+      mpq4242_read_pdo_image(advertised))
   {
     (*writes)++;
-    work->failure_logged = false;
-    syslog_write(SYSLOG_INFO, "PD port %u: power profile written (%lu mW max, PDO1 %lu mV)", (unsigned)(index + 1U),
+    work->write_failed = false;
+    work->fresh_start = false;
+    if (renegotiate)
+    {
+      work->negotiate_ms = now;
+    }
+    syslog_write(SYSLOG_INFO, "PD port %u: power profile written (%lu mW max, PDO1 %lu mV)%s", (unsigned)(index + 1U),
                  (unsigned long)mpq4242_pdo_image_max_power_mw(profile),
-                 (unsigned long)(5000U + (50U * CFG_PD_PDO1_VOLTAGE_CODE)));
+                 (unsigned long)(5000U + (50U * CFG_PD_PDO1_VOLTAGE_CODE)),
+                 renegotiate ? ", hard reset: the device negotiates again" : "");
     return (uint8_t)PD_PROFILE_STATE_APPLIED;
   }
-  if (!work->failure_logged)
+  work->failed_write_ms = now;
+  if (!work->write_failed)
   {
-    work->failure_logged = true;
+    work->write_failed = true;
     syslog_write(SYSLOG_ERROR, "PD port %u: power profile could not be written", (unsigned)(index + 1U));
   }
   return (uint8_t)PD_PROFILE_STATE_FAILED;
@@ -830,6 +863,9 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
         if (mpq4242_identify() && mpq4242_read_identity(&port.otp_suffix, &port.otp_revision))
         {
           work->ready = true;
+          /* A controller that was not answering has started again with its
+             factory objects, unless it kept running (see profile_step()). */
+          work->fresh_start = true;
           work->image_ms = now - CFG_PD_PROFILE_CHECK_MS;
           first_contact = !port.present;
           port.present = true;
@@ -847,7 +883,7 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
       }
       if (comm_ok && port.advertised_valid)
       {
-        port.profile_state = profile_step(index, now, port.advertised, &port.profile_writes);
+        port.profile_state = profile_step(index, now, status.attached, port.advertised, &port.profile_writes);
       }
       if (comm_ok)
       {
@@ -906,6 +942,11 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
     if (status.attached && !work->attached)
     {
       work->attach_ms = now;
+      /* A hard reset sent in this poll started the negotiation already. */
+      if ((now - work->negotiate_ms) > CFG_POWER_POLL_PERIOD_MS)
+      {
+        work->negotiate_ms = now;
+      }
     }
     work->attached = status.attached;
     if (status.pdo_index != work->pdo_index)
@@ -1413,16 +1454,24 @@ bool pd_ports_read_reg(uint8_t port, uint8_t reg, uint8_t *value)
   {
     return false;
   }
+  /* A disabled controller has no I2C interface. A register dump must not
+     issue a failed bus transaction for every unavailable register. */
+  (void)xSemaphoreTake(s_mutex, portMAX_DELAY);
+  if (!s_work[port - 1U].output_on)
+  {
+    (void)xSemaphoreGive(s_mutex);
+    return false;
+  }
   if ((reg == MPQ4242_REG_STATUS1) || (reg == MPQ4242_REG_STATUS2))
   {
     /* These two registers are cleared by reading. A read from here would take
        events away from the poll, so the value of the last poll is returned. */
-    (void)xSemaphoreTake(s_mutex, portMAX_DELAY);
     ok = s_ports[port - 1U].comm_ok;
     *value = s_ports[port - 1U].status.raw[reg - MPQ4242_REG_STATUS1];
     (void)xSemaphoreGive(s_mutex);
     return ok;
   }
+  (void)xSemaphoreGive(s_mutex);
   if (!port_open((uint8_t)(port - 1U)))
   {
     return false;

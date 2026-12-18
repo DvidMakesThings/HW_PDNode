@@ -153,7 +153,7 @@ The periods are `CFG_HEARTBEAT_PERIOD_MS` and `CFG_HEARTBEAT_FAULT_PERIOD_MS`. W
 
 ## 7. Event log
 
-32 entries in RAM, each with sequence number, uptime, level and text. Readable in the web interface, through `GET /api/log` and with `log` on the USB command line. Entries are written for: start (firmware version, reset cause), configuration load and store, port switching, PD controllers not found, CAN supply and termination changes, network link and address changes, USB role changes and memory stick handling, firmware update steps and failures, restore and storage of the factory calibration, storage of the factory information, password and protection changes, failed logins, stalled tasks. The log is lost with a restart.
+32 entries in RAM, each with sequence number, uptime, level and text. Readable in the web interface, through `GET /api/log` and with `log` on the USB command line. Entries are written for: start (firmware version, reset cause), configuration load and store, port switching, PD controllers not found, CAN supply and termination changes, network link and address changes, link interruptions shorter than `CFG_ETH_LINK_LOSS_CONFIRM_MS` (summarised, at most every 5 s), USB role changes and memory stick handling, firmware update steps and failures, restore and storage of the factory calibration, storage of the factory information, password and protection changes, failed logins, stalled tasks. The log is lost with a restart.
 
 ## 8. Limits
 

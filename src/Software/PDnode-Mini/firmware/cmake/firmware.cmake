@@ -254,10 +254,9 @@ endfunction()
 # their warnings and deprecation notes do not concern this firmware and would
 # hide the ones that do. The application keeps its stricter warning level (see
 # the end of this file). GCC has no option against "#pragma message" notes, so
-# a vendor file with such a note is compiled from a copy in the build folder in
-# which the pragma is renamed into an unknown one; GCC ignores it (its warning
-# is off with -w). Code and line numbers stay the same, so the output does not
-# change. The copies follow edits of the originals at the next configuration.
+# a vendor file with such a note is compiled from a copy in the build folder
+# with the pragma renamed. Also use a build copy for the Ethernet pack fixes
+# so the original pack stays untouched. Both images share these sources.
 function(pdnm_quiet_vendor_sources)
   # Whole-list operations only: a vendor library lists thousands of files, and
   # appending to a CMake list element by element takes quadratic time.
@@ -293,7 +292,9 @@ function(pdnm_quiet_vendor_sources)
       endif()
       file(READ "${_src}" _text)
       string(FIND "${_text}" "pragma message" _pragma)
-      if(_pragma EQUAL -1)
+      if(_src MATCHES "/lwip/interfaces/ethernet/eth_interface_freertos[.]c$")
+        pdnm_fix_lwip_ethernet(_text)
+      elseif(_pragma EQUAL -1)
         continue()
       endif()
       file(RELATIVE_PATH _rel "${CMAKE_SOURCE_DIR}" "${_src}")

@@ -272,7 +272,8 @@ async function dashRender() {
     dashRenderUsba(number);
   }
   dashRenderInterfaces();
-  await historyRefresh();
+  /* The graphs are read on their own: a slow history read does not hold back the values of the page. */
+  historyRefresh();
 }
 
 /** Graph data belongs to the browser. Device RAM holds no five-minute arrays. Channels 0..5 are the ports, channel 6
@@ -450,16 +451,65 @@ function historyPortOn(channel) {
  * @return None
  */
 function historyReset() {
+  historyEpoch++;
   historyChannels.forEach((data, channel) => {
     Object.assign(data, { cursor: 0, boot: 0, now: 0, records: [] });
     historyDraw(channel);
   });
 }
 
+/** Refresh period of the page in ms. The values follow at this rate; the graphs at HISTORY_PERIOD_MS. */
+const DASH_PERIOD_MS = 500;
+/** Shortest time between two history reads in ms. The device logs one sample per second. */
+const HISTORY_PERIOD_MS = 1000;
+/** Time after which a history read is given up, in ms; the next refresh asks again. */
+const HISTORY_TIMEOUT_MS = 4000;
+/** Batches read in a row while the graphs catch up (first entry, or after an interruption). One batch holds up
+ *  to 64 samples per channel, so five minutes need five batches. */
+const HISTORY_CATCHUP_BATCHES = 6;
+/** performance.now() when the last history read started. */
+let historyStarted = -Infinity;
+/** True while a history read runs. */
+let historyRunning = false;
+/** Counts historyReset() calls; a read that was under way during a reset is not applied. */
+let historyEpoch = 0;
+
 /**
- * @brief  Read new persistent samples; backfill five minutes on first entry. The supply input is read first while
- *         PD graphs show the total current, so they are drawn with its latest samples. While the device clears the
- *         history nothing is read and the graphs stay empty.
+ * @brief  Read the next samples of several channels with one request (/api/history/batch). A channel the device
+ *         could not read now is listed with busy: true. A device that is busy as a whole answers 503, which is
+ *         reported as the error 'busy'.
+ * @param  channels  Channels to read.
+ * @return Promise of the reply: { ch: [{ c, next, end, gaps, records } or { c, busy }], boot, now, dropped,
+ *         errors }.
+ */
+async function historyBatch(channels) {
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), HISTORY_TIMEOUT_MS);
+  try {
+    const query = channels.map(channel => channel + ':' + historyChannels[channel].cursor).join(',');
+    const response = await fetch('/api/history/batch?c=' + query,
+      { cache: 'no-store', credentials: 'same-origin', signal: abort.signal });
+    if (response.status == 401) {
+      byId('login').classList.add('show');
+      throw new Error('Login required');
+    }
+    if (response.status == 503) {
+      throw new Error('busy');
+    }
+    if (!response.ok) {
+      throw new Error('History request failed (' + response.status + ')');
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * @brief  Read new persistent samples of all graphs with one request per second; backfill five minutes on first
+ *         entry. A read that fails or finds the store busy is not repeated at once: the next refresh asks again
+ *         from the same positions, so the graphs catch up. While the device clears the history nothing is read
+ *         and the graphs stay empty.
  * @param  None
  * @return Promise without a value.
  */
@@ -476,56 +526,79 @@ async function historyRefresh() {
     note.textContent = 'Clearing the history...';
     return;
   }
+  /* The supply input is listed first while PD graphs show the total current, so they are drawn with its latest
+     samples. */
   const order = [0, 1, 2, 3, 4, 5];
   if (dashPdTotalCurrent()) {
     order.unshift(HISTORY_SUPPLY);
   }
+  const on = {};
   for (const channel of order) {
-    const data = historyChannels[channel];
-    const status = byId('historyStatus' + channel) || {};
     /* A port that is off has no relevant measurements: clear its curve at once, even when history cannot be read.
        The cursor is kept, so the samples from before switching off do not return when the port is on again. */
-    const on = historyPortOn(channel);
-    if (!on && data.records.length) {
-      data.records = [];
+    on[channel] = historyPortOn(channel);
+    if (!on[channel] && historyChannels[channel].records.length) {
+      historyChannels[channel].records = [];
       historyDraw(channel);
     }
-    try {
-      let end = 0;
-      for (let batch = 0; batch < 7; batch++) {
-        if (current !== PAGES.dashboard || document.hidden || historyDownloading) {
-          return;
+  }
+  if (historyRunning || performance.now() - historyStarted < HISTORY_PERIOD_MS) {
+    return;
+  }
+  const epoch = historyEpoch;
+  historyRunning = true;
+  historyStarted = performance.now();
+  try {
+    let pending = order;
+    for (let batch = 0; batch < HISTORY_CATCHUP_BATCHES && pending.length; batch++) {
+      if (current !== PAGES.dashboard || document.hidden || historyDownloading) {
+        return;
+      }
+      const reply = await historyBatch(pending);
+      if (epoch != historyEpoch) {
+        return;
+      }
+      const behind = [];
+      for (const item of reply.ch) {
+        if (item.busy) {
+          continue;
         }
-        const response = await historyFetch('/api/history?channel=' + channel + '&cursor=' + data.cursor +
-          '&end=' + end + '&recent=1');
-        const page = JSON.parse(response.historyText);
-        if (data.boot !== page.boot) {
+        const channel = item.c;
+        const data = historyChannels[channel];
+        const status = byId('historyStatus' + channel) || {};
+        if (data.boot !== reply.boot) {
           data.records = [];
-          data.boot = page.boot;
+          data.boot = reply.boot;
         }
-        data.now = page.now;
-        data.records.push(...page.records);
-        data.records = on ? data.records.filter(row => row[0] == data.boot && row[1] >= data.now - 300) : [];
-        data.cursor = page.next;
-        end = page.end;
+        data.now = reply.now;
+        data.records.push(...item.records);
+        data.records = on[channel] ? data.records.filter(row => row[0] == data.boot && row[1] >= data.now - 300) : [];
+        data.cursor = item.next;
         const latest = data.records[data.records.length - 1];
-        const late = on && latest && page.now - latest[1] > 3;
-        note.textContent = '';
-        status.textContent = page.dropped || page.errors ?
-          page.dropped + ' missed samples; ' + page.errors + ' storage errors' :
+        const late = on[channel] && latest && reply.now - latest[1] > 3;
+        status.textContent = reply.dropped || reply.errors ?
+          reply.dropped + ' missed samples; ' + reply.errors + ' storage errors' :
           (late ? 'Waiting for latest samples' : '');
-        if (data.cursor >= end) {
-          break;
+        if (item.next < item.end) {
+          behind.push(channel);
         }
       }
-      historyDraw(channel);
-    } catch (error) {
-      /* Keep the curves and cursors: the device keeps logging on its own, so the next refresh fetches the samples
-         missed meanwhile and the graph catches up. One note on the page tells that the shown data is not current. */
+      note.textContent = '';
+      pending = behind;
+    }
+    /* Drawn once all batches are in, so the PD graphs show the total current up to their own latest sample. A
+       channel that is still behind continues with the next read. */
+    order.forEach(historyDraw);
+  } catch (error) {
+    /* Keep the curves and cursors: the device keeps logging on its own, so the next read fetches the samples missed
+       meanwhile and the graph catches up. One note on the page tells that the shown data is not current; a busy
+       store is not reported, it is read again within a second. */
+    if (error.message != 'busy') {
       note.textContent = error.message == 'Login required' ? error.message :
         'Connection interrupted; graphs show the last data, retrying';
-      break;
     }
+  } finally {
+    historyRunning = false;
   }
 }
 
@@ -541,4 +614,4 @@ window.addEventListener('resize', () => {
   }
 });
 
-registerPage('dashboard', { period: 1000, needs: () => DASH_LISTS, build: dashBuild, render: dashRender });
+registerPage('dashboard', { period: DASH_PERIOD_MS, needs: () => DASH_LISTS, build: dashBuild, render: dashRender });

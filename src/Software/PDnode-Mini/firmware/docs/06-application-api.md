@@ -14,7 +14,7 @@ The application API is the parameter registry in `firmware/services/param/`. It 
 | Unit | Text such as `mV`, `mA`, `mW`, `ms`, `s`; values are integers in that unit |
 | Access | read, write, action (a write triggers an operation), secret (not disclosed over SNMP and Prometheus), no-SNMP |
 
-Groups: 1 `sys`, 2 `in`, 3 `pd`, 4 `usba`, 5 `usb`, 6 `can`, 7 `net`, 8 `snmp`, 9 `fw`, 10 `cal`, 11 `auth`.
+Groups: 1 `sys`, 2 `in`, 3 `pd`, 4 `usba`, 5 `usb`, 6 `can`, 7 `net`, 8 `snmp`, 9 `fw`, 10 `cal`, 11 `auth`, 12 `pdlib`.
 
 ## 2. Functions (`param.h`)
 
@@ -65,11 +65,15 @@ Adding a parameter: one row in `g_param_table` (kept sorted by identifier), one 
 
 ## 4. Behaviour common to all interfaces
 
-- **Measurements**: the power task measures every 250 ms. A read returns the result of the last cycle and never starts a measurement.
-- **Output control** (`pd.enable`, `usba.enable`, `can.supply`, `can.termination`) takes effect immediately and is stored in the configuration. After a restart the PD and USB-A ports follow their start-up behaviour (`pd.startup`, `usba.startup`: off, on, or the stored state).
-- **Configuration** changes are written to the EEPROM 2 s after the last change. `sys.unsaved` is 1 in between, and `sys.save` writes at once. Network address settings, the host name, mDNS and the CAN bit rates take effect after a restart. `sys.restart_required` is 1 from such a change until the restart. All other settings take effect immediately, with one exception: the power profile of a USB-C PD port takes effect with `pd.profile_apply`.
-- **Actions**: `sys.save`, `sys.reboot`, `sys.factory_reset`, `pd.profile_apply`, `pd.profile_copy`, `pd.restart`, `pd.hard_reset`, `fw.install`, `fw.capture`, `cal.restore_factory`. The firmware executes a restart requested through an action after it has sent the reply and stored the configuration.
-- **Values that are not available.** A read of a value that has no source at present returns the status `PARAM_ERR_UNAVAILABLE`. No number is delivered, in particular not 0. Every interface passes this on in its own form:
+The power task measures every 250 ms. A read returns the result of the last cycle and never starts a measurement.
+
+Output control (`pd.enable`, `usba.enable`, `can.supply`, `can.termination`) takes effect immediately and is stored in the configuration. After a restart the PD and USB-A ports follow their start-up behaviour (`pd.startup`, `usba.startup`: off, on, or the stored state).
+
+Configuration changes are written to the EEPROM 2 s after the last change. `sys.unsaved` is 1 in between, and `sys.save` writes at once. Network address settings, the host name, mDNS and the CAN bit rates take effect after a restart. `sys.restart_required` is 1 from such a change until the restart. All other settings take effect immediately, with one exception: the power profile of a USB-C PD port takes effect with `pd.profile_apply`.
+
+The actions are `sys.save`, `sys.reboot`, `sys.factory_reset`, `pd.profile_apply`, `pd.profile_copy`, `pd.restart`, `pd.hard_reset`, `fw.install`, `fw.capture`, `cal.restore_factory`. The firmware executes a restart requested through an action after it has sent the reply and stored the configuration.
+
+A read of a value that has no source at present returns the status `PARAM_ERR_UNAVAILABLE`. No number is delivered, in particular not 0. Every interface passes this on in its own form:
 
 | Interface | Form |
 |---|---|
@@ -81,8 +85,9 @@ Adding a parameter: one row in `g_param_table` (kept sorted by identifier), one 
 
 Examples of values that are not available: the values a USB-PD controller reports while it does not answer or its port is off; the contract voltage of a PPS contract; the USB-A measurements while the PAC1720 does not answer; the supply values before the first measurement and while a conversion fails; the time of an event that has not happened.
 
-- **Measured and negotiated values** have different names and are never substituted for one another. `pd.measured_*` are measurements on the board. `pd.contract_*` are what the controller reports for the negotiated contract. `pd.measured_current` and `pd.measured_power` have no value on hardware 1.0.0 while the output is on (0 while it is off). `pd.sink_max_current` is the current the sink requested with the capability mismatch bit. It is a request, not a measurement.
-- **Power profiles.** The seven power data objects of every USB-C PD port are parameters (`pd.pdo1_current`, `pd.pdo<k>_type`, `_voltage`, `_min_voltage`, `_current` for k = 2..7). The firmware checks every write against the whole object. To change the kind of an object, write type 0, then the values, then the type. The objects are stored at once. `pd.profile_apply` writes them to the controller, in the mode `pd.profile_mode` = 1. The read-back of the controller is in `pd.advertised<k>`.
+Measured and negotiated values have different names and are never substituted for one another. `pd.measured_*` are measurements on the board. `pd.contract_*` are what the controller reports for the negotiated contract. `pd.measured_current` and `pd.measured_power` have no value on hardware 1.0.0 while the output is on (0 while it is off). `pd.sink_max_current` is the current the sink requested with the capability mismatch bit. It is a request, not a measurement.
+
+The seven power data objects of every USB-C PD port are parameters (`pd.pdo1_current`, `pd.pdo<k>_type`, `_voltage`, `_min_voltage`, `_current` for k = 2..7). The firmware checks every write against the whole object. To change the kind of an object, write type 0, then the values, then the type. The objects are stored at once. `pd.profile_apply` writes them to the controller, in the mode `pd.profile_mode` = 1. The read-back of the controller is in `pd.advertised<k>`.
 
 ## 5. Functions outside the registry
 
@@ -101,6 +106,4 @@ Manufacturing data (serial number, hardware revision, factory calibration) is wr
 
 - A measured output current and output power per USB-C PD port do not exist on hardware 1.0.0.
 - The voltage a sink requested inside a PPS range is not reported by the MPQ4242.
-- The protection settings of the MPQ4242 (output current limit threshold, over-temperature thresholds) are not parameters; the controllers keep their factory values.
 - CAN bit rates and the network address settings take effect after a restart.
-- The firmware has no parameter that makes it switch a port off after a fault. The MPQ4242 and the AP22653 do the protective switch-off.
