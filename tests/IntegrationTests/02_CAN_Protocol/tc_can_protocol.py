@@ -12,7 +12,9 @@ from UTFW.core import (
 )
 from UTFW.modules import nop as NOP
 from UTFW.modules import userInput as UI
+from UTFW.modules.ext_tools import PU2CANFD
 from UTFW.instr.PDU_PDNode import pdnode_mini as PDU
+from UTFW.instr.PSU_MP711130 import mp711130 as PSU1
 
 _hw = get_hwconfig()
 
@@ -122,6 +124,62 @@ class tc_can_protocol:
     def pre(self):
         return [
             STE(
+                PSU1.connect(
+                    name="Connect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_current(
+                    name="PSU current limit",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    current=_hw.SUPPLY_CURRENT_LIMIT_A,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.enable_output(
+                    name="PSU output on",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PDU.wait_ready(
+                    name="PDNode ready after power-on",
+                    visa_resource=_hw.PDNODE_IP,
+                    timeout_s=_hw.BOOT_WAIT_S,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
                 PDU.connect(
                     name="Connect PDNode web API",
                     visa_resource=_hw.PDNODE_IP,
@@ -697,6 +755,18 @@ class tc_can_protocol:
                     name="IT-C08: release the adapter channel",
                     visa_resource=_hw.PDNODE_CAN,
                 ),
+                # A SocketCAN interface stays on the bus at its old rate and
+                # would drive the restarted unit to bus-off; PCAN leaves the bus.
+                PU2CANFD.can.set_bitrate(
+                    name="IT-C08: adapter to the test bit rates (SocketCAN)",
+                    channel=_hw.PDNODE_CAN_CHANNEL,
+                    bitrate=_hw.CAN_TEST_NOMINAL_BITRATE,
+                    dbitrate=_hw.CAN_TEST_DATA_BITRATE,
+                    fd=_hw.CAN_FD_CAPABLE,
+                    sample_point=_hw.CAN_SAMPLE_POINT,
+                    dsample_point=_hw.CAN_DATA_SAMPLE_POINT,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                ),
                 PDU.reset(
                     name="IT-C08: restart with the test bit rates",
                     visa_resource=_hw.PDNODE_IP,
@@ -707,6 +777,7 @@ class tc_can_protocol:
                     name="IT-C08: connect CAN at the test bit rate",
                     visa_resource=_hw.PDNODE_CAN,
                     can_bitrate=_hw.CAN_TEST_NOMINAL_BITRATE,
+                    can_data_bitrate=_hw.CAN_TEST_DATA_BITRATE,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.read_param(
@@ -751,6 +822,16 @@ class tc_can_protocol:
                     name="IT-C08: release the adapter channel again",
                     visa_resource=_hw.PDNODE_CAN,
                 ),
+                PU2CANFD.can.set_bitrate(
+                    name="IT-C08: adapter back to the default bit rates (SocketCAN)",
+                    channel=_hw.PDNODE_CAN_CHANNEL,
+                    bitrate=_hw.CAN_NOMINAL_BITRATE,
+                    dbitrate=_hw.CAN_DATA_BITRATE,
+                    fd=_hw.CAN_FD_CAPABLE,
+                    sample_point=_hw.CAN_SAMPLE_POINT,
+                    dsample_point=_hw.CAN_DATA_SAMPLE_POINT,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                ),
                 PDU.reset(
                     name="IT-C08: restart with the generated timing",
                     visa_resource=_hw.PDNODE_IP,
@@ -761,6 +842,7 @@ class tc_can_protocol:
                     name="IT-C08: connect CAN at the default bit rate",
                     visa_resource=_hw.PDNODE_CAN,
                     can_bitrate=_hw.CAN_NOMINAL_BITRATE,
+                    can_data_bitrate=_hw.CAN_DATA_BITRATE,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.read_param(
@@ -850,7 +932,11 @@ class tc_can_protocol:
                 ),
                 UI.wait_for_key(
                     name="IT-C09: termination resistance checked by the operator",
-                    instructions=_hw.CAN_TERMINATION_INSTRUCTIONS,
+                    instructions="""
+                        1. Measure the resistance CANH to CANL at the PDNode CAN connector.
+                        2. Expected: about 120 Ohm.
+                        3. Press Y if it is about 120 Ohm, N if not.
+                    """,
                     key="y",
                     abort_key="n",
                     stop_on_failure=_hw.REQ_STOP,
@@ -880,8 +966,12 @@ class tc_can_protocol:
             # =============================================================
             STE(
                 UI.wait_for_key(
-                    name="IT-C10: peer traffic stopped",
-                    instructions=_hw.CAN_PEER_STOP_INSTRUCTIONS,
+                    name="IT-C10: no other CAN traffic",
+                    instructions="""
+                        1. Make sure no other device sends on the CAN bus
+                           (no cangen, no PCAN-View transmitting).
+                        2. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 NOP.NOP(name="IT-C10: longer than the 3000 ms peer timeout", duration_ms=3500),
@@ -894,7 +984,19 @@ class tc_can_protocol:
                 ),
                 UI.wait_for_key(
                     name="IT-C10: peer traffic started",
-                    instructions=_hw.CAN_PEER_START_INSTRUCTIONS,
+                    instructions=(
+                        """
+                            1. In a second terminal run:  cangen can0 -I 300 -L 8 -g 100
+                            2. Leave it running.
+                            3. Press Enter.
+                        """
+                        if sys.platform == "linux"
+                        else """
+                            1. In PCAN-View send ID 300h, 8 bytes, cycle time 100 ms.
+                            2. Leave it running.
+                            3. Press Enter.
+                        """
+                    ),
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -914,7 +1016,11 @@ class tc_can_protocol:
                 ),
                 UI.wait_for_key(
                     name="IT-C10: CANH to CANL short applied",
-                    instructions=_hw.CAN_BUS_OFF_INSTRUCTIONS,
+                    instructions="""
+                        1. Keep the CAN traffic running.
+                        2. Connect CANH to CANL at the PDNode CAN connector (short them).
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -940,7 +1046,11 @@ class tc_can_protocol:
                 ),
                 UI.wait_for_key(
                     name="IT-C10: short removed",
-                    instructions=_hw.CAN_BUS_OFF_REMOVE_INSTRUCTIONS,
+                    instructions="""
+                        1. Remove the CANH-CANL short.
+                        2. Keep the CAN traffic running.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -972,6 +1082,21 @@ class tc_can_protocol:
                     param="can.node_id",
                     expected=NODE,
                     stop_on_failure=_hw.REQ_STOP,
+                ),
+                UI.wait_for_key(
+                    name="IT-C10: peer traffic stopped",
+                    instructions=(
+                        """
+                            1. Stop cangen in the second terminal (Ctrl+C).
+                            2. Press Enter.
+                        """
+                        if sys.platform == "linux"
+                        else """
+                            1. Stop the cyclic message in PCAN-View.
+                            2. Press Enter.
+                        """
+                    ),
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 name="IT-C10: peer detection, bus-off and recovery",
                 run_if=_hw.OPERATOR_STEPS,
@@ -1016,6 +1141,31 @@ class tc_can_protocol:
                 PDU.disconnect_pdu(
                     name="Disconnect web API",
                     visa_resource=_hw.PDNODE_IP,
+                ),
+                PDU.save_config(
+                    name="Save the configuration before the supply goes off",
+                    visa_resource=_hw.PDNODE_IP,
+                    stop_on_failure=False,
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.disconnect_psu(
+                    name="Disconnect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
                 ),
                 name="Testend, Teardown",
             ),

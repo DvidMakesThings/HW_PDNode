@@ -76,7 +76,7 @@ typedef struct
 #define DETAIL_MAX        80U      /**< Longest text behind a result. */
 #define PATTERN_BYTES     64U      /**< Block size of the memory tests. */
 #define WATCHDOG_MARK     0x57444754UL /**< Marker of a watchdog test in progress. */
-#define WATCHDOG_WAIT_MS  60000U   /**< Longest wait for the watchdog reset. */
+#define WATCHDOG_WAIT_MS  150000U  /**< Longest wait for the watchdog reset, above the 131 s watchdog timeout. */
 #define PD_ENABLE_MASK    ((uint8_t)((1U << CFG_PD_PORT_COUNT) - 1U)) /**< Enable outputs on port B of the expander. */
 
 /** Word behind the boot request that survives the watchdog test reset. */

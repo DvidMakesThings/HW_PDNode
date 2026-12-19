@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 
+import subprocess
 import sys
+import time
 
 from UTFW.core import (
     MeasurementBuffer,
     STE,
+    TestAction,
+    build_step_meta,
     run_test_with_teardown,
     get_hwconfig,
 )
 from UTFW.modules import nop as NOP
 from UTFW.modules import userInput as UI
 from UTFW.instr.PDU_PDNode import pdnode_mini as PDU
+from UTFW.instr.PSU_MP711130 import mp711130 as PSU1
 
 _hw = get_hwconfig()
 
@@ -38,6 +43,40 @@ FW_TRANSFER_TIMEOUT_MS = 11000  # more than the 10000 ms of CFG_CAN_FW_TIMEOUT_M
 
 TEST_LABEL = "IT-F08 kept"
 
+INSTALL_RESET_TIMEOUT_S = 60  # longest wait for the reset into the bootloader
+
+
+def _wait_no_answer(name, ip, timeout_s, **kwargs):
+    """Ping the unit until it stops answering: the application has handed
+    the marked installation to the bootloader, which has no network."""
+    count = "-n" if sys.platform == "win32" else "-c"
+
+    def execute():
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
+            r = subprocess.run(
+                [
+                    "ping",
+                    count,
+                    "1",
+                    "-W" if count == "-c" else "-w",
+                    "1" if count == "-c" else "1000",
+                    ip,
+                ],
+                capture_output=True,
+            )
+            if r.returncode != 0:
+                return "no answer"
+        raise RuntimeError(f"{ip} still answers after {timeout_s} s")
+
+    return TestAction(
+        name,
+        execute,
+        metadata=build_step_meta(command=f"ping {ip} until no answer"),
+        **kwargs,
+    )
+
+
 # ==========================================================================
 # MEASUREMENT BUFFER (auto-populated, do not modify)
 # ==========================================================================
@@ -51,15 +90,16 @@ class tc_firmware_update:
     Test objective:
         Verify the firmware transfer over CAN and over the web API, the
         rejection of invalid images, the capture of the running firmware,
-        the installation of the download, rollback and factory slots and
+        the installation of the download, rollback and spare slots and
         the recovery of an interrupted installation.
 
         NOTE: The protocol cases IT-F01, IT-F02 and IT-F04 send small
         transfers that never stage an image.  Staging, capture and
         installation replace firmware: they run only on a dedicated test
         board with FW_IMAGE_NEW and FW_IMAGE_OLD.  The board ends on
-        FW_IMAGE_OLD.  The stick update and the interrupted installation
-        need an operator and their fixture.
+        FW_IMAGE_OLD.  The stick update needs an operator and a USB
+        memory stick.  The interrupted installation switches the supply
+        off and on with PSU1.
 
     Major steps:
          1  IT-F01: FW_BEGIN short, invalid size, valid, repeated
@@ -76,13 +116,12 @@ class tc_firmware_update:
             only on a dedicated test board
          9  IT-F08: install of the download slot, only on a dedicated
             test board
-        10  IT-F09: rollback slot and factory slot, only on a dedicated
+        10  IT-F09: rollback slot and spare slot, only on a dedicated
             test board
         11  IT-F06: update from a USB stick, only on a dedicated test
             board with a USB memory stick and an operator
         12  IT-F10: interrupted installation, only on a dedicated test
-            board with the installation interrupt fixture and an
-            operator
+            board supplied by PSU1
         13  Return to FW_IMAGE_OLD, only on a dedicated test board
 
     Verifies:
@@ -103,6 +142,62 @@ class tc_firmware_update:
     def pre(self):
         return [
             STE(
+                PSU1.connect(
+                    name="Connect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_current(
+                    name="PSU current limit",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    current=_hw.SUPPLY_CURRENT_LIMIT_A,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.enable_output(
+                    name="PSU output on",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PDU.wait_ready(
+                    name="PDNode ready after power-on",
+                    visa_resource=_hw.PDNODE_IP,
+                    timeout_s=_hw.BOOT_WAIT_S,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
                 PDU.connect(
                     name="Connect PDNode web API",
                     visa_resource=_hw.PDNODE_IP,
@@ -337,8 +432,10 @@ class tc_firmware_update:
                     expected_response="90 00",
                     stop_on_failure=_hw.REQ_STOP,
                 ),
-                NOP.NOP(name="IT-F04: no update command for more than 10000 ms",
-                        duration_ms=FW_TRANSFER_TIMEOUT_MS),
+                NOP.NOP(
+                    name="IT-F04: no update command for more than 10000 ms",
+                    duration_ms=FW_TRANSFER_TIMEOUT_MS,
+                ),
                 PDU.can_request(
                     name="IT-F04: data after the timeout returns 11",
                     visa_resource=CAN,
@@ -480,7 +577,7 @@ class tc_firmware_update:
                     visa_resource=_hw.PDNODE_IP,
                     path="/api/fw/upload",
                     method="POST",
-                    data=b"\x00" * 64,
+                    data=b"\x00" * 128,
                     headers={"Content-Type": "application/octet-stream"},
                     expected_status=409,
                     stop_on_failure=_hw.REQ_STOP,
@@ -624,8 +721,14 @@ class tc_firmware_update:
                 PDU.read_params(
                     name="IT-F08: identity, calibration and authentication before",
                     visa_resource=_hw.PDNODE_IP,
-                    params=["sys.serial", "sys.hw_version", "cal.gain.1", "cal.offset.1",
-                            "auth.enabled", "auth.password_set"],
+                    params=[
+                        "sys.serial",
+                        "sys.hw_version",
+                        "cal.gain.1",
+                        "cal.offset.1",
+                        "auth.enabled",
+                        "auth.password_set",
+                    ],
                     store_to=buf["F08_BEFORE"],
                     stop_on_failure=_hw.REQ_STOP,
                 ),
@@ -653,8 +756,14 @@ class tc_firmware_update:
                 PDU.read_params(
                     name="IT-F08: identity, calibration and authentication after",
                     visa_resource=_hw.PDNODE_IP,
-                    params=["sys.serial", "sys.hw_version", "cal.gain.1", "cal.offset.1",
-                            "auth.enabled", "auth.password_set"],
+                    params=[
+                        "sys.serial",
+                        "sys.hw_version",
+                        "cal.gain.1",
+                        "cal.offset.1",
+                        "auth.enabled",
+                        "auth.password_set",
+                    ],
                     store_to=buf["F08_AFTER"],
                     stop_on_failure=_hw.REQ_STOP,
                 ),
@@ -679,7 +788,7 @@ class tc_firmware_update:
                 ),
             ),
             # =============================================================
-            # STEP 10: IT-F09: rollback slot and factory slot
+            # STEP 10: IT-F09: rollback slot and spare slot
             # Verifies: IT-F09
             # =============================================================
             STE(
@@ -691,20 +800,16 @@ class tc_firmware_update:
                     wait_ready_s=_hw.FW_INSTALL_WAIT_S,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
-                PDU.install_firmware(
-                    name="IT-F09: install the factory slot",
-                    visa_resource=_hw.PDNODE_IP,
-                    slot="factory",
-                    expected_version=_hw.FACTORY_FW_VERSION,
-                    wait_ready_s=_hw.FW_INSTALL_WAIT_S,
-                    stop_on_failure=_hw.STOP_ON_FAILURE,
-                ),
                 PDU.read_param(
                     name="IT-F09: bootloader version readable",
                     visa_resource=_hw.PDNODE_IP,
                     param="fw.boot_version",
                     expected_contains=".",
                     stop_on_failure=_hw.REQ_STOP,
+                ),
+                NOP.NOP(
+                    name="IT-F09: uptime past the restart check window",
+                    duration_ms=15000,
                 ),
                 PDU.install_firmware(
                     name="IT-F09: install the captured spare slot",
@@ -714,7 +819,7 @@ class tc_firmware_update:
                     wait_ready_s=_hw.FW_INSTALL_WAIT_S,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
-                name="IT-F09: rollback slot and factory slot",
+                name="IT-F09: rollback slot and spare slot",
                 run_if=_hw.DEDICATED_TEST_BOARD,
                 skip_reason=(
                     "The board under test is not a dedicated test board, so "
@@ -729,7 +834,16 @@ class tc_firmware_update:
             STE(
                 UI.wait_for_key(
                     name="IT-F06: stick update done",
-                    instructions=_hw.USB_STICK_UPDATE_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Copy this file to the top folder of the FAT USB stick:
+                           {_hw.FW_IMAGE_NEW}
+                        2. Unplug the USB-C cable from the PDNode management port.
+                        3. Insert the USB stick into the front USB-A port.
+                        4. Wait until the PDNode has restarted.
+                        5. Remove the USB stick.
+                        6. Plug the USB-C cable into the management port again.
+                        7. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_ready(
@@ -745,7 +859,9 @@ class tc_firmware_update:
                     stop_on_failure=_hw.REQ_STOP,
                 ),
                 name="IT-F06: update from a USB stick",
-                run_if=_hw.DEDICATED_TEST_BOARD and _hw.OPERATOR_STEPS and _hw.FIXTURE_USB_STICK,
+                run_if=_hw.DEDICATED_TEST_BOARD
+                and _hw.OPERATOR_STEPS
+                and _hw.FIXTURE_USB_STICK,
                 skip_reason=(
                     "The update from a USB memory stick needs a dedicated "
                     "test board, a memory stick in the front USB-A port and "
@@ -773,9 +889,23 @@ class tc_firmware_update:
                     value=1,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
-                UI.wait_for_key(
-                    name="IT-F10: supply interrupted during the installation",
-                    instructions=_hw.INTERRUPTED_INSTALL_INSTRUCTIONS,
+                _wait_no_answer(
+                    name="IT-F10: bootloader started the installation",
+                    ip=_hw.PDNODE_IP,
+                    timeout_s=INSTALL_RESET_TIMEOUT_S,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                ),
+                PSU1.disable_output(
+                    name="IT-F10: supply off during the installation",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                ),
+                NOP.NOP(name="IT-F10: supply off for 5 s", duration_ms=5000),
+                PSU1.enable_output(
+                    name="IT-F10: supply on again",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_ready(
@@ -797,12 +927,10 @@ class tc_firmware_update:
                     stop_on_failure=_hw.REQ_STOP,
                 ),
                 name="IT-F10: interrupted installation",
-                run_if=_hw.DEDICATED_TEST_BOARD and _hw.OPERATOR_STEPS and _hw.FIXTURE_RECOVERY,
+                run_if=_hw.DEDICATED_TEST_BOARD and _hw.FIXTURE_PSU,
                 skip_reason=(
                     "The interrupted installation needs a dedicated test "
-                    "board, the fixture that interrupts the installation and "
-                    "an operator, and this setup does not provide all of "
-                    "them."
+                    "board supplied by the controllable bench power supply."
                 ),
             ),
             # =============================================================
@@ -858,6 +986,31 @@ class tc_firmware_update:
                 PDU.disconnect_pdu(
                     name="Disconnect web API",
                     visa_resource=_hw.PDNODE_IP,
+                ),
+                PDU.save_config(
+                    name="Save the configuration before the supply goes off",
+                    visa_resource=_hw.PDNODE_IP,
+                    stop_on_failure=False,
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.disconnect_psu(
+                    name="Disconnect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
                 ),
                 name="Testend, Teardown",
             ),

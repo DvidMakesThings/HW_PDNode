@@ -414,6 +414,7 @@ static void send_status(uint8_t node_id, bool tx_fd)
 void can_proto_task(void *argument)
 {
   uint32_t last_status = bsp_millis();
+  uint16_t status_period_ms = 0U;
 
   (void)argument;
   health_task_register("can", true);
@@ -424,9 +425,30 @@ void can_proto_task(void *argument)
     bsp_can_frame_t frame;
     const settings_t *settings;
     uint8_t node_id;
-    uint16_t status_period_ms;
     bool tx_fd;
-    bool received = bsp_can_receive(&frame, CAN_PROTO_POLL_MS);
+    uint32_t wait_ms = CAN_PROTO_POLL_MS;
+    bool received;
+
+    /* Wait for a request at most until the next status broadcast is due,
+       so the broadcast leaves on time instead of up to one poll period late. */
+    if (status_period_ms != 0U)
+    {
+      uint32_t elapsed = bsp_millis() - last_status;
+
+      if (elapsed >= status_period_ms)
+      {
+        wait_ms = 0U;
+      }
+      else if ((status_period_ms - elapsed) < wait_ms)
+      {
+        wait_ms = status_period_ms - elapsed;
+      }
+      else
+      {
+        /* Next broadcast later than one poll period. */
+      }
+    }
+    received = bsp_can_receive(&frame, wait_ms);
 
     /* Node address, format and period can be changed at any time. */
     settings = settings_lock();
@@ -454,7 +476,14 @@ void can_proto_task(void *argument)
 
     if ((status_period_ms != 0U) && ((bsp_millis() - last_status) >= status_period_ms))
     {
-      last_status = bsp_millis();
+      /* Keep the broadcasts on a fixed grid: a late one shortens the next
+         interval instead of shifting all that follow. After a longer gap
+         (broadcast switched on, period changed) the grid starts again now. */
+      last_status += status_period_ms;
+      if ((bsp_millis() - last_status) >= status_period_ms)
+      {
+        last_status = bsp_millis();
+      }
       send_status(node_id, tx_fd);
     }
   }

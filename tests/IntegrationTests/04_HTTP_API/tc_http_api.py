@@ -14,6 +14,7 @@ from UTFW.core import (
 from UTFW.modules import nop as NOP
 from UTFW.modules import userInput as UI
 from UTFW.instr.PDU_PDNode import pdnode_mini as PDU
+from UTFW.instr.PSU_MP711130 import mp711130 as PSU1
 
 _hw = get_hwconfig()
 
@@ -155,6 +156,62 @@ class tc_http_api:
     def pre(self):
         return [
             STE(
+                PSU1.connect(
+                    name="Connect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_current(
+                    name="PSU current limit",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    current=_hw.SUPPLY_CURRENT_LIMIT_A,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.enable_output(
+                    name="PSU output on",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PDU.wait_ready(
+                    name="PDNode ready after power-on",
+                    visa_resource=_hw.PDNODE_IP,
+                    timeout_s=_hw.BOOT_WAIT_S,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
                 PDU.connect(
                     name="Connect PDNode web API",
                     visa_resource=_hw.PDNODE_IP,
@@ -315,7 +372,10 @@ class tc_http_api:
             STE(
                 UI.wait_for_key(
                     name="IT-H02: Ethernet cable unplugged",
-                    instructions=_hw.ETHERNET_UNPLUG_INSTRUCTIONS,
+                    instructions="""
+                        1. Unplug the Ethernet cable from the PDNode.
+                        2. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_ready(
@@ -327,7 +387,11 @@ class tc_http_api:
                 ),
                 UI.wait_for_key(
                     name="IT-H02: Ethernet cable plugged in",
-                    instructions=_hw.ETHERNET_REPLUG_INSTRUCTIONS,
+                    instructions="""
+                        1. Plug the Ethernet cable into the PDNode again.
+                        2. Wait until the link LED is on.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_ready(
@@ -377,7 +441,7 @@ class tc_http_api:
                     stop_on_failure=_hw.REQ_STOP,
                 ),
                 name="IT-H02: Ethernet link lost and back",
-                run_if=_hw.OPERATOR_STEPS,
+                run_if= _hw.OPERATOR_STEPS,
                 skip_reason=(
                     "No operator is present at the test bench to carry out "
                     "the manual actions of this step."
@@ -1262,6 +1326,31 @@ class tc_http_api:
                     skip_reason=(
                         "The management USB-C console of the board is not "
                         "connected to the test PC."
+                    ),
+                ),
+                PDU.save_config(
+                    name="Save the configuration before the supply goes off",
+                    visa_resource=_hw.PDNODE_IP,
+                    stop_on_failure=False,
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.disconnect_psu(
+                    name="Disconnect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
                     ),
                 ),
                 name="Testend, Teardown",

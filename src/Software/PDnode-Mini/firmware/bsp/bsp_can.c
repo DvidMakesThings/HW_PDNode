@@ -382,9 +382,7 @@ bool bsp_can_receive(bsp_can_frame_t *frame, uint32_t timeout_ms)
  */
 void bsp_can_get_status(bsp_can_status_t *status)
 {
-  hal_fdcan_handle_t *hfdcan = mx_fdcan1_gethandle();
-  hal_fdcan_protocol_status_t protocol;
-  hal_fdcan_error_counters_t counters;
+  bsp_can_registers_t *regs;
 
   if (status == NULL)
   {
@@ -394,18 +392,29 @@ void bsp_can_get_status(bsp_can_status_t *status)
   status->rx_frames  = s_rx_frames;
   status->tx_frames  = s_tx_frames;
   status->rx_dropped = s_rx_dropped;
+  if (!s_started)
+  {
+    return;
+  }
 
-  if (s_started && (HAL_FDCAN_GetProtocolStatus(hfdcan, &protocol) == HAL_OK))
-  {
-    status->bus_off       = (protocol.bus_off != HAL_FDCAN_BUS_OFF_FLAG_RESET);
-    status->error_passive = (protocol.error_status != HAL_FDCAN_ERROR_ACTIVE);
-    status->error_warning = (protocol.error_warning != HAL_FDCAN_WARNING_ERROR_ALL_COUNTERS_UNDER_LIMIT);
-  }
-  if (s_started && (HAL_FDCAN_GetErrorCounters(hfdcan, &counters) == HAL_OK))
-  {
-    status->tx_errors = counters.tx_error_cnt;
-    status->rx_errors = counters.rx_error_cnt;
-  }
+  /* Each register is read once: reading PSR resets its last error codes,
+     so the copy in status->regs is the only record of them. */
+  regs = &status->regs;
+  regs->psr   = FDCAN1->PSR;
+  regs->cccr  = FDCAN1->CCCR;
+  regs->ecr   = FDCAN1->ECR;
+  regs->ir    = FDCAN1->IR;
+  regs->txfqs = FDCAN1->TXFQS;
+  regs->txbrp = FDCAN1->TXBRP;
+
+  status->bus_off       = ((regs->psr & FDCAN_PSR_BO) != 0U);
+  status->error_passive = ((regs->psr & FDCAN_PSR_EP) != 0U);
+  status->error_warning = ((regs->psr & FDCAN_PSR_EW) != 0U);
+  status->restricted    = ((regs->cccr & FDCAN_CCCR_ASM) != 0U);
+  status->init          = ((regs->cccr & FDCAN_CCCR_INIT) != 0U);
+  status->tx_full       = ((regs->txfqs & FDCAN_TXFQS_TFQF) != 0U);
+  status->tx_errors     = (regs->ecr & FDCAN_ECR_TEC) >> FDCAN_ECR_TEC_Pos;
+  status->rx_errors     = (regs->ecr & FDCAN_ECR_REC) >> FDCAN_ECR_REC_Pos;
 }
 
 /**
@@ -416,4 +425,27 @@ void bsp_can_get_status(bsp_can_status_t *status)
 bool bsp_can_recover(void)
 {
   return s_started && (HAL_FDCAN_Recover(mx_fdcan1_gethandle()) == HAL_OK);
+}
+
+/**
+ * @brief  Restart the controller: discard the pending transmit requests,
+ *         leave restricted operation and join the bus again. Bit timing and
+ *         filters are kept.
+ * @param  None
+ * @return true when the controller is running again.
+ */
+bool bsp_can_restart(void)
+{
+  hal_fdcan_handle_t *hfdcan = mx_fdcan1_gethandle();
+
+  /* Initialisation mode with configuration change enabled (HAL_FDCAN_Stop)
+     resets the transmit FIFO and the pending requests; only then can the
+     restricted operation bit be cleared. */
+  if (s_started && (HAL_FDCAN_Stop(hfdcan) != HAL_OK))
+  {
+    return false;
+  }
+  s_started = false;
+  (void)HAL_FDCAN_DisableRestrictedOperationMode(hfdcan);
+  return bsp_can_start();
 }

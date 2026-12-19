@@ -29,6 +29,62 @@ static uint32_t s_last_rx_ms;
 static uint32_t s_recoveries;
 /** true = the stored bit rates could not be set; the generated bit timing is in use. */
 static bool s_bitrate_fallback;
+/** true while the current bus-off has been logged. */
+static bool s_bus_off_logged;
+/** true while the transmit FIFO is full; s_tx_full_since_ms is then valid. */
+static bool s_tx_full;
+/** Time the transmit FIFO was first seen full. */
+static uint32_t s_tx_full_since_ms;
+/** true = a controller restart failed; it is retried on the next pass. */
+static bool s_restart_failed;
+
+/**
+ * @brief  Write the controller registers to the event log.
+ * @param  regs  Registers read with the controller state.
+ * @return None
+ */
+static void log_registers(const bsp_can_registers_t *regs)
+{
+  syslog_write(SYSLOG_WARNING, "CAN CCCR=%08lX PSR=%08lX ECR=%08lX", (unsigned long)regs->cccr,
+               (unsigned long)regs->psr, (unsigned long)regs->ecr);
+  syslog_write(SYSLOG_WARNING, "CAN IR=%08lX TXFQS=%08lX TXBRP=%08lX", (unsigned long)regs->ir,
+               (unsigned long)regs->txfqs, (unsigned long)regs->txbrp);
+}
+
+/**
+ * @brief  Reason why the controller does not transmit although it is not
+ *         bus-off, or NULL while it transmits normally.
+ * @param  status  Controller state of this pass.
+ * @return Text for the event log, or NULL.
+ */
+static const char *tx_stall_reason(const bsp_can_status_t *status)
+{
+  uint32_t now = bsp_millis();
+
+  if (status->restricted)
+  {
+    return "restricted operation";
+  }
+  if (status->init)
+  {
+    return "initialisation mode";
+  }
+  /* A full FIFO is normal while nobody else is on the bus: no device
+     acknowledges. Other devices that send also acknowledge our frames, so
+     with them present the FIFO must drain. */
+  if (!status->tx_full || !s_peer_detected)
+  {
+    s_tx_full = false;
+    return NULL;
+  }
+  if (!s_tx_full)
+  {
+    s_tx_full = true;
+    s_tx_full_since_ms = now;
+    return NULL;
+  }
+  return ((now - s_tx_full_since_ms) >= CFG_CAN_TX_STALL_MS) ? "transmit FIFO not draining" : NULL;
+}
 
 /**
  * @brief  Drive the indicator of the CAN connector: on while a CAN device is
@@ -192,8 +248,9 @@ bool can_bus_bitrate_fallback(void)
 
 /**
  * @brief  Supervise the controller: update the bus-off health flag, restart
- *         communication after a bus-off, detect CAN devices and drive the
- *         indicator of the CAN connector. Called periodically from the
+ *         communication after a bus-off, restart the controller when it stops
+ *         transmitting without being bus-off, detect CAN devices and drive
+ *         the indicator of the CAN connector. Called periodically from the
  *         CAN task.
  * @param  status  Receives the controller state. May be NULL.
  * @return None
@@ -201,7 +258,12 @@ bool can_bus_bitrate_fallback(void)
 void can_bus_supervise(bsp_can_status_t *status)
 {
   bsp_can_status_t local;
+  const char *stall;
 
+  if (s_restart_failed)
+  {
+    s_restart_failed = !bsp_can_start();
+  }
   bsp_can_get_status(&local);
   health_set(HEALTH_CAN_BUS_OFF, local.bus_off);
 
@@ -223,11 +285,34 @@ void can_bus_supervise(bsp_can_status_t *status)
   update_indicator();
   if (local.bus_off)
   {
+    if (!s_bus_off_logged)
+    {
+      /* The last error code in PSR tells which error drove the counter up. */
+      syslog_write(SYSLOG_WARNING, "CAN: bus-off");
+      log_registers(&local.regs);
+      s_bus_off_logged = true;
+    }
     /* Rejoin the bus; the controller waits for the recovery sequence
        (129 x 11 recessive bits) before it transmits again. */
     if (bsp_can_recover())
     {
       s_recoveries++;
+    }
+  }
+  else
+  {
+    s_bus_off_logged = false;
+    stall = tx_stall_reason(&local);
+    if (stall != NULL)
+    {
+      syslog_write(SYSLOG_WARNING, "CAN: no TX (%s), controller restarted", stall);
+      log_registers(&local.regs);
+      s_tx_full = false;
+      s_restart_failed = !bsp_can_restart();
+      if (s_restart_failed)
+      {
+        syslog_write(SYSLOG_ERROR, "CAN: controller restart failed");
+      }
     }
   }
   if (status != NULL)

@@ -123,6 +123,10 @@ def run_test(name: str, compiler: str, work: Path, verbose: bool) -> bool:
     command = [compiler, "-std=c11", "-w", "-O1", "-D_CRT_SECURE_NO_WARNINGS"]
     if os.name == "nt":
         command.append("-Dstrtok_r=strtok_s")
+    else:
+        # glibc hides POSIX functions such as strnlen and strtok_r under
+        # -std=c11; the firmware's newlib build has them.
+        command.append("-D_POSIX_C_SOURCE=200809L")
     command += extra + include_options() + [str(HERE / program)] + [str(FIRMWARE / s) for s in sources]
     command += ["-o", str(exe)]
     built = subprocess.run(command, capture_output=True, text=True)

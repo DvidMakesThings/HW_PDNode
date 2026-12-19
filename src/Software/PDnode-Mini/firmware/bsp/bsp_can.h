@@ -31,17 +31,32 @@ typedef struct
   uint8_t  data[BSP_CAN_MAX_DATA]; /**< Payload. */
 } bsp_can_frame_t;
 
+/** Controller registers, read once per bsp_can_get_status() call. */
+typedef struct
+{
+  uint32_t cccr;   /**< CC control: INIT, ASM (restricted operation), ... */
+  uint32_t psr;    /**< Protocol status: last error code, activity, EP, EW, BO. */
+  uint32_t ecr;    /**< Error counters. */
+  uint32_t ir;     /**< Interrupt flags, e.g. MRAF (message RAM access failure). */
+  uint32_t txfqs;  /**< Transmit FIFO status. */
+  uint32_t txbrp;  /**< Transmit requests pending. */
+} bsp_can_registers_t;
+
 /** Controller state for diagnostics. */
 typedef struct
 {
   bool     bus_off;        /**< Controller is in bus-off state. */
   bool     error_passive;  /**< Controller is error passive. */
   bool     error_warning;  /**< An error counter reached the warning limit. */
+  bool     restricted;     /**< Restricted operation: receives and acknowledges, never transmits. */
+  bool     init;           /**< Initialisation mode: takes no part in the bus. */
+  bool     tx_full;        /**< No free element in the transmit FIFO. */
   uint32_t tx_errors;      /**< Transmit error counter. */
   uint32_t rx_errors;      /**< Receive error counter. */
   uint32_t rx_frames;      /**< Frames received since start-up. */
   uint32_t tx_frames;      /**< Frames handed to the controller since start-up. */
   uint32_t rx_dropped;     /**< Received frames lost because the queue was full. */
+  bsp_can_registers_t regs; /**< Registers the state was taken from. */
 } bsp_can_status_t;
 
 /** Bit rates of the controller. */
@@ -130,6 +145,15 @@ void bsp_can_get_status(bsp_can_status_t *status);
  * @return true when the controller is (again) taking part in communication.
  */
 bool bsp_can_recover(void);
+
+/**
+ * @brief  Restart the controller: discard the pending transmit requests,
+ *         leave restricted operation and join the bus again. Bit timing and
+ *         filters are kept.
+ * @param  None
+ * @return true when the controller is running again.
+ */
+bool bsp_can_restart(void);
 
 #ifdef __cplusplus
 }

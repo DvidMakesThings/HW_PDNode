@@ -233,9 +233,9 @@
 <div class='header-left'>
 <h1>Tc Measurement History</h1>
 <div class='header-subtitle'>
-<span>Session <code>326c198d</code></span><span class='dot'></span>
-<span>2026-12-18 01:00:47</span>
-<span class='dot'></span><span>2026-12-18 01:01:51</span>
+<span>Session <code>2c229e02</code></span><span class='dot'></span>
+<span>2026-12-19 00:27:19</span>
+<span class='dot'></span><span>2026-12-19 00:28:22</span>
 </div></div>
 <div class='header-right'>
 <div class='overall-badge pass'><span class='badge-icon'>&#10003;</span>PASS</div>
@@ -269,12 +269,12 @@
 </div>
 <div class='env-card'>
 <div class='env-grid'>
-<div class='env-item'><div class='env-label'>Session ID</div><div class='env-value'>326c198d</div></div>
-<div class='env-item'><div class='env-label'>Host</div><div class='env-value'>DPC</div></div>
-<div class='env-item'><div class='env-label'>Operating System</div><div class='env-value'>Windows 11 (10.0.26100)</div></div>
-<div class='env-item'><div class='env-label'>Python</div><div class='env-value'>3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]</div></div>
-<div class='env-item'><div class='env-label'>Report Generated</div><div class='env-value'>2026-12-18 01:01:51</div></div>
-<div class='env-item'><div class='env-label'>Log File</div><div class='env-value'>G:\_GitHub\HW_PDNode\tests\IntegrationTests\05_Measurement_History\report_tc_measurement_history\tc_measurement_history_results.log</div></div>
+<div class='env-item'><div class='env-label'>Session ID</div><div class='env-value'>2c229e02</div></div>
+<div class='env-item'><div class='env-label'>Host</div><div class='env-value'>TPC</div></div>
+<div class='env-item'><div class='env-label'>Operating System</div><div class='env-value'>Linux 7.2.15+kali-amd64 (#1 SMP PREEMPT_DYNAMIC Kali 7.2.15-1kali1 (2026-11-03))</div></div>
+<div class='env-item'><div class='env-label'>Python</div><div class='env-value'>3.14.10 (main, Oct 26 2026, 15:12:11) [GCC 16.2.0]</div></div>
+<div class='env-item'><div class='env-label'>Report Generated</div><div class='env-value'>2026-12-19 00:28:22</div></div>
+<div class='env-item'><div class='env-label'>Log File</div><div class='env-value'>/home/tpc/_GitHub/HW_PDNode/tests/IntegrationTests/05_Measurement_History/report_tc_measurement_history/tc_measurement_history_results.log</div></div>
 </div></div>
 </div>
 <details class='desc-card'>
@@ -323,15 +323,15 @@ Run:
 <span class='step-title'>PRE-STEP 1 Preconditions: PDNode on the web API, outputs and load off</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:47</span>
+<span class='step-time'>00:27:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:47</span>
-<span>Finished: 2026-12-18 01:00:47</span>
-<span>4 substeps</span>
+<span>Started: 2026-12-19 00:27:19</span>
+<span>Finished: 2026-12-19 00:27:24</span>
+<span>9 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>pd.enable.1..4 = 0, usba.enable.1..2 = 0</td></tr><tr><th>Got</th><td>OFF</td></tr><tr><th>Expected</th><td>State: OFF</td></tr></table></div>
 <div class='substeps'>
@@ -339,111 +339,266 @@ Run:
 <details class='step-card'>
 <summary>
 <div class='step-header'><div class='step-name'>
-<span class='step-title'>PRE-STEP 1.1 Connect PDNode web API</span>
-<span class='step-got-expected'>Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2</span>
+<span class='step-title'>PRE-STEP 1.1 Connect PSU</span>
+<span class='step-got-expected'>Got: multicomp pro,MP711130,25240899,FV:V5.3.0</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:47</span>
+<span class='step-time'>00:27:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:47</span>
-<span>Finished: 2026-12-18 01:00:47</span>
+<span>Started: 2026-12-19 00:27:19</span>
+<span>Finished: 2026-12-19 00:27:19</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>PDNode connect 192.168.0.24 (default)</td></tr><tr><th>Got</th><td>DMT-Hardware,PDNode-Mini,SN968768,1.0.2</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>Serial connect -&gt; /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td></tr><tr><th>Got</th><td>multicomp pro,MP711130,25240899,FV:V5.3.0</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> [PRE-STEP 1.1] Connect PDNode web API<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode connect 192.168.0.24 (default)<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> <br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   Resource:  192.168.0.24<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> [PRE-STEP 1.1] Connect PSU<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [META] Command: Serial connect -&gt; /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [PSU] CONNECT<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   Port:     /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   Baud:     115200<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   Timeout:  2.0 s<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   TX -&gt; *IDN?<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   RX &lt;- multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   IDN: multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   TX -&gt; *IDN?<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   RX &lt;- multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [META] Got: multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.1 completed successfully<br>
 </div>
 </div>
 </details>
 <details class='step-card'>
 <summary>
 <div class='step-header'><div class='step-name'>
-<span class='step-title'>PRE-STEP 1.2 All outputs off</span>
-<span class='step-got-expected'>Got: OFF &nbsp;&bull;&nbsp; Expected: State: OFF</span>
+<span class='step-title'>PRE-STEP 1.2 PSU at the nominal supply voltage</span>
+<span class='step-got-expected'>Got: 18.0 V</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:47</span>
+<span class='step-time'>00:27:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:47</span>
-<span>Finished: 2026-12-18 01:00:47</span>
+<span>Started: 2026-12-19 00:27:19</span>
+<span>Finished: 2026-12-19 00:27:19</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>VOLTage = 18.0 V</td></tr><tr><th>Got</th><td>18.0 V</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> [PRE-STEP 1.2] PSU at the nominal supply voltage<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [META] Command: VOLTage = 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   TX -&gt; VOLTage 18.000<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.3 PSU current limit</span>
+<span class='step-got-expected'>Got: 1.0 A</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:27:19</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:27:19</span>
+<span>Finished: 2026-12-19 00:27:19</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CURRent = 1.0 A</td></tr><tr><th>Got</th><td>1.0 A</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> [PRE-STEP 1.3] PSU current limit<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [META] Command: CURRent = 1.0 A<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   TX -&gt; CURRent 1.000<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0 A<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.4 PSU output on</span>
+<span class='step-got-expected'>Got: Output = ON</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:27:19</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:27:19</span>
+<span>Finished: 2026-12-19 00:27:19</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>OUTPut ON</td></tr><tr><th>Got</th><td>Output = ON</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> [PRE-STEP 1.4] PSU output on<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [META] Command: OUTPut ON<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span>   TX -&gt; OUTPut ON<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [META] Got: Output = ON<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.5 PDNode ready after power-on</span>
+<span class='step-got-expected'>Got: 3 s</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:27:19</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:27:19</span>
+<span>Finished: 2026-12-19 00:27:24</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>poll sys.uptime (&lt;= 60 s)</td></tr><tr><th>Got</th><td>3 s</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> [PRE-STEP 1.5] PDNode ready after power-on<br>
+<span class='log-ts'>[2026-12-19 00:27:19]</span> <span class='log-info'>[INFO]</span> [META] Command: poll sys.uptime (&lt;= 60 s)<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   Resource:  10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Got: 3 s<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.6 Connect PDNode web API</span>
+<span class='step-got-expected'>Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:27:24</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:27:24</span>
+<span>Finished: 2026-12-19 00:27:24</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode connect 10.10.10.24 (default)</td></tr><tr><th>Got</th><td>DMT-Hardware,PDNode-Mini,SN968768,1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> [PRE-STEP 1.6] Connect PDNode web API<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode connect 10.10.10.24 (default)<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   Resource:  10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.6 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.7 All outputs off</span>
+<span class='step-got-expected'>Got: OFF &nbsp;&bull;&nbsp; Expected: State: OFF</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:27:24</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:27:24</span>
+<span>Finished: 2026-12-19 00:27:24</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>pd.enable.1..4 = 0, usba.enable.1..2 = 0</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>OFF</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> [PRE-STEP 1.2] All outputs off<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> [META] Command: pd.enable.1..4 = 0, usba.enable.1..2 = 0<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.1=0, pd.enable.2=0, pd.enable.3=0, pd.enable.4=0, usba.enable.1=0, usba.enable.2=0<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.1=0, pd.state.1=0<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.3=0, pd.state.3=0<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.4=0, pd.state.4=0<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=0<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.2=0, usba.state.2=0<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> [PRE-STEP 1.7] All outputs off<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Command: pd.enable.1..4 = 0, usba.enable.1..2 = 0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.1=0, pd.enable.2=0, pd.enable.3=0, pd.enable.4=0, usba.enable.1=0, usba.enable.2=0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.1=0, pd.state.1=0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.3=0, pd.state.3=0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.4=0, pd.state.4=0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.2=0, usba.state.2=0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.7 completed successfully<br>
 </div>
 </div>
 </details>
 <details class='step-card step-skipped'>
 <summary>
 <div class='step-header'><div class='step-name'>
-<span class='step-title'>PRE-STEP 1.3 Connect electronic load</span>
+<span class='step-title'>PRE-STEP 1.8 Connect electronic load</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:47</span>
+<span class='step-time'>00:27:24</span>
 <span class='badge skipped'>NOT EXECUTED</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:47</span>
-<span>Finished: 2026-12-18 01:00:47</span>
+<span>Started: 2026-12-19 00:27:24</span>
+<span>Finished: 2026-12-19 00:27:24</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> [PRE-STEP 1.3] Connect electronic load<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-skip'>[SKIPPED]</span> PRE-STEP 1.3 skipped (not run: No load is connected to the rear USB-A port.)<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> [PRE-STEP 1.8] Connect electronic load<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-skip'>[SKIPPED]</span> PRE-STEP 1.8 skipped (not run: No load is connected to the rear USB-A port.)<br>
 </div>
 </div>
 </details>
 <details class='step-card step-skipped'>
 <summary>
 <div class='step-header'><div class='step-name'>
-<span class='step-title'>PRE-STEP 1.4 Load input off</span>
+<span class='step-title'>PRE-STEP 1.9 Load input off</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:47</span>
+<span class='step-time'>00:27:24</span>
 <span class='badge skipped'>NOT EXECUTED</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:47</span>
-<span>Finished: 2026-12-18 01:00:47</span>
+<span>Started: 2026-12-19 00:27:24</span>
+<span>Finished: 2026-12-19 00:27:24</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> [PRE-STEP 1.4] Load input off<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-skip'>[SKIPPED]</span> PRE-STEP 1.4 skipped (not run: No load is connected to the rear USB-A port.)<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> [PRE-STEP 1.9] Load input off<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-skip'>[SKIPPED]</span> PRE-STEP 1.9 skipped (not run: No load is connected to the rear USB-A port.)<br>
 </div>
 </div>
 </details>
@@ -456,14 +611,14 @@ Run:
 <span class='step-title'>STEP 1 IT-L01: supply and an enabled port logged without a client</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:47</span>
+<span class='step-time'>00:27:24</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:47</span>
-<span>Finished: 2026-12-18 01:00:58</span>
+<span>Started: 2026-12-19 00:27:24</span>
+<span>Finished: 2026-12-19 00:27:34</span>
 <span>9 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>&lt;port&gt;.enable = 0 (channel USBA1)</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>OFF</td></tr></table></div>
@@ -476,25 +631,25 @@ Run:
 <span class='step-got-expected'>Got: ON &nbsp;&bull;&nbsp; Expected: State: ON</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:47</span>
+<span class='step-time'>00:27:24</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:47</span>
-<span>Finished: 2026-12-18 01:00:48</span>
+<span>Started: 2026-12-19 00:27:24</span>
+<span>Finished: 2026-12-19 00:27:24</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>&lt;port&gt;.enable = 1 (channel USBA1)</td></tr><tr><th>Expected</th><td>State: ON</td></tr><tr><th>Got</th><td>ON</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> [STEP 1.1] IT-L01: logged port on<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 1 (channel USBA1)<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: ON<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.enable.1 = 1<br>
-<span class='log-ts'>[2026-12-18 01:00:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=1, usba.state.1=0<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=1, usba.state.1=1<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-info'>[INFO]</span> [META] Got: ON<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-pass'>[PASS]</span> STEP 1.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> [STEP 1.1] IT-L01: logged port on<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 1 (channel USBA1)<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: ON<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.enable.1 = 1<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=1, usba.state.1=0<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=1, usba.state.1=1<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Got: ON<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-pass'>[PASS]</span> STEP 1.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -504,18 +659,18 @@ Run:
 <span class='step-title'>STEP 1.2 IT-L01: constant current load on the logged port</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:48</span>
+<span class='step-time'>00:27:24</span>
 <span class='badge skipped'>NOT EXECUTED</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:48</span>
-<span>Finished: 2026-12-18 01:00:48</span>
+<span>Started: 2026-12-19 00:27:24</span>
+<span>Finished: 2026-12-19 00:27:24</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> [STEP 1.2] IT-L01: constant current load on the logged port<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-skip'>[SKIPPED]</span> STEP 1.2 skipped (not run: No load is connected to the rear USB-A port.)<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> [STEP 1.2] IT-L01: constant current load on the logged port<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-skip'>[SKIPPED]</span> STEP 1.2 skipped (not run: No load is connected to the rear USB-A port.)<br>
 </div>
 </div>
 </details>
@@ -526,22 +681,22 @@ Run:
 <span class='step-got-expected'>Got: disconnected</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:48</span>
+<span class='step-time'>00:27:24</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:48</span>
-<span>Finished: 2026-12-18 01:00:48</span>
+<span>Started: 2026-12-19 00:27:24</span>
+<span>Finished: 2026-12-19 00:27:24</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 192.168.0.24</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 10.10.10.24</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> [STEP 1.3] IT-L01: no client connected<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect 192.168.0.24<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected 192.168.0.24<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-pass'>[PASS]</span> STEP 1.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> [STEP 1.3] IT-L01: no client connected<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect 10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected 10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-pass'>[PASS]</span> STEP 1.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -551,31 +706,31 @@ Run:
 <span class='step-title'>STEP 1.4 IT-L01: logging without a client</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:48</span>
+<span class='step-time'>00:27:24</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:48</span>
-<span>Finished: 2026-12-18 01:00:58</span>
+<span>Started: 2026-12-19 00:27:24</span>
+<span>Finished: 2026-12-19 00:27:34</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>Wait 10000ms</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> [STEP 1.4] IT-L01: logging without a client<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 10000ms<br>
-<span class='log-ts'>[2026-12-18 01:00:48]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 10000ms<br>
-<span class='log-ts'>[2026-12-18 01:00:49]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:00:50]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:00:51]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:00:52]</span> <span class='log-info'>[INFO]</span> NOP waiting... 4.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:00:53]</span> <span class='log-info'>[INFO]</span> NOP waiting... 5.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:00:54]</span> <span class='log-info'>[INFO]</span> NOP waiting... 6.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:00:55]</span> <span class='log-info'>[INFO]</span> NOP waiting... 7.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:00:56]</span> <span class='log-info'>[INFO]</span> NOP waiting... 8.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:00:57]</span> <span class='log-info'>[INFO]</span> NOP waiting... 9.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 10000.44ms<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-pass'>[PASS]</span> STEP 1.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> [STEP 1.4] IT-L01: logging without a client<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 10000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:24]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 10000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:25]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:26]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:27]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:28]</span> <span class='log-info'>[INFO]</span> NOP waiting... 4.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:29]</span> <span class='log-info'>[INFO]</span> NOP waiting... 5.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:30]</span> <span class='log-info'>[INFO]</span> NOP waiting... 6.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:31]</span> <span class='log-info'>[INFO]</span> NOP waiting... 7.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:32]</span> <span class='log-info'>[INFO]</span> NOP waiting... 8.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:33]</span> <span class='log-info'>[INFO]</span> NOP waiting... 9.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 10000.24ms<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-pass'>[PASS]</span> STEP 1.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -583,35 +738,35 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 1.5 IT-L01: supply logged at one-second deadlines</span>
-<span class='step-got-expected'>Got: 37 records in boot 53, newest 0 s old</span>
+<span class='step-got-expected'>Got: 13 records in boot 272, newest 1 s old</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:58</span>
+<span class='step-time'>00:27:34</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:58</span>
-<span>Finished: 2026-12-18 01:00:58</span>
+<span>Started: 2026-12-19 00:27:34</span>
+<span>Finished: 2026-12-19 00:27:34</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN, recent=1)</td></tr><tr><th>Got</th><td>37 records in boot 53, newest 0 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN, recent=1)</td></tr><tr><th>Got</th><td>13 records in boot 272, newest 1 s old</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> [STEP 1.5] IT-L01: supply logged at one-second deadlines<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN, recent=1)<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> <br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   Resource:  192.168.0.24<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Got: 37 records in boot 53, newest 0 s old<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-pass'>[PASS]</span> STEP 1.5 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> [STEP 1.5] IT-L01: supply logged at one-second deadlines<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN, recent=1)<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   Resource:  10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Got: 13 records in boot 272, newest 1 s old<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-pass'>[PASS]</span> STEP 1.5 completed successfully<br>
 </div>
 </div>
 </details>
@@ -619,24 +774,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 1.6 IT-L01: enabled port logged</span>
-<span class='step-got-expected'>Got: 11 records in boot 53, newest 0 s old</span>
+<span class='step-got-expected'>Got: 10 records in boot 272, newest 1 s old</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:58</span>
+<span class='step-time'>00:27:34</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:58</span>
-<span>Finished: 2026-12-18 01:00:58</span>
+<span>Started: 2026-12-19 00:27:34</span>
+<span>Finished: 2026-12-19 00:27:34</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (USBA1, recent=1)</td></tr><tr><th>Got</th><td>11 records in boot 53, newest 0 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (USBA1, recent=1)</td></tr><tr><th>Got</th><td>10 records in boot 272, newest 1 s old</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> [STEP 1.6] IT-L01: enabled port logged<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (USBA1, recent=1)<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Got: 11 records in boot 53, newest 0 s old<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-pass'>[PASS]</span> STEP 1.6 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> [STEP 1.6] IT-L01: enabled port logged<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (USBA1, recent=1)<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Got: 10 records in boot 272, newest 1 s old<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-pass'>[PASS]</span> STEP 1.6 completed successfully<br>
 </div>
 </div>
 </details>
@@ -646,18 +801,18 @@ Run:
 <span class='step-title'>STEP 1.7 IT-L01: load current measured on the logged port</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:58</span>
+<span class='step-time'>00:27:34</span>
 <span class='badge skipped'>NOT EXECUTED</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:58</span>
-<span>Finished: 2026-12-18 01:00:58</span>
+<span>Started: 2026-12-19 00:27:34</span>
+<span>Finished: 2026-12-19 00:27:34</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> [STEP 1.7] IT-L01: load current measured on the logged port<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-skip'>[SKIPPED]</span> STEP 1.7 skipped (not run: No load is connected to the rear USB-A port.)<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> [STEP 1.7] IT-L01: load current measured on the logged port<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-skip'>[SKIPPED]</span> STEP 1.7 skipped (not run: No load is connected to the rear USB-A port.)<br>
 </div>
 </div>
 </details>
@@ -667,18 +822,18 @@ Run:
 <span class='step-title'>STEP 1.8 IT-L01: load off</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:58</span>
+<span class='step-time'>00:27:34</span>
 <span class='badge skipped'>NOT EXECUTED</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:58</span>
-<span>Finished: 2026-12-18 01:00:58</span>
+<span>Started: 2026-12-19 00:27:34</span>
+<span>Finished: 2026-12-19 00:27:34</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> [STEP 1.8] IT-L01: load off<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-skip'>[SKIPPED]</span> STEP 1.8 skipped (not run: No load is connected to the rear USB-A port.)<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> [STEP 1.8] IT-L01: load off<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-skip'>[SKIPPED]</span> STEP 1.8 skipped (not run: No load is connected to the rear USB-A port.)<br>
 </div>
 </div>
 </details>
@@ -689,25 +844,25 @@ Run:
 <span class='step-got-expected'>Got: OFF &nbsp;&bull;&nbsp; Expected: State: OFF</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:58</span>
+<span class='step-time'>00:27:34</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:58</span>
-<span>Finished: 2026-12-18 01:00:58</span>
+<span>Started: 2026-12-19 00:27:34</span>
+<span>Finished: 2026-12-19 00:27:34</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>&lt;port&gt;.enable = 0 (channel USBA1)</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>OFF</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> [STEP 1.9] IT-L01: logged port off<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 0 (channel USBA1)<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.enable.1 = 0<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=1<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=0<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-pass'>[PASS]</span> STEP 1.9 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> [STEP 1.9] IT-L01: logged port off<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 0 (channel USBA1)<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   [PDU web] write usba.enable.1 = 0<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=1<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=0<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-pass'>[PASS]</span> STEP 1.9 completed successfully<br>
 </div>
 </div>
 </details>
@@ -720,14 +875,14 @@ Run:
 <span class='step-title'>STEP 2 IT-L01: a port that is off is not logged</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:58</span>
+<span class='step-time'>00:27:34</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:58</span>
-<span>Finished: 2026-12-18 01:01:18</span>
+<span>Started: 2026-12-19 00:27:34</span>
+<span>Finished: 2026-12-19 00:27:54</span>
 <span>10 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>&lt;port&gt;.enable = 0 (channel PD2)</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>OFF</td></tr></table></div>
@@ -740,26 +895,25 @@ Run:
 <span class='step-got-expected'>Got: ON &nbsp;&bull;&nbsp; Expected: State: ON</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:58</span>
+<span class='step-time'>00:27:34</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:58</span>
-<span>Finished: 2026-12-18 01:00:58</span>
+<span>Started: 2026-12-19 00:27:34</span>
+<span>Finished: 2026-12-19 00:27:34</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>&lt;port&gt;.enable = 1 (channel PD2)</td></tr><tr><th>Expected</th><td>State: ON</td></tr><tr><th>Got</th><td>ON</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> [STEP 2.1] IT-L01: second port on<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 1 (channel PD2)<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: ON<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.2 = 1<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=0<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=0<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=1<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Got: ON<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-pass'>[PASS]</span> STEP 2.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> [STEP 2.1] IT-L01: second port on<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 1 (channel PD2)<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: ON<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.2 = 1<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=0<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=1<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Got: ON<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-pass'>[PASS]</span> STEP 2.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -769,24 +923,24 @@ Run:
 <span class='step-title'>STEP 2.2 IT-L01: second port logged</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:00:58</span>
+<span class='step-time'>00:27:34</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:00:58</span>
-<span>Finished: 2026-12-18 01:01:01</span>
+<span>Started: 2026-12-19 00:27:34</span>
+<span>Finished: 2026-12-19 00:27:37</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>Wait 3000ms</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> [STEP 2.2] IT-L01: second port logged<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 3000ms<br>
-<span class='log-ts'>[2026-12-18 01:00:58]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 3000ms<br>
-<span class='log-ts'>[2026-12-18 01:00:59]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:00]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:01]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 3000.16ms<br>
-<span class='log-ts'>[2026-12-18 01:01:01]</span> <span class='log-pass'>[PASS]</span> STEP 2.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> [STEP 2.2] IT-L01: second port logged<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 3000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:34]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 3000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:35]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:36]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:37]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 3000.35ms<br>
+<span class='log-ts'>[2026-12-19 00:27:37]</span> <span class='log-pass'>[PASS]</span> STEP 2.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -797,25 +951,25 @@ Run:
 <span class='step-got-expected'>Got: OFF &nbsp;&bull;&nbsp; Expected: State: OFF</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:01</span>
+<span class='step-time'>00:27:37</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:01</span>
-<span>Finished: 2026-12-18 01:01:02</span>
+<span>Started: 2026-12-19 00:27:37</span>
+<span>Finished: 2026-12-19 00:27:38</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>&lt;port&gt;.enable = 0 (channel PD2)</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>OFF</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:01]</span> [STEP 2.3] IT-L01: second port off<br>
-<span class='log-ts'>[2026-12-18 01:01:01]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 0 (channel PD2)<br>
-<span class='log-ts'>[2026-12-18 01:01:01]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
-<span class='log-ts'>[2026-12-18 01:01:01]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.2 = 0<br>
-<span class='log-ts'>[2026-12-18 01:01:01]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=1<br>
-<span class='log-ts'>[2026-12-18 01:01:02]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
-<span class='log-ts'>[2026-12-18 01:01:02]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
-<span class='log-ts'>[2026-12-18 01:01:02]</span> <span class='log-pass'>[PASS]</span> STEP 2.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:37]</span> [STEP 2.3] IT-L01: second port off<br>
+<span class='log-ts'>[2026-12-19 00:27:37]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 0 (channel PD2)<br>
+<span class='log-ts'>[2026-12-19 00:27:37]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
+<span class='log-ts'>[2026-12-19 00:27:37]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.2 = 0<br>
+<span class='log-ts'>[2026-12-19 00:27:37]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=1<br>
+<span class='log-ts'>[2026-12-19 00:27:38]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
+<span class='log-ts'>[2026-12-19 00:27:38]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
+<span class='log-ts'>[2026-12-19 00:27:38]</span> <span class='log-pass'>[PASS]</span> STEP 2.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -825,33 +979,33 @@ Run:
 <span class='step-title'>STEP 2.4 IT-L01: port off time</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:02</span>
+<span class='step-time'>00:27:38</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:02</span>
-<span>Finished: 2026-12-18 01:01:14</span>
+<span>Started: 2026-12-19 00:27:38</span>
+<span>Finished: 2026-12-19 00:27:50</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>Wait 12000ms</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:02]</span> [STEP 2.4] IT-L01: port off time<br>
-<span class='log-ts'>[2026-12-18 01:01:02]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 12000ms<br>
-<span class='log-ts'>[2026-12-18 01:01:02]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 12000ms<br>
-<span class='log-ts'>[2026-12-18 01:01:03]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:04]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:05]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:06]</span> <span class='log-info'>[INFO]</span> NOP waiting... 4.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:07]</span> <span class='log-info'>[INFO]</span> NOP waiting... 5.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:08]</span> <span class='log-info'>[INFO]</span> NOP waiting... 6.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:09]</span> <span class='log-info'>[INFO]</span> NOP waiting... 7.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:10]</span> <span class='log-info'>[INFO]</span> NOP waiting... 8.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:11]</span> <span class='log-info'>[INFO]</span> NOP waiting... 9.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:12]</span> <span class='log-info'>[INFO]</span> NOP waiting... 10.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:13]</span> <span class='log-info'>[INFO]</span> NOP waiting... 11.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 12000.27ms<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-pass'>[PASS]</span> STEP 2.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:38]</span> [STEP 2.4] IT-L01: port off time<br>
+<span class='log-ts'>[2026-12-19 00:27:38]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 12000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:38]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 12000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:39]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:40]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:41]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:42]</span> <span class='log-info'>[INFO]</span> NOP waiting... 4.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:43]</span> <span class='log-info'>[INFO]</span> NOP waiting... 5.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:44]</span> <span class='log-info'>[INFO]</span> NOP waiting... 6.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:45]</span> <span class='log-info'>[INFO]</span> NOP waiting... 7.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:46]</span> <span class='log-info'>[INFO]</span> NOP waiting... 8.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:47]</span> <span class='log-info'>[INFO]</span> NOP waiting... 9.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:48]</span> <span class='log-info'>[INFO]</span> NOP waiting... 10.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:49]</span> <span class='log-info'>[INFO]</span> NOP waiting... 11.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 12000.57ms<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-pass'>[PASS]</span> STEP 2.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -859,24 +1013,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 2.5 IT-L01: no new record while the port is off</span>
-<span class='step-got-expected'>Got: 4 records in boot 53, newest 12 s old</span>
+<span class='step-got-expected'>Got: 3 records in boot 272, newest 13 s old</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:14</span>
+<span class='step-time'>00:27:50</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:14</span>
-<span>Finished: 2026-12-18 01:01:14</span>
+<span>Started: 2026-12-19 00:27:50</span>
+<span>Finished: 2026-12-19 00:27:50</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (PD2, recent=1)</td></tr><tr><th>Got</th><td>4 records in boot 53, newest 12 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (PD2, recent=1)</td></tr><tr><th>Got</th><td>3 records in boot 272, newest 13 s old</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> [STEP 2.5] IT-L01: no new record while the port is off<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (PD2, recent=1)<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> [META] Got: 4 records in boot 53, newest 12 s old<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-pass'>[PASS]</span> STEP 2.5 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> [STEP 2.5] IT-L01: no new record while the port is off<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (PD2, recent=1)<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> [META] Got: 3 records in boot 272, newest 13 s old<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-pass'>[PASS]</span> STEP 2.5 completed successfully<br>
 </div>
 </div>
 </details>
@@ -884,24 +1038,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 2.6 IT-L01: supply still logged</span>
-<span class='step-got-expected'>Got: 53 records in boot 53, newest 0 s old</span>
+<span class='step-got-expected'>Got: 29 records in boot 272, newest 1 s old</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:14</span>
+<span class='step-time'>00:27:50</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:14</span>
-<span>Finished: 2026-12-18 01:01:14</span>
+<span>Started: 2026-12-19 00:27:50</span>
+<span>Finished: 2026-12-19 00:27:50</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN, recent=1)</td></tr><tr><th>Got</th><td>53 records in boot 53, newest 0 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN, recent=1)</td></tr><tr><th>Got</th><td>29 records in boot 272, newest 1 s old</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> [STEP 2.6] IT-L01: supply still logged<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN, recent=1)<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> [META] Got: 53 records in boot 53, newest 0 s old<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-pass'>[PASS]</span> STEP 2.6 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> [STEP 2.6] IT-L01: supply still logged<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN, recent=1)<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> [META] Got: 29 records in boot 272, newest 1 s old<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-pass'>[PASS]</span> STEP 2.6 completed successfully<br>
 </div>
 </div>
 </details>
@@ -912,25 +1066,26 @@ Run:
 <span class='step-got-expected'>Got: ON &nbsp;&bull;&nbsp; Expected: State: ON</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:14</span>
+<span class='step-time'>00:27:50</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:14</span>
-<span>Finished: 2026-12-18 01:01:14</span>
+<span>Started: 2026-12-19 00:27:50</span>
+<span>Finished: 2026-12-19 00:27:50</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>&lt;port&gt;.enable = 1 (channel PD2)</td></tr><tr><th>Expected</th><td>State: ON</td></tr><tr><th>Got</th><td>ON</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> [STEP 2.7] IT-L01: second port on again<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 1 (channel PD2)<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: ON<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.2 = 1<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=0<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=1<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> [META] Got: ON<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-pass'>[PASS]</span> STEP 2.7 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> [STEP 2.7] IT-L01: second port on again<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 1 (channel PD2)<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: ON<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.2 = 1<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=0<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=0<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=1, pd.state.2=1<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> [META] Got: ON<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-pass'>[PASS]</span> STEP 2.7 completed successfully<br>
 </div>
 </div>
 </details>
@@ -940,24 +1095,24 @@ Run:
 <span class='step-title'>STEP 2.8 IT-L01: logging resumes</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:14</span>
+<span class='step-time'>00:27:50</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:14</span>
-<span>Finished: 2026-12-18 01:01:17</span>
+<span>Started: 2026-12-19 00:27:50</span>
+<span>Finished: 2026-12-19 00:27:53</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>Wait 3000ms</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> [STEP 2.8] IT-L01: logging resumes<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 3000ms<br>
-<span class='log-ts'>[2026-12-18 01:01:14]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 3000ms<br>
-<span class='log-ts'>[2026-12-18 01:01:15]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:16]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 3000.52ms<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-pass'>[PASS]</span> STEP 2.8 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> [STEP 2.8] IT-L01: logging resumes<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 3000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:50]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 3000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:51]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:52]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 3000.16ms<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> <span class='log-pass'>[PASS]</span> STEP 2.8 completed successfully<br>
 </div>
 </div>
 </details>
@@ -965,24 +1120,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 2.9 IT-L01: logging resumes after the port is on again</span>
-<span class='step-got-expected'>Got: 7 records in boot 53, newest 1 s old</span>
+<span class='step-got-expected'>Got: 7 records in boot 272, newest 0 s old</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:17</span>
+<span class='step-time'>00:27:53</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:17</span>
-<span>Finished: 2026-12-18 01:01:17</span>
+<span>Started: 2026-12-19 00:27:53</span>
+<span>Finished: 2026-12-19 00:27:53</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (PD2, recent=1)</td></tr><tr><th>Got</th><td>7 records in boot 53, newest 1 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (PD2, recent=1)</td></tr><tr><th>Got</th><td>7 records in boot 272, newest 0 s old</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> [STEP 2.9] IT-L01: logging resumes after the port is on again<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (PD2, recent=1)<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-info'>[INFO]</span> [META] Got: 7 records in boot 53, newest 1 s old<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-pass'>[PASS]</span> STEP 2.9 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> [STEP 2.9] IT-L01: logging resumes after the port is on again<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (PD2, recent=1)<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> <span class='log-info'>[INFO]</span> [META] Got: 7 records in boot 272, newest 0 s old<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> <span class='log-pass'>[PASS]</span> STEP 2.9 completed successfully<br>
 </div>
 </div>
 </details>
@@ -993,26 +1148,25 @@ Run:
 <span class='step-got-expected'>Got: OFF &nbsp;&bull;&nbsp; Expected: State: OFF</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:17</span>
+<span class='step-time'>00:27:53</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:17</span>
-<span>Finished: 2026-12-18 01:01:18</span>
+<span>Started: 2026-12-19 00:27:53</span>
+<span>Finished: 2026-12-19 00:27:54</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>&lt;port&gt;.enable = 0 (channel PD2)</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>OFF</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> [STEP 2.10] IT-L01: second port off at the end<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 0 (channel PD2)<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.2 = 0<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=1<br>
-<span class='log-ts'>[2026-12-18 01:01:17]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=1<br>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> <span class='log-pass'>[PASS]</span> STEP 2.10 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> [STEP 2.10] IT-L01: second port off at the end<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> <span class='log-info'>[INFO]</span> [META] Command: &lt;port&gt;.enable = 0 (channel PD2)<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.2 = 0<br>
+<span class='log-ts'>[2026-12-19 00:27:53]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=1<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> <span class='log-pass'>[PASS]</span> STEP 2.10 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1025,41 +1179,41 @@ Run:
 <span class='step-title'>STEP 3 IT-L01: records kept over a restart with a new boot id</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:18</span>
+<span class='step-time'>00:27:54</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:18</span>
-<span>Finished: 2026-12-18 01:01:31</span>
+<span>Started: 2026-12-19 00:27:54</span>
+<span>Finished: 2026-12-19 00:28:05</span>
 <span>4 substeps</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Got</th><td>13551 records, 1190 gaps, boot 54, newest 0 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Got</th><td>2863 records, 6543 gaps, boot 273, newest 0 s old</td></tr></table></div>
 <div class='substeps'>
 <h4>Substeps</h4>
 <details class='step-card'>
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 3.1 IT-L01: boot id before the restart</span>
-<span class='step-got-expected'>Got: 64 records, 0 gaps, boot 53</span>
+<span class='step-got-expected'>Got: 0 records, 64 gaps, boot 272</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:18</span>
+<span class='step-time'>00:27:54</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:18</span>
-<span>Finished: 2026-12-18 01:01:18</span>
+<span>Started: 2026-12-19 00:27:54</span>
+<span>Finished: 2026-12-19 00:27:54</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Got</th><td>64 records, 0 gaps, boot 53</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Got</th><td>0 records, 64 gaps, boot 272</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> [STEP 3.1] IT-L01: boot id before the restart<br>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN)<br>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> <span class='log-info'>[INFO]</span> [META] Got: 64 records, 0 gaps, boot 53<br>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> <span class='log-pass'>[PASS]</span> STEP 3.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> [STEP 3.1] IT-L01: boot id before the restart<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN)<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> <span class='log-info'>[INFO]</span> [META] Got: 0 records, 64 gaps, boot 272<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> <span class='log-pass'>[PASS]</span> STEP 3.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1067,25 +1221,25 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 3.2 IT-L01: restart</span>
-<span class='step-got-expected'>Got: restarted, uptime 4 s</span>
+<span class='step-got-expected'>Got: restarted, uptime 3 s</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:18</span>
+<span class='step-time'>00:27:54</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:18</span>
-<span>Finished: 2026-12-18 01:01:23</span>
+<span>Started: 2026-12-19 00:27:54</span>
+<span>Finished: 2026-12-19 00:27:58</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>sys.reboot = 1, wait for sys.uptime</td></tr><tr><th>Got</th><td>restarted, uptime 4 s</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>sys.reboot = 1, wait for sys.uptime</td></tr><tr><th>Got</th><td>restarted, uptime 3 s</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> [STEP 3.2] IT-L01: restart<br>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> <span class='log-info'>[INFO]</span> [META] Command: sys.reboot = 1, wait for sys.uptime<br>
-<span class='log-ts'>[2026-12-18 01:01:18]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.reboot = 1<br>
-<span class='log-ts'>[2026-12-18 01:01:23]</span> <span class='log-info'>[INFO]</span> [META] Got: restarted, uptime 4 s<br>
-<span class='log-ts'>[2026-12-18 01:01:23]</span> <span class='log-pass'>[PASS]</span> STEP 3.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> [STEP 3.2] IT-L01: restart<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> <span class='log-info'>[INFO]</span> [META] Command: sys.reboot = 1, wait for sys.uptime<br>
+<span class='log-ts'>[2026-12-19 00:27:54]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.reboot = 1<br>
+<span class='log-ts'>[2026-12-19 00:27:58]</span> <span class='log-info'>[INFO]</span> [META] Got: restarted, uptime 3 s<br>
+<span class='log-ts'>[2026-12-19 00:27:58]</span> <span class='log-pass'>[PASS]</span> STEP 3.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1095,26 +1249,26 @@ Run:
 <span class='step-title'>STEP 3.3 IT-L01: logging after the restart</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:23</span>
+<span class='step-time'>00:27:58</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:23</span>
-<span>Finished: 2026-12-18 01:01:28</span>
+<span>Started: 2026-12-19 00:27:58</span>
+<span>Finished: 2026-12-19 00:28:03</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>Wait 5000ms</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:23]</span> [STEP 3.3] IT-L01: logging after the restart<br>
-<span class='log-ts'>[2026-12-18 01:01:23]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 5000ms<br>
-<span class='log-ts'>[2026-12-18 01:01:23]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 5000ms<br>
-<span class='log-ts'>[2026-12-18 01:01:24]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:25]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:26]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:27]</span> <span class='log-info'>[INFO]</span> NOP waiting... 4.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:28]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 5000.15ms<br>
-<span class='log-ts'>[2026-12-18 01:01:28]</span> <span class='log-pass'>[PASS]</span> STEP 3.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:58]</span> [STEP 3.3] IT-L01: logging after the restart<br>
+<span class='log-ts'>[2026-12-19 00:27:58]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 5000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:58]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 5000ms<br>
+<span class='log-ts'>[2026-12-19 00:27:59]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:28:00]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:28:01]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:28:02]</span> <span class='log-info'>[INFO]</span> NOP waiting... 4.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:28:03]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 5000.17ms<br>
+<span class='log-ts'>[2026-12-19 00:28:03]</span> <span class='log-pass'>[PASS]</span> STEP 3.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1122,24 +1276,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 3.4 IT-L01: new boot id, records of the earlier boot kept</span>
-<span class='step-got-expected'>Got: 13551 records, 1190 gaps, boot 54, newest 0 s old</span>
+<span class='step-got-expected'>Got: 2863 records, 6543 gaps, boot 273, newest 0 s old</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:28</span>
+<span class='step-time'>00:28:03</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:28</span>
-<span>Finished: 2026-12-18 01:01:31</span>
+<span>Started: 2026-12-19 00:28:03</span>
+<span>Finished: 2026-12-19 00:28:05</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Got</th><td>13551 records, 1190 gaps, boot 54, newest 0 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Got</th><td>2863 records, 6543 gaps, boot 273, newest 0 s old</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:28]</span> [STEP 3.4] IT-L01: new boot id, records of the earlier boot kept<br>
-<span class='log-ts'>[2026-12-18 01:01:28]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN)<br>
-<span class='log-ts'>[2026-12-18 01:01:31]</span> <span class='log-info'>[INFO]</span> [META] Got: 13551 records, 1190 gaps, boot 54, newest 0 s old<br>
-<span class='log-ts'>[2026-12-18 01:01:31]</span> <span class='log-pass'>[PASS]</span> STEP 3.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:03]</span> [STEP 3.4] IT-L01: new boot id, records of the earlier boot kept<br>
+<span class='log-ts'>[2026-12-19 00:28:03]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN)<br>
+<span class='log-ts'>[2026-12-19 00:28:05]</span> <span class='log-info'>[INFO]</span> [META] Got: 2863 records, 6543 gaps, boot 273, newest 0 s old<br>
+<span class='log-ts'>[2026-12-19 00:28:05]</span> <span class='log-pass'>[PASS]</span> STEP 3.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1152,42 +1306,42 @@ Run:
 <span class='step-title'>STEP 4 IT-L02: JSON pages of the supply channel, recent page</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:31</span>
+<span class='step-time'>00:28:05</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:31</span>
-<span>Finished: 2026-12-18 01:01:34</span>
+<span>Started: 2026-12-19 00:28:05</span>
+<span>Finished: 2026-12-19 00:28:06</span>
 <span>3 substeps</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history</td></tr><tr><th>Expected</th><td>200</td></tr><tr><th>Got</th><td>200 {&#x27;next&#x27;: 193, &#x27;end&#x27;: 14991, &#x27;boot&#x27;: 54, &#x27;now&#x27;: 15, &#x27;dropped&#x27;: 0, &#x27;errors&#x27;: 0, &#x27;gaps&#x27;: 0, &#x27;records&#x27;: [[39, 207, 18095, 53, 959], [39, 208, 18106, 30, 543], [39, 209, 18095, 124, 2243], [39, 210, 18051, 36, 649], [39, 211, 18029, 44, 793], [39, 212, 18106, 124, 2245], [39, 213, 18117, 58, 1050], [39, 214, 18040, 61, 1100], [39, 215, 18106, 22, 398], [39, 216, 18106, 28, 506], [39, 217, 18029, 36, 649], [39, 218, 17984, 6, 107], [39, 219, 18084, 48, 868], [39, 220, 18095, 28, 506], [39, 221, 18117, 36, 652], [39, 222, 18106, 27, 488], [39, 223, 18106, 23, 416], [39, 224, 17973, 17, 305], [39, 225, 18073, 35, 632], [39, 226, 18084, 34, 614], [39, 227, 18128, 36, 652], [39, 228, 18128, 30, 543], [39, 229, 18117, 37, 670], [39, 230, 17984, 13, 233], [39, 231, 18128, 41, 743], [39, 232, 17984, 23, 413], [39, 233, 17984, 231, 4154], [39, 234, 18018, 31, 558], [39, 235, 18051, 104, 1877], [39, 236, 18018, 90, 1621], [39, 237, 18040, 19, 342], [39, 238, 18139, 22, 399], [39, 239, 18117, 33, 597], [39, 240, 17995, 19, 341], [39, 241, 18084, 31, 560], [39, 242, 18095, 17, 307], [39, 243, 18095, 34, 615], [39, 244, 18106, 54, 977], [39, 245, 17951, 32, 574], [39, 246, 18051, 48, 866], [39, 247, 18095, 24, 434], [39, 248, 18095, 25, 452], [39, 249, 18128, 25, 453], [39, 250, 18117, 47, 851], [39, 251, 17995, 35, 629], [39, 252, 18128, 25, 453], [39, 253, 18139, 24, 435], [39, 254, 17929, 27, 484], [39, 255, 18139, 31, 562], [39, 256, 18062, 19, 343], [39, 257, 18095, 37, 669], [39, 258, 17929, 32, 573], [39, 259, 17984, 22, 395], [39, 260, 18095, 21, 379], [39, 261, 18117, 28, 507], [39, 262, 18095, 36, 651], [39, 263, 18029, 36, 649], [39, 264, 18095, 20, 361], [39, 265, 18084, 56, 1012], [39, 266, 18128, 16, 290], [39, 267, 17973, 12, 215], [39, 268, 17951, 39, 700], [39, 269, 18139, 2, 36], [39, 270, 18084, 54, 976]]}</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history</td></tr><tr><th>Expected</th><td>200</td></tr><tr><th>Got</th><td>200 {&#x27;next&#x27;: 193, &#x27;end&#x27;: 9612, &#x27;boot&#x27;: 273, &#x27;now&#x27;: 11, &#x27;dropped&#x27;: 0, &#x27;errors&#x27;: 0, &#x27;gaps&#x27;: 12, &#x27;records&#x27;: [[212, 25, 17743, 18, 319], [212, 26, 17897, 10, 178], [212, 27, 17985, 17, 305], [212, 28, 17886, 5, 89], [212, 29, 17930, 23, 412], [212, 30, 17963, 18, 323], [212, 31, 17974, 37, 665], [212, 32, 17919, 35, 627], [212, 33, 17897, 13, 232], [212, 34, 17897, 33, 590], [212, 35, 17919, 12, 215], [212, 36, 17974, 18, 323], [212, 37, 17930, 25, 448], [212, 38, 17864, 20, 357], [212, 39, 17996, 19, 341], [212, 40, 17919, 20, 358], [212, 41, 17919, 18, 322], [212, 42, 17886, 10, 178], [212, 43, 17809, 12, 213], [212, 44, 17941, 25, 448], [212, 45, 17963, 39, 700], [212, 46, 17787, 3, 53], [212, 47, 17963, 9, 161], [212, 48, 17996, 9, 161], [212, 49, 17963, 29, 520], [212, 50, 17952, 10, 179], [212, 51, 17875, 10, 178], [212, 52, 17853, 3, 53], [212, 53, 17941, 29, 520], [212, 54, 17985, 21, 377], [212, 55, 17941, 19, 340], [212, 56, 17996, 30, 539], [212, 57, 17952, 32, 574], [212, 58, 17930, 22, 394], [212, 59, 17842, 7, 124], [212, 60, 17996, 16, 287], [212, 61, 17996, 30, 539], [212, 62, 17732, 43, 762], [212, 63, 17842, 29, 517], [212, 64, 17996, 20, 359], [212, 65, 17919, 44, 788], [212, 66, 17897, 17, 304], [212, 67, 17952, 26, 466], [212, 68, 17941, 32, 574], [212, 69, 17897, 24, 429], [212, 70, 17963, 37, 664], [212, 71, 17974, 2, 35], [212, 72, 17831, 4, 71], [212, 73, 17963, 43, 772], [212, 74, 17974, 32, 575], [212, 75, 17886, 26, 465], [212, 76, 17985, 15, 269]]}</td></tr></table></div>
 <div class='substeps'>
 <h4>Substeps</h4>
 <details class='step-card'>
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 4.1 IT-L02: supply channel, pages to the original end</span>
-<span class='step-got-expected'>Got: 13553 records, 1190 gaps, boot 54, newest 1 s old &nbsp;&bull;&nbsp; Expected: &gt;= 1</span>
+<span class='step-got-expected'>Got: 2864 records, 6543 gaps, boot 273, newest 1 s old &nbsp;&bull;&nbsp; Expected: &gt;= 1</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:31</span>
+<span class='step-time'>00:28:05</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:31</span>
-<span>Finished: 2026-12-18 01:01:34</span>
+<span>Started: 2026-12-19 00:28:05</span>
+<span>Finished: 2026-12-19 00:28:06</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Expected</th><td>&gt;= 1</td></tr><tr><th>Got</th><td>13553 records, 1190 gaps, boot 54, newest 1 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Expected</th><td>&gt;= 1</td></tr><tr><th>Got</th><td>2864 records, 6543 gaps, boot 273, newest 1 s old</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:31]</span> [STEP 4.1] IT-L02: supply channel, pages to the original end<br>
-<span class='log-ts'>[2026-12-18 01:01:31]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN)<br>
-<span class='log-ts'>[2026-12-18 01:01:31]</span> <span class='log-info'>[INFO]</span> [META] Expected: &gt;= 1<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Got: 13553 records, 1190 gaps, boot 54, newest 1 s old<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-pass'>[PASS]</span> STEP 4.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:05]</span> [STEP 4.1] IT-L02: supply channel, pages to the original end<br>
+<span class='log-ts'>[2026-12-19 00:28:05]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN)<br>
+<span class='log-ts'>[2026-12-19 00:28:05]</span> <span class='log-info'>[INFO]</span> [META] Expected: &gt;= 1<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Got: 2864 records, 6543 gaps, boot 273, newest 1 s old<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-pass'>[PASS]</span> STEP 4.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1195,24 +1349,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 4.2 IT-L02: recent page of the supply channel</span>
-<span class='step-got-expected'>Got: 14 records in boot 54, newest 1 s old</span>
+<span class='step-got-expected'>Got: 11 records in boot 273, newest 0 s old</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:34</span>
+<span class='step-time'>00:28:06</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:34</span>
-<span>Finished: 2026-12-18 01:01:34</span>
+<span>Started: 2026-12-19 00:28:06</span>
+<span>Finished: 2026-12-19 00:28:06</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN, recent=1)</td></tr><tr><th>Got</th><td>14 records in boot 54, newest 1 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN, recent=1)</td></tr><tr><th>Got</th><td>11 records in boot 273, newest 0 s old</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> [STEP 4.2] IT-L02: recent page of the supply channel<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN, recent=1)<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Got: 14 records in boot 54, newest 1 s old<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-pass'>[PASS]</span> STEP 4.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> [STEP 4.2] IT-L02: recent page of the supply channel<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN, recent=1)<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Got: 11 records in boot 273, newest 0 s old<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-pass'>[PASS]</span> STEP 4.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1220,25 +1374,25 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 4.3 IT-L02: first page with counters when optional recent is omitted</span>
-<span class='step-got-expected'>Got: 200 {&#x27;next&#x27;: 193, &#x27;end&#x27;: 14991, &#x27;boot&#x27;: 54, &#x27;now&#x27;: 15, &#x27;dropped&#x27;: 0, &#x27;errors&#x27;: 0, &#x27;gaps&#x27;: 0, &#x27;records&#x27;: [[39, 207, 18095, 53, 959], [39, 208, 18106, 30, 543], [39, 209, 18095, 124, 2243], [39, 210, 18051, 36, 649], [39, 211, 18029, 44, 793], [39, 212, 18106, 124, 2245], [39, 213, 18117, 58, 1050], [39, 214, 18040, 61, 1100], [39, 215, 18106, 22, 398], [39, 216, 18106, 28, 506], [39, 217, 18029, 36, 649], [39, 218, 17984, 6, 107], [39, 219, 18084, 48, 868], [39, 220, 18095, 28, 506], [39, 221, 18117, 36, 652], [39, 222, 18106, 27, 488], [39, 223, 18106, 23, 416], [39, 224, 17973, 17, 305], [39, 225, 18073, 35, 632], [39, 226, 18084, 34, 614], [39, 227, 18128, 36, 652], [39, 228, 18128, 30, 543], [39, 229, 18117, 37, 670], [39, 230, 17984, 13, 233], [39, 231, 18128, 41, 743], [39, 232, 17984, 23, 413], [39, 233, 17984, 231, 4154], [39, 234, 18018, 31, 558], [39, 235, 18051, 104, 1877], [39, 236, 18018, 90, 1621], [39, 237, 18040, 19, 342], [39, 238, 18139, 22, 399], [39, 239, 18117, 33, 597], [39, 240, 17995, 19, 341], [39, 241, 18084, 31, 560], [39, 242, 18095, 17, 307], [39, 243, 18095, 34, 615], [39, 244, 18106, 54, 977], [39, 245, 17951, 32, 574], [39, 246, 18051, 48, 866], [39, 247, 18095, 24, 434], [39, 248, 18095, 25, 452], [39, 249, 18128, 25, 453], [39, 250, 18117, 47, 851], [39, 251, 17995, 35, 629], [39, 252, 18128, 25, 453], [39, 253, 18139, 24, 435], [39, 254, 17929, 27, 484], [39, 255, 18139, 31, 562], [39, 256, 18062, 19, 343], [39, 257, 18095, 37, 669], [39, 258, 17929, 32, 573], [39, 259, 17984, 22, 395], [39, 260, 18095, 21, 379], [39, 261, 18117, 28, 507], [39, 262, 18095, 36, 651], [39, 263, 18029, 36, 649], [39, 264, 18095, 20, 361], [39, 265, 18084, 56, 1012], [39, 266, 18128, 16, 290], [39, 267, 17973, 12, 215], [39, 268, 17951, 39, 700], [39, 269, 18139, 2, 36], [39, 270, 18084, 54, 976]]} &nbsp;&bull;&nbsp; Expected: 200</span>
+<span class='step-got-expected'>Got: 200 {&#x27;next&#x27;: 193, &#x27;end&#x27;: 9612, &#x27;boot&#x27;: 273, &#x27;now&#x27;: 11, &#x27;dropped&#x27;: 0, &#x27;errors&#x27;: 0, &#x27;gaps&#x27;: 12, &#x27;records&#x27;: [[212, 25, 17743, 18, 319], [212, 26, 17897, 10, 178], [212, 27, 17985, 17, 305], [212, 28, 17886, 5, 89], [212, 29, 17930, 23, 412], [212, 30, 17963, 18, 323], [212, 31, 17974, 37, 665], [212, 32, 17919, 35, 627], [212, 33, 17897, 13, 232], [212, 34, 17897, 33, 590], [212, 35, 17919, 12, 215], [212, 36, 17974, 18, 323], [212, 37, 17930, 25, 448], [212, 38, 17864, 20, 357], [212, 39, 17996, 19, 341], [212, 40, 17919, 20, 358], [212, 41, 17919, 18, 322], [212, 42, 17886, 10, 178], [212, 43, 17809, 12, 213], [212, 44, 17941, 25, 448], [212, 45, 17963, 39, 700], [212, 46, 17787, 3, 53], [212, 47, 17963, 9, 161], [212, 48, 17996, 9, 161], [212, 49, 17963, 29, 520], [212, 50, 17952, 10, 179], [212, 51, 17875, 10, 178], [212, 52, 17853, 3, 53], [212, 53, 17941, 29, 520], [212, 54, 17985, 21, 377], [212, 55, 17941, 19, 340], [212, 56, 17996, 30, 539], [212, 57, 17952, 32, 574], [212, 58, 17930, 22, 394], [212, 59, 17842, 7, 124], [212, 60, 17996, 16, 287], [212, 61, 17996, 30, 539], [212, 62, 17732, 43, 762], [212, 63, 17842, 29, 517], [212, 64, 17996, 20, 359], [212, 65, 17919, 44, 788], [212, 66, 17897, 17, 304], [212, 67, 17952, 26, 466], [212, 68, 17941, 32, 574], [212, 69, 17897, 24, 429], [212, 70, 17963, 37, 664], [212, 71, 17974, 2, 35], [212, 72, 17831, 4, 71], [212, 73, 17963, 43, 772], [212, 74, 17974, 32, 575], [212, 75, 17886, 26, 465], [212, 76, 17985, 15, 269]]} &nbsp;&bull;&nbsp; Expected: 200</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:34</span>
+<span class='step-time'>00:28:06</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:34</span>
-<span>Finished: 2026-12-18 01:01:34</span>
+<span>Started: 2026-12-19 00:28:06</span>
+<span>Finished: 2026-12-19 00:28:06</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history</td></tr><tr><th>Expected</th><td>200</td></tr><tr><th>Got</th><td>200 {&#x27;next&#x27;: 193, &#x27;end&#x27;: 14991, &#x27;boot&#x27;: 54, &#x27;now&#x27;: 15, &#x27;dropped&#x27;: 0, &#x27;errors&#x27;: 0, &#x27;gaps&#x27;: 0, &#x27;records&#x27;: [[39, 207, 18095, 53, 959], [39, 208, 18106, 30, 543], [39, 209, 18095, 124, 2243], [39, 210, 18051, 36, 649], [39, 211, 18029, 44, 793], [39, 212, 18106, 124, 2245], [39, 213, 18117, 58, 1050], [39, 214, 18040, 61, 1100], [39, 215, 18106, 22, 398], [39, 216, 18106, 28, 506], [39, 217, 18029, 36, 649], [39, 218, 17984, 6, 107], [39, 219, 18084, 48, 868], [39, 220, 18095, 28, 506], [39, 221, 18117, 36, 652], [39, 222, 18106, 27, 488], [39, 223, 18106, 23, 416], [39, 224, 17973, 17, 305], [39, 225, 18073, 35, 632], [39, 226, 18084, 34, 614], [39, 227, 18128, 36, 652], [39, 228, 18128, 30, 543], [39, 229, 18117, 37, 670], [39, 230, 17984, 13, 233], [39, 231, 18128, 41, 743], [39, 232, 17984, 23, 413], [39, 233, 17984, 231, 4154], [39, 234, 18018, 31, 558], [39, 235, 18051, 104, 1877], [39, 236, 18018, 90, 1621], [39, 237, 18040, 19, 342], [39, 238, 18139, 22, 399], [39, 239, 18117, 33, 597], [39, 240, 17995, 19, 341], [39, 241, 18084, 31, 560], [39, 242, 18095, 17, 307], [39, 243, 18095, 34, 615], [39, 244, 18106, 54, 977], [39, 245, 17951, 32, 574], [39, 246, 18051, 48, 866], [39, 247, 18095, 24, 434], [39, 248, 18095, 25, 452], [39, 249, 18128, 25, 453], [39, 250, 18117, 47, 851], [39, 251, 17995, 35, 629], [39, 252, 18128, 25, 453], [39, 253, 18139, 24, 435], [39, 254, 17929, 27, 484], [39, 255, 18139, 31, 562], [39, 256, 18062, 19, 343], [39, 257, 18095, 37, 669], [39, 258, 17929, 32, 573], [39, 259, 17984, 22, 395], [39, 260, 18095, 21, 379], [39, 261, 18117, 28, 507], [39, 262, 18095, 36, 651], [39, 263, 18029, 36, 649], [39, 264, 18095, 20, 361], [39, 265, 18084, 56, 1012], [39, 266, 18128, 16, 290], [39, 267, 17973, 12, 215], [39, 268, 17951, 39, 700], [39, 269, 18139, 2, 36], [39, 270, 18084, 54, 976]]}</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history</td></tr><tr><th>Expected</th><td>200</td></tr><tr><th>Got</th><td>200 {&#x27;next&#x27;: 193, &#x27;end&#x27;: 9612, &#x27;boot&#x27;: 273, &#x27;now&#x27;: 11, &#x27;dropped&#x27;: 0, &#x27;errors&#x27;: 0, &#x27;gaps&#x27;: 12, &#x27;records&#x27;: [[212, 25, 17743, 18, 319], [212, 26, 17897, 10, 178], [212, 27, 17985, 17, 305], [212, 28, 17886, 5, 89], [212, 29, 17930, 23, 412], [212, 30, 17963, 18, 323], [212, 31, 17974, 37, 665], [212, 32, 17919, 35, 627], [212, 33, 17897, 13, 232], [212, 34, 17897, 33, 590], [212, 35, 17919, 12, 215], [212, 36, 17974, 18, 323], [212, 37, 17930, 25, 448], [212, 38, 17864, 20, 357], [212, 39, 17996, 19, 341], [212, 40, 17919, 20, 358], [212, 41, 17919, 18, 322], [212, 42, 17886, 10, 178], [212, 43, 17809, 12, 213], [212, 44, 17941, 25, 448], [212, 45, 17963, 39, 700], [212, 46, 17787, 3, 53], [212, 47, 17963, 9, 161], [212, 48, 17996, 9, 161], [212, 49, 17963, 29, 520], [212, 50, 17952, 10, 179], [212, 51, 17875, 10, 178], [212, 52, 17853, 3, 53], [212, 53, 17941, 29, 520], [212, 54, 17985, 21, 377], [212, 55, 17941, 19, 340], [212, 56, 17996, 30, 539], [212, 57, 17952, 32, 574], [212, 58, 17930, 22, 394], [212, 59, 17842, 7, 124], [212, 60, 17996, 16, 287], [212, 61, 17996, 30, 539], [212, 62, 17732, 43, 762], [212, 63, 17842, 29, 517], [212, 64, 17996, 20, 359], [212, 65, 17919, 44, 788], [212, 66, 17897, 17, 304], [212, 67, 17952, 26, 466], [212, 68, 17941, 32, 574], [212, 69, 17897, 24, 429], [212, 70, 17963, 37, 664], [212, 71, 17974, 2, 35], [212, 72, 17831, 4, 71], [212, 73, 17963, 43, 772], [212, 74, 17974, 32, 575], [212, 75, 17886, 26, 465], [212, 76, 17985, 15, 269]]}</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> [STEP 4.3] IT-L02: first page with counters when optional recent is omitted<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: 200<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Got: 200 {&#x27;next&#x27;: 193, &#x27;end&#x27;: 14991, &#x27;boot&#x27;: 54, &#x27;now&#x27;: 15, &#x27;dropped&#x27;: 0, &#x27;errors&#x27;: 0, &#x27;gaps&#x27;: 0, &#x27;records&#x27;: [[39, 207, 18095, 53, 959], [39, 208, 18106, 30, 543], [39, 209, 18095, 124, 2243], [39, 210, 18051, 36, 649], [39, 211, 18029, 44, 793], [39, 212, 18106, 124, 2245], [39, 213, 18117, 58, 1050], [39, 214, 18040, 61, 1100], [39, 215, 18106, 22, 398], [39, 216, 18106, 28, 506], [39, 217, 18029, 36, 649], [39, 218, 17984, 6, 107], [39, 219, 18084, 48, 868], [39, 220, 18095, 28, 506], [39, 221, 18117, 36, 652], [39, 222, 18106, 27, 488], [39, 223, 18106, 23, 416], [39, 224, 17973, 17, 305], [39, 225, 18073, 35, 632], [39, 226, 18084, 34, 614], [39, 227, 18128, 36, 652], [39, 228, 18128, 30, 543], [39, 229, 18117, 37, 670], [39, 230, 17984, 13, 233], [39, 231, 18128, 41, 743], [39, 232, 17984, 23, 413], [39, 233, 17984, 231, 4154], [39, 234, 18018, 31, 558], [39, 235, 18051, 104, 1877], [39, 236, 18018, 90, 1621], [39, 237, 18040, 19, 342], [39, 238, 18139, 22, 399], [39, 239, 18117, 33, 597], [39, 240, 17995, 19, 341], [39, 241, 18084, 31, 560], [39, 242, 18095, 17, 307], [39, 243, 18095, 34, 615], [39, 244, 18106, 54, 977], [39, 245, 17951, 32, 574], [39, 246, 18051, 48, 866], [39, 247, 18095, 24, 434], [39, 248, 18095, 25, 452], [39, 249, 18128, 25, 453], [39, 250, 18117, 47, 851], [39, 251, 17995, 35, 629], [39, 252, 18128, 25, 453], [39, 253, 18139, 24, 435], [39, 254, 17929, 27, 484], [39, 255, 18139, 31, 562], [39, 256, 18062, 19, 343], [39, 257, 18095, 37, 669], [39, 258, 17929, 32, 573], [39, 259, 17984, 22, 395], [39, 260, 18095, 21, 379], [39, 261, 18117, 28, 507], [39, 262, 18095, 36, 651], [39, 263, 18029, 36, 649], [39, 264, 18095, 20, 361], [39, 265, 18084, 56, 1012], [39, 266, 18128, 16, 290], [39, 267, 17973, 12, 215], [39, 268, 17951, 39, 700], [39, 269, 18139, 2, 36], [39, 270, 18084, 54, 976]]}<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-pass'>[PASS]</span> STEP 4.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> [STEP 4.3] IT-L02: first page with counters when optional recent is omitted<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Expected: 200<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Got: 200 {&#x27;next&#x27;: 193, &#x27;end&#x27;: 9612, &#x27;boot&#x27;: 273, &#x27;now&#x27;: 11, &#x27;dropped&#x27;: 0, &#x27;errors&#x27;: 0, &#x27;gaps&#x27;: 12, &#x27;records&#x27;: [[212, 25, 17743, 18, 319], [212, 26, 17897, 10, 178], [212, 27, 17985, 17, 305], [212, 28, 17886, 5, 89], [212, 29, 17930, 23, 412], [212, 30, 17963, 18, 323], [212, 31, 17974, 37, 665], [212, 32, 17919, 35, 627], [212, 33, 17897, 13, 232], [212, 34, 17897, 33, 590], [212, 35, 17919, 12, 215], [212, 36, 17974, 18, 323], [212, 37, 17930, 25, 448], [212, 38, 17864, 20, 357], [212, 39, 17996, 19, 341], [212, 40, 17919, 20, 358], [212, 41, 17919, 18, 322], [212, 42, 17886, 10, 178], [212, 43, 17809, 12, 213], [212, 44, 17941, 25, 448], [212, 45, 17963, 39, 700], [212, 46, 17787, 3, 53], [212, 47, 17963, 9, 161], [212, 48, 17996, 9, 161], [212, 49, 17963, 29, 520], [212, 50, 17952, 10, 179], [212, 51, 17875, 10, 178], [212, 52, 17853, 3, 53], [212, 53, 17941, 29, 520], [212, 54, 17985, 21, 377], [212, 55, 17941, 19, 340], [212, 56, 17996, 30, 539], [212, 57, 17952, 32, 574], [212, 58, 17930, 22, 394], [212, 59, 17842, 7, 124], [212, 60, 17996, 16, 287], [212, 61, 17996, 30, 539], [212, 62, 17732, 43, 762], [212, 63, 17842, 29, 517], [212, 64, 17996, 20, 359], [212, 65, 17919, 44, 788], [212, 66, 17897, 17, 304], [212, 67, 17952, 26, 466], [212, 68, 17941, 32, 574], [212, 69, 17897, 24, 429], [212, 70, 17963, 37, 664], [212, 71, 17974, 2, 35], [212, 72, 17831, 4, 71], [212, 73, 17963, 43, 772], [212, 74, 17974, 32, 575], [212, 75, 17886, 26, 465], [212, 76, 17985, 15, 269]]}<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-pass'>[PASS]</span> STEP 4.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1251,14 +1405,14 @@ Run:
 <span class='step-title'>STEP 5 IT-L03: batch read of three channels, duplicate channel</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:34</span>
+<span class='step-time'>00:28:06</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:34</span>
-<span>Finished: 2026-12-18 01:01:34</span>
+<span>Started: 2026-12-19 00:28:06</span>
+<span>Finished: 2026-12-19 00:28:06</span>
 <span>2 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>GET /api/history/batch</td></tr><tr><th>Got</th><td>400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}</td></tr><tr><th>Expected</th><td>400</td></tr></table></div>
@@ -1268,24 +1422,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 5.1 IT-L03: batch of PD1, USB-A1 and supply</span>
-<span class='step-got-expected'>Got: PD1: 5, USBA1: 3, IN: 24</span>
+<span class='step-got-expected'>Got: PD1: 1, USBA1: 63, IN: 0</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:34</span>
+<span class='step-time'>00:28:06</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:34</span>
-<span>Finished: 2026-12-18 01:01:34</span>
+<span>Started: 2026-12-19 00:28:06</span>
+<span>Finished: 2026-12-19 00:28:06</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history ([&#x27;PD1&#x27;, &#x27;USBA1&#x27;, &#x27;IN&#x27;])</td></tr><tr><th>Got</th><td>PD1: 5, USBA1: 3, IN: 24</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history ([&#x27;PD1&#x27;, &#x27;USBA1&#x27;, &#x27;IN&#x27;])</td></tr><tr><th>Got</th><td>PD1: 1, USBA1: 63, IN: 0</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> [STEP 5.1] IT-L03: batch of PD1, USB-A1 and supply<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history ([&#x27;PD1&#x27;, &#x27;USBA1&#x27;, &#x27;IN&#x27;])<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Got: PD1: 5, USBA1: 3, IN: 24<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-pass'>[PASS]</span> STEP 5.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> [STEP 5.1] IT-L03: batch of PD1, USB-A1 and supply<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history ([&#x27;PD1&#x27;, &#x27;USBA1&#x27;, &#x27;IN&#x27;])<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Got: PD1: 1, USBA1: 63, IN: 0<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-pass'>[PASS]</span> STEP 5.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1296,22 +1450,22 @@ Run:
 <span class='step-got-expected'>Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;} &nbsp;&bull;&nbsp; Expected: 400</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:34</span>
+<span class='step-time'>00:28:06</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:34</span>
-<span>Finished: 2026-12-18 01:01:34</span>
+<span>Started: 2026-12-19 00:28:06</span>
+<span>Finished: 2026-12-19 00:28:06</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>GET /api/history/batch</td></tr><tr><th>Expected</th><td>400</td></tr><tr><th>Got</th><td>400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> [STEP 5.2] IT-L03: duplicate channel returns 400<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history/batch<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-pass'>[PASS]</span> STEP 5.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> [STEP 5.2] IT-L03: duplicate channel returns 400<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history/batch<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-pass'>[PASS]</span> STEP 5.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1324,14 +1478,14 @@ Run:
 <span class='step-title'>STEP 6 IT-L04: CSV export with one header</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:34</span>
+<span class='step-time'>00:28:06</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:34</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:06</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 <span>2 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>GET /api/history.csv</td></tr><tr><th>Got</th><td>200</td></tr><tr><th>Expected</th><td>200</td></tr></table></div>
@@ -1341,24 +1495,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 6.1 IT-L04: supply history as one CSV export</span>
-<span class='step-got-expected'>Got: 13556 rows -&gt; G:\_GitHub\HW_PDNode\tests\IntegrationTests\results\history_supply.csv</span>
+<span class='step-got-expected'>Got: 2866 rows -&gt; /home/tpc/_GitHub/HW_PDNode/tests/IntegrationTests/results/history_supply.csv</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:34</span>
+<span class='step-time'>00:28:06</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:34</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:06</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history.csv (IN) -&gt; G:\_GitHub\HW_PDNode\tests\IntegrationTests\results\history_supply.csv</td></tr><tr><th>Got</th><td>13556 rows -&gt; G:\_GitHub\HW_PDNode\tests\IntegrationTests\results\history_supply.csv</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history.csv (IN) -&gt; /home/tpc/_GitHub/HW_PDNode/tests/IntegrationTests/results/history_supply.csv</td></tr><tr><th>Got</th><td>2866 rows -&gt; /home/tpc/_GitHub/HW_PDNode/tests/IntegrationTests/results/history_supply.csv</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> [STEP 6.1] IT-L04: supply history as one CSV export<br>
-<span class='log-ts'>[2026-12-18 01:01:34]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history.csv (IN) -&gt; G:\_GitHub\HW_PDNode\tests\IntegrationTests\results\history_supply.csv<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Got: 13556 rows -&gt; G:\_GitHub\HW_PDNode\tests\IntegrationTests\results\history_supply.csv<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-pass'>[PASS]</span> STEP 6.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> [STEP 6.1] IT-L04: supply history as one CSV export<br>
+<span class='log-ts'>[2026-12-19 00:28:06]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history.csv (IN) -&gt; /home/tpc/_GitHub/HW_PDNode/tests/IntegrationTests/results/history_supply.csv<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 2866 rows -&gt; /home/tpc/_GitHub/HW_PDNode/tests/IntegrationTests/results/history_supply.csv<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-pass'>[PASS]</span> STEP 6.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1369,22 +1523,22 @@ Run:
 <span class='step-got-expected'>Got: 200 &nbsp;&bull;&nbsp; Expected: 200</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>GET /api/history.csv</td></tr><tr><th>Expected</th><td>200</td></tr><tr><th>Got</th><td>200</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 6.2] IT-L04: chunk headers present<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history.csv<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Expected: 200<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Got: 200<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-pass'>[PASS]</span> STEP 6.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 6.2] IT-L04: chunk headers present<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history.csv<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: 200<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 200<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-pass'>[PASS]</span> STEP 6.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1397,14 +1551,14 @@ Run:
 <span class='step-title'>STEP 7 IT-L05: invalid queries answered with 400</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 <span>8 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>GET /api/history?channel=6&amp;channel=6&amp;cursor=0&amp;end=0</td></tr><tr><th>Expected</th><td>400</td></tr><tr><th>Got</th><td>400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}</td></tr></table></div>
@@ -1416,17 +1570,17 @@ Run:
 <span class='step-title'>STEP 7.1 Iteration 1/4 (v=channel=7&amp;cursor=0&amp;end=0&amp;recent=0)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 7.1] Iteration 1/4 (v=channel=7&amp;cursor=0&amp;end=0&amp;recent=0)<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 7.1] Iteration 1/4 (v=channel=7&amp;cursor=0&amp;end=0&amp;recent=0)<br>
 </div>
 </div>
 </details>
@@ -1437,22 +1591,22 @@ Run:
 <span class='step-got-expected'>Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;} &nbsp;&bull;&nbsp; Expected: 400</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>GET /api/history?channel=7&amp;cursor=0&amp;end=0&amp;recent=0</td></tr><tr><th>Expected</th><td>400</td></tr><tr><th>Got</th><td>400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 7.1.1] IT-L05: /api/history?channel=7&amp;cursor=0&amp;end=0&amp;recent=0 returns 400<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history?channel=7&amp;cursor=0&amp;end=0&amp;recent=0<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-pass'>[PASS]</span> STEP 7.1.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 7.1.1] IT-L05: /api/history?channel=7&amp;cursor=0&amp;end=0&amp;recent=0 returns 400<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history?channel=7&amp;cursor=0&amp;end=0&amp;recent=0<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-pass'>[PASS]</span> STEP 7.1.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1462,17 +1616,17 @@ Run:
 <span class='step-title'>STEP 7.2 Iteration 2/4 (v=channel=6&amp;cursor=200&amp;end=100&amp;recent=0)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 7.2] Iteration 2/4 (v=channel=6&amp;cursor=200&amp;end=100&amp;recent=0)<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 7.2] Iteration 2/4 (v=channel=6&amp;cursor=200&amp;end=100&amp;recent=0)<br>
 </div>
 </div>
 </details>
@@ -1483,22 +1637,22 @@ Run:
 <span class='step-got-expected'>Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;} &nbsp;&bull;&nbsp; Expected: 400</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>GET /api/history?channel=6&amp;cursor=200&amp;end=100&amp;recent=0</td></tr><tr><th>Expected</th><td>400</td></tr><tr><th>Got</th><td>400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 7.2.1] IT-L05: /api/history?channel=6&amp;cursor=200&amp;end=100&amp;recent=0 returns 400<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history?channel=6&amp;cursor=200&amp;end=100&amp;recent=0<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-pass'>[PASS]</span> STEP 7.2.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 7.2.1] IT-L05: /api/history?channel=6&amp;cursor=200&amp;end=100&amp;recent=0 returns 400<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history?channel=6&amp;cursor=200&amp;end=100&amp;recent=0<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-pass'>[PASS]</span> STEP 7.2.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1508,17 +1662,17 @@ Run:
 <span class='step-title'>STEP 7.3 Iteration 3/4 (v=channel=6&amp;cursor=0&amp;end=0&amp;recent=2)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 7.3] Iteration 3/4 (v=channel=6&amp;cursor=0&amp;end=0&amp;recent=2)<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 7.3] Iteration 3/4 (v=channel=6&amp;cursor=0&amp;end=0&amp;recent=2)<br>
 </div>
 </div>
 </details>
@@ -1529,22 +1683,22 @@ Run:
 <span class='step-got-expected'>Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;} &nbsp;&bull;&nbsp; Expected: 400</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>GET /api/history?channel=6&amp;cursor=0&amp;end=0&amp;recent=2</td></tr><tr><th>Expected</th><td>400</td></tr><tr><th>Got</th><td>400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 7.3.1] IT-L05: /api/history?channel=6&amp;cursor=0&amp;end=0&amp;recent=2 returns 400<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history?channel=6&amp;cursor=0&amp;end=0&amp;recent=2<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-pass'>[PASS]</span> STEP 7.3.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 7.3.1] IT-L05: /api/history?channel=6&amp;cursor=0&amp;end=0&amp;recent=2 returns 400<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history?channel=6&amp;cursor=0&amp;end=0&amp;recent=2<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-pass'>[PASS]</span> STEP 7.3.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1554,17 +1708,17 @@ Run:
 <span class='step-title'>STEP 7.4 Iteration 4/4 (v=channel=6&amp;channel=6&amp;cursor=0&amp;end=0)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 7.4] Iteration 4/4 (v=channel=6&amp;channel=6&amp;cursor=0&amp;end=0)<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 7.4] Iteration 4/4 (v=channel=6&amp;channel=6&amp;cursor=0&amp;end=0)<br>
 </div>
 </div>
 </details>
@@ -1575,22 +1729,22 @@ Run:
 <span class='step-got-expected'>Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;} &nbsp;&bull;&nbsp; Expected: 400</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>GET /api/history?channel=6&amp;channel=6&amp;cursor=0&amp;end=0</td></tr><tr><th>Expected</th><td>400</td></tr><tr><th>Got</th><td>400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 7.4.1] IT-L05: /api/history?channel=6&amp;channel=6&amp;cursor=0&amp;end=0 returns 400<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history?channel=6&amp;channel=6&amp;cursor=0&amp;end=0<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-pass'>[PASS]</span> STEP 7.4.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 7.4.1] IT-L05: /api/history?channel=6&amp;channel=6&amp;cursor=0&amp;end=0 returns 400<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history?channel=6&amp;channel=6&amp;cursor=0&amp;end=0<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: 400<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 400 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;invalid history query&#x27;}<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-pass'>[PASS]</span> STEP 7.4.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1603,14 +1757,14 @@ Run:
 <span class='step-title'>STEP 8 IT-L06: erase of all channels</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 <span>7 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>read fw.* / sys.fw_version</td></tr><tr><th>Got</th><td>idle, result 0 (ok), running 1.0.2</td></tr><tr><th>Expected</th><td>&gt;= 1</td></tr></table></div>
@@ -1620,25 +1774,25 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 8.1 IT-L06: firmware slot 1 before the erase</span>
-<span class='step-got-expected'>Got: 1.0.2</span>
+<span class='step-got-expected'>Got: 1.0.1</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:37</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:08</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>read fw.slot_version.2</td></tr><tr><th>Got</th><td>1.0.2</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.slot_version.2</td></tr><tr><th>Got</th><td>1.0.1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 8.1] IT-L06: firmware slot 1 before the erase<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.slot_version.2<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.slot_version.2 -&gt; 1.0.2<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.2<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-pass'>[PASS]</span> STEP 8.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 8.1] IT-L06: firmware slot 1 before the erase<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.slot_version.2<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.slot_version.2 -&gt; 1.0.1<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.1<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-pass'>[PASS]</span> STEP 8.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1646,35 +1800,35 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 8.2 IT-L06: sys.clear_meas_history = 1, wait for the end</span>
-<span class='step-got-expected'>Got: cleared in 9.5 s</span>
+<span class='step-got-expected'>Got: cleared in 9.6 s</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:37</span>
+<span class='step-time'>00:28:08</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:37</span>
-<span>Finished: 2026-12-18 01:01:47</span>
+<span>Started: 2026-12-19 00:28:08</span>
+<span>Finished: 2026-12-19 00:28:17</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>sys.clear_meas_history = 1; wait sys.meas_clearing == 0</td></tr><tr><th>Got</th><td>cleared in 9.5 s</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>sys.clear_meas_history = 1; wait sys.meas_clearing == 0</td></tr><tr><th>Got</th><td>cleared in 9.6 s</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> [STEP 8.2] IT-L06: sys.clear_meas_history = 1, wait for the end<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span> [META] Command: sys.clear_meas_history = 1; wait sys.meas_clearing == 0<br>
-<span class='log-ts'>[2026-12-18 01:01:37]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.clear_meas_history = 1<br>
-<span class='log-ts'>[2026-12-18 01:01:38]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 01:01:39]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 01:01:40]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 01:01:41]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 01:01:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 01:01:43]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 01:01:44]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 01:01:45]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 01:01:46]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 01:01:47]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 0<br>
-<span class='log-ts'>[2026-12-18 01:01:47]</span> <span class='log-info'>[INFO]</span> [META] Got: cleared in 9.5 s<br>
-<span class='log-ts'>[2026-12-18 01:01:47]</span> <span class='log-pass'>[PASS]</span> STEP 8.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> [STEP 8.2] IT-L06: sys.clear_meas_history = 1, wait for the end<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span> [META] Command: sys.clear_meas_history = 1; wait sys.meas_clearing == 0<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.clear_meas_history = 1<br>
+<span class='log-ts'>[2026-12-19 00:28:08]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:09]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:10]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:11]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:12]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:13]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:15]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:16]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:17]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.meas_clearing -&gt; 0<br>
+<span class='log-ts'>[2026-12-19 00:28:17]</span> <span class='log-info'>[INFO]</span> [META] Got: cleared in 9.6 s<br>
+<span class='log-ts'>[2026-12-19 00:28:17]</span> <span class='log-pass'>[PASS]</span> STEP 8.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1684,25 +1838,25 @@ Run:
 <span class='step-title'>STEP 8.3 IT-L06: new records after the erase</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:47</span>
+<span class='step-time'>00:28:17</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:47</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:17</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>Wait 4000ms</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:47]</span> [STEP 8.3] IT-L06: new records after the erase<br>
-<span class='log-ts'>[2026-12-18 01:01:47]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 4000ms<br>
-<span class='log-ts'>[2026-12-18 01:01:47]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 4000ms<br>
-<span class='log-ts'>[2026-12-18 01:01:48]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:49]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:50]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 4000.43ms<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-pass'>[PASS]</span> STEP 8.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:17]</span> [STEP 8.3] IT-L06: new records after the erase<br>
+<span class='log-ts'>[2026-12-19 00:28:17]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 4000ms<br>
+<span class='log-ts'>[2026-12-19 00:28:17]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 4000ms<br>
+<span class='log-ts'>[2026-12-19 00:28:18]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:28:19]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:28:20]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 4000.20ms<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-pass'>[PASS]</span> STEP 8.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1710,25 +1864,25 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 8.4 IT-L06: supply holds only new records of the running boot</span>
-<span class='step-got-expected'>Got: 14 records, 0 gaps, boot 54, newest 0 s old &nbsp;&bull;&nbsp; Expected: &gt;= 1</span>
+<span class='step-got-expected'>Got: 14 records, 0 gaps, boot 273, newest 0 s old &nbsp;&bull;&nbsp; Expected: &gt;= 1</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:51</span>
+<span class='step-time'>00:28:21</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:51</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Expected</th><td>&gt;= 1</td></tr><tr><th>Got</th><td>14 records, 0 gaps, boot 54, newest 0 s old</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (IN)</td></tr><tr><th>Expected</th><td>&gt;= 1</td></tr><tr><th>Got</th><td>14 records, 0 gaps, boot 273, newest 0 s old</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> [STEP 8.4] IT-L06: supply holds only new records of the running boot<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN)<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Expected: &gt;= 1<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Got: 14 records, 0 gaps, boot 54, newest 0 s old<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-pass'>[PASS]</span> STEP 8.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> [STEP 8.4] IT-L06: supply holds only new records of the running boot<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (IN)<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Expected: &gt;= 1<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Got: 14 records, 0 gaps, boot 273, newest 0 s old<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-pass'>[PASS]</span> STEP 8.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1736,24 +1890,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 8.5 IT-L06: PD1 history empty, the port is off</span>
-<span class='step-got-expected'>Got: 0 records, 0 gaps, boot 54</span>
+<span class='step-got-expected'>Got: 0 records, 0 gaps, boot 273</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:51</span>
+<span class='step-time'>00:28:21</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:51</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (PD1)</td></tr><tr><th>Got</th><td>0 records, 0 gaps, boot 54</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (PD1)</td></tr><tr><th>Got</th><td>0 records, 0 gaps, boot 273</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> [STEP 8.5] IT-L06: PD1 history empty, the port is off<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (PD1)<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Got: 0 records, 0 gaps, boot 54<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-pass'>[PASS]</span> STEP 8.5 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> [STEP 8.5] IT-L06: PD1 history empty, the port is off<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (PD1)<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Got: 0 records, 0 gaps, boot 273<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-pass'>[PASS]</span> STEP 8.5 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1761,24 +1915,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 8.6 IT-L06: USB-A1 history empty, the port is off</span>
-<span class='step-got-expected'>Got: 0 records, 0 gaps, boot 54</span>
+<span class='step-got-expected'>Got: 0 records, 0 gaps, boot 273</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:51</span>
+<span class='step-time'>00:28:21</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:51</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (USBA1)</td></tr><tr><th>Got</th><td>0 records, 0 gaps, boot 54</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>GET /api/history (USBA1)</td></tr><tr><th>Got</th><td>0 records, 0 gaps, boot 273</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> [STEP 8.6] IT-L06: USB-A1 history empty, the port is off<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (USBA1)<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Got: 0 records, 0 gaps, boot 54<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-pass'>[PASS]</span> STEP 8.6 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> [STEP 8.6] IT-L06: USB-A1 history empty, the port is off<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Command: GET /api/history (USBA1)<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Got: 0 records, 0 gaps, boot 273<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-pass'>[PASS]</span> STEP 8.6 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1789,22 +1943,22 @@ Run:
 <span class='step-got-expected'>Got: idle, result 0 (ok), running 1.0.2</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:51</span>
+<span class='step-time'>00:28:21</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:51</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>read fw.* / sys.fw_version</td></tr><tr><th>Got</th><td>idle, result 0 (ok), running 1.0.2</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> [STEP 8.7] IT-L06: firmware slots intact<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.* / sys.fw_version<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=0, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=1.0.2, fw.slot_version.2=1.0.2, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Got: idle, result 0 (ok), running 1.0.2<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-pass'>[PASS]</span> STEP 8.7 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> [STEP 8.7] IT-L06: firmware slots intact<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.* / sys.fw_version<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=0, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=1.0.2, fw.slot_version.2=1.0.1, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Got: idle, result 0 (ok), running 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-pass'>[PASS]</span> STEP 8.7 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1817,17 +1971,17 @@ Run:
 <span class='step-title'>TEARDOWN 1 Testend, Teardown</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:51</span>
+<span class='step-time'>00:28:21</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:51</span>
-<span>Finished: 2026-12-18 01:01:51</span>
-<span>4 substeps</span>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:22</span>
+<span>7 substeps</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 192.168.0.24</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>Serial disconnect &lt;- /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td></tr><tr><th>Expected</th><td>0</td></tr><tr><th>Got</th><td>18.0 V</td></tr></table></div>
 <div class='substeps'>
 <h4>Substeps</h4>
 <details class='step-card step-skipped'>
@@ -1836,18 +1990,18 @@ Run:
 <span class='step-title'>TEARDOWN 1.1 Load input off</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:51</span>
+<span class='step-time'>00:28:21</span>
 <span class='badge skipped'>NOT EXECUTED</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:51</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> [TEARDOWN 1.1] Load input off<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.1 skipped (not run: No load is connected to the rear USB-A port.)<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> [TEARDOWN 1.1] Load input off<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.1 skipped (not run: No load is connected to the rear USB-A port.)<br>
 </div>
 </div>
 </details>
@@ -1857,18 +2011,18 @@ Run:
 <span class='step-title'>TEARDOWN 1.2 Disconnect electronic load</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:51</span>
+<span class='step-time'>00:28:21</span>
 <span class='badge skipped'>NOT EXECUTED</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:51</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> [TEARDOWN 1.2] Disconnect electronic load<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.2 skipped (not run: No load is connected to the rear USB-A port.)<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> [TEARDOWN 1.2] Disconnect electronic load<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-skip'>[SKIPPED]</span> TEARDOWN 1.2 skipped (not run: No load is connected to the rear USB-A port.)<br>
 </div>
 </div>
 </details>
@@ -1879,29 +2033,29 @@ Run:
 <span class='step-got-expected'>Got: OFF &nbsp;&bull;&nbsp; Expected: State: OFF</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:51</span>
+<span class='step-time'>00:28:21</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:51</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>pd.enable.1..4 = 0, usba.enable.1..2 = 0</td></tr><tr><th>Expected</th><td>State: OFF</td></tr><tr><th>Got</th><td>OFF</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> [TEARDOWN 1.3] All outputs off<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Command: pd.enable.1..4 = 0, usba.enable.1..2 = 0<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.1=0, pd.enable.2=0, pd.enable.3=0, pd.enable.4=0, usba.enable.1=0, usba.enable.2=0<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.1=0, pd.state.1=0<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.3=0, pd.state.3=0<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.4=0, pd.state.4=0<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=0<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.2=0, usba.state.2=0<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> [TEARDOWN 1.3] All outputs off<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Command: pd.enable.1..4 = 0, usba.enable.1..2 = 0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Expected: State: OFF<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] write pd.enable.1=0, pd.enable.2=0, pd.enable.3=0, pd.enable.4=0, usba.enable.1=0, usba.enable.2=0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.1=0, pd.state.1=0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.2=0, pd.state.2=0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.3=0, pd.state.3=0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.enable.4=0, pd.state.4=0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.1=0, usba.state.1=0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read usba.enable.2=0, usba.state.2=0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Got: OFF<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1912,32 +2066,129 @@ Run:
 <span class='step-got-expected'>Got: disconnected</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>01:01:51</span>
+<span class='step-time'>00:28:21</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 01:01:51</span>
-<span>Finished: 2026-12-18 01:01:51</span>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:21</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 192.168.0.24</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 10.10.10.24</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> [TEARDOWN 1.4] Disconnect PDNode<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect 192.168.0.24<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected 192.168.0.24<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
-<span class='log-ts'>[2026-12-18 01:01:51]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> [TEARDOWN 1.4] Disconnect PDNode<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect 10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected 10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.5 Save the configuration before the supply goes off</span>
+<span class='step-got-expected'>Got: 0 &nbsp;&bull;&nbsp; Expected: 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:28:21</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:28:21</span>
+<span>Finished: 2026-12-19 00:28:22</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>sys.save = 1; wait sys.unsaved == 0</td></tr><tr><th>Expected</th><td>0</td></tr><tr><th>Got</th><td>0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> [TEARDOWN 1.5] Save the configuration before the supply goes off<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Command: sys.save = 1; wait sys.unsaved == 0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [META] Expected: 0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   Resource:  10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.save = 1<br>
+<span class='log-ts'>[2026-12-19 00:28:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.unsaved -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.unsaved -&gt; 0<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-info'>[INFO]</span> [META] Got: 0<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.6 PSU at the nominal supply voltage</span>
+<span class='step-got-expected'>Got: 18.0 V</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:28:22</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:28:22</span>
+<span>Finished: 2026-12-19 00:28:22</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>VOLTage = 18.0 V</td></tr><tr><th>Got</th><td>18.0 V</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> [TEARDOWN 1.6] PSU at the nominal supply voltage<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-info'>[INFO]</span> [META] Command: VOLTage = 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-info'>[INFO]</span>   TX -&gt; VOLTage 18.000<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-info'>[INFO]</span> [META] Got: 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.6 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.7 Disconnect PSU</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:28:22</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:28:22</span>
+<span>Finished: 2026-12-19 00:28:22</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>Serial disconnect &lt;- /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> [TEARDOWN 1.7] Disconnect PSU<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-info'>[INFO]</span> [META] Command: Serial disconnect &lt;- /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-info'>[INFO]</span>   TX -&gt; OUTPut OFF<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-info'>[INFO]</span>   TX -&gt; VOLTage 0.000<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-info'>[INFO]</span> [PSU] Disconnected<br>
+<span class='log-ts'>[2026-12-19 00:28:22]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.7 completed successfully<br>
 <br>
 --- TEST RUN SUMMARY -------------------------------------------------<br>
   Test:     tc_measurement_history<br>
-  Duration: 1m 4s<br>
-  Steps:    49 total, 42 passed, 0 accepted, 0 failed, 0 aborted, 7 skipped<br>
+  Duration: 1m 3s<br>
+  Steps:    57 total, 50 passed, 0 accepted, 0 failed, 0 aborted, 7 skipped<br>
 <br>
-  [PASS    ]  [PRE-STEP 1.1] Connect PDNode web API<br>
-  [PASS    ]  [PRE-STEP 1.2] All outputs off<br>
-  [SKIPPED ]  [PRE-STEP 1.3] Connect electronic load<br>
-  [SKIPPED ]  [PRE-STEP 1.4] Load input off<br>
+  [PASS    ]  [PRE-STEP 1.1] Connect PSU<br>
+  [PASS    ]  [PRE-STEP 1.2] PSU at the nominal supply voltage<br>
+  [PASS    ]  [PRE-STEP 1.3] PSU current limit<br>
+  [PASS    ]  [PRE-STEP 1.4] PSU output on<br>
+  [PASS    ]  [PRE-STEP 1.5] PDNode ready after power-on<br>
+  [PASS    ]  [PRE-STEP 1.6] Connect PDNode web API<br>
+  [PASS    ]  [PRE-STEP 1.7] All outputs off<br>
+  [SKIPPED ]  [PRE-STEP 1.8] Connect electronic load<br>
+  [SKIPPED ]  [PRE-STEP 1.9] Load input off<br>
   [PASS    ]  [STEP 1.1] IT-L01: logged port on<br>
   [SKIPPED ]  [STEP 1.2] IT-L01: constant current load on the logged port<br>
   [PASS    ]  [STEP 1.3] IT-L01: no client connected<br>
@@ -1983,6 +2234,9 @@ Run:
   [SKIPPED ]  [TEARDOWN 1.2] Disconnect electronic load<br>
   [PASS    ]  [TEARDOWN 1.3] All outputs off<br>
   [PASS    ]  [TEARDOWN 1.4] Disconnect PDNode<br>
+  [PASS    ]  [TEARDOWN 1.5] Save the configuration before the supply goes off<br>
+  [PASS    ]  [TEARDOWN 1.6] PSU at the nominal supply voltage<br>
+  [PASS    ]  [TEARDOWN 1.7] Disconnect PSU<br>
 ----------------------------------------------------------------------<br>
 <br>
 ===== tc_measurement_history: RESULT: PASS =====<br>
@@ -2002,11 +2256,11 @@ Run:
 <table class='device-table'>
 <thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
 <tr><td>Test Result</td><td><span class='result-badge result-pass'>PASS</span></td></tr>
-<tr><td>Test Duration</td><td>1m 4s</td></tr>
-<tr><td>Started</td><td>2026-12-18 01:00:47</td></tr>
-<tr><td>Finished</td><td>2026-12-18 01:01:51</td></tr>
+<tr><td>Test Duration</td><td>1m 3s</td></tr>
+<tr><td>Started</td><td>2026-12-19 00:27:19</td></tr>
+<tr><td>Finished</td><td>2026-12-19 00:28:22</td></tr>
 <tr><td>Steps</td><td>10 total, 10 passed, 0 failed, 0 accepted, 0 aborted, 0 skipped</td></tr>
-<tr><td>Session ID</td><td>326c198d</td></tr>
+<tr><td>Session ID</td><td>2c229e02</td></tr>
 </tbody></table>
 </div>
 <div class='trace-section'>
@@ -2014,7 +2268,7 @@ Run:
 <table class='device-table'>
 <thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
 <tr><td>Command Line</td><td>tc_measurement_history.py --hwcfg ..</td></tr>
-<tr><td>Hardware Config</td><td>..\hardware_config.py</td></tr>
+<tr><td>Hardware Config</td><td>../hardware_config.py</td></tr>
 <tr><td>ATS Setup</td><td>DEV</td></tr>
 <tr><td>Log Format</td><td>[%Y-%m-%d %H:%M:%S] [LEVEL] message</td></tr>
 <tr><td>UTFW Version</td><td>4.27.3</td></tr>
@@ -2025,17 +2279,25 @@ Run:
 <table class='device-table'>
 <thead><tr><th>Role</th><th>Manufacturer</th><th>Model</th><th>Serial Number</th><th>Firmware</th><th>Address</th></tr></thead><tbody>
 <tr>
+<td>PSU</td>
+<td>multicomp pro</td>
+<td>MP711130</td>
+<td>25240899</td>
+<td>V5.3.0</td>
+<td>/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td>
+</tr>
+<tr>
 <td>PDU</td>
 <td>DMT-Hardware</td>
 <td>PDNode-Mini</td>
 <td>SN968768</td>
 <td>1.0.2</td>
-<td>192.168.0.24</td>
+<td>10.10.10.24</td>
 </tr>
 </tbody></table>
 </div>
 </section>
-<div class='report-footer'>Generated by UTFW Report Engine &mdash; 2026-12-18 01:01:51</div>
+<div class='report-footer'>Generated by UTFW Report Engine &mdash; 2026-12-19 00:28:22</div>
 </main>
 <script>
 function toggleTheme(){

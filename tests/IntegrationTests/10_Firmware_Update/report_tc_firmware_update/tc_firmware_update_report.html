@@ -1,0 +1,3426 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Tc Firmware Update &mdash; PASS</title>
+<style>
+    *,*::before,*::after{box-sizing:border-box}
+    :root{
+      --bg-primary:#f8f9fc;--bg-secondary:#ffffff;--bg-card:#ffffff;--bg-card-hover:#f3f4f8;
+      --bg-surface:#e8eaef;--border:#d4d8e0;--border-light:#c4c8d0;
+      --text-primary:#1a1d26;--text-secondary:#4b5264;--text-muted:#7a8194;
+      --accent:#4361ee;--accent-dim:#8da0f5;
+      --green:#059669;--green-bg:rgba(5,150,105,0.08);--green-border:rgba(5,150,105,0.25);
+      --red:#dc2626;--red-bg:rgba(220,38,38,0.06);--red-border:rgba(220,38,38,0.22);
+      --amber:#d97706;--amber-bg:rgba(217,119,6,0.06);--amber-border:rgba(217,119,6,0.22);
+      --blue:#2563eb;--blue-bg:rgba(37,99,235,0.05);
+      --purple:#7c3aed;--purple-bg:rgba(124,58,237,0.06);--purple-border:rgba(124,58,237,0.2);
+      --gray:#6b7280;
+      --radius:10px;--radius-lg:14px;
+      --font-mono:'SF Mono','Cascadia Code','Fira Code',Consolas,monospace;
+    }
+    body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+         background:var(--bg-primary);color:var(--text-primary);margin:0;line-height:1.6;
+         -webkit-font-smoothing:antialiased}
+
+    /* ── Header ── */
+    .report-header{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:0}
+    .header-inner{max-width:1200px;margin:0 auto;padding:28px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+    .header-left{display:flex;flex-direction:column;gap:6px}
+    .header-left h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.3px;color:var(--text-primary)}
+    .header-subtitle{font-size:13px;color:var(--text-secondary);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+    .header-subtitle span{display:inline-flex;align-items:center;gap:5px}
+    .header-subtitle .dot{width:3px;height:3px;border-radius:50%;background:var(--text-muted);display:inline-block}
+    .overall-badge{display:flex;align-items:center;gap:10px;padding:12px 22px;border-radius:var(--radius-lg);font-size:15px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+    .overall-badge.pass{background:var(--green-bg);border:1.5px solid var(--green-border);color:var(--green)}
+    .overall-badge.fail{background:var(--red-bg);border:1.5px solid var(--red-border);color:var(--red)}
+    .overall-badge.aborted{background:#fce4ec;border:1.5px solid #e57373;color:#c62828}
+    .overall-badge.accepted{background:var(--amber-bg);border:1.5px solid var(--amber-border);color:var(--amber)}
+    .overall-badge.unknown{background:var(--amber-bg);border:1.5px solid var(--amber-border);color:var(--amber)}
+    .overall-badge .badge-icon{font-size:20px}
+
+    /* ── Main layout ── */
+    main{max-width:1200px;margin:0 auto;padding:24px 32px 48px}
+    section{margin-bottom:28px}
+    section>h3{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);margin:0 0 14px;font-weight:600}
+
+    /* ── Dashboard cards ── */
+    .dashboard{display:flex;flex-direction:column;gap:20px;margin-bottom:28px}
+
+    .stats-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;display:flex;flex-direction:column;gap:18px}
+    .stat-row{display:flex;gap:12px;flex-wrap:wrap}
+    .stat-item{flex:1;min-width:100px;padding:14px 16px;border-radius:var(--radius);background:var(--bg-secondary);border:1px solid var(--border);text-align:center}
+    .stat-item .stat-value{font-size:28px;font-weight:700;line-height:1;margin-bottom:4px;font-family:var(--font-mono)}
+    .stat-item .stat-label{font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-secondary)}
+    .stat-item.pass .stat-value{color:var(--green)}
+    .stat-item.fail .stat-value{color:var(--red)}
+    .stat-item.aborted .stat-value{color:#c62828}
+    .stat-item.accepted .stat-value{color:var(--amber)}
+    .stat-item.skipped .stat-value{color:var(--gray)}
+    .stat-item.unknown .stat-value{color:var(--amber)}
+    .stat-item.total .stat-value{color:var(--accent)}
+
+    /* Progress bar */
+    .progress-bar{height:10px;border-radius:6px;background:var(--bg-surface);overflow:hidden;display:flex}
+    .progress-bar .seg-pass{background:var(--green);transition:width 0.5s}
+    .progress-bar .seg-fail{background:var(--red);transition:width 0.5s}
+    .progress-bar .seg-accepted{background:var(--amber);transition:width 0.5s}
+    .progress-bar .seg-skipped{background:var(--gray);transition:width 0.5s}
+    .progress-bar .seg-aborted{background:#c62828;transition:width 0.5s}
+    .progress-bar .seg-unknown{background:var(--amber);transition:width 0.5s}
+    .progress-legend{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin-top:6px}
+    .progress-legend span{display:inline-flex;align-items:center;gap:5px}
+    .progress-legend .swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+    /* Environment card */
+    .env-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px}
+    .env-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+    .env-item{padding:10px 14px;border-radius:var(--radius);background:var(--bg-secondary);border:1px solid var(--border)}
+    .env-item .env-label{font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:3px}
+    .env-item .env-value{font-size:13px;color:var(--text-primary);word-break:break-all;font-family:var(--font-mono)}
+
+    /* ── Step cards ── */
+    details.step-card{border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden;background:var(--bg-card);transition:border-color 0.2s}
+    details.step-card[open]{border-color:var(--border-light)}
+    details.step-card>summary{padding:14px 18px;background:var(--bg-card);cursor:pointer;font-weight:600;font-size:14px;list-style:none;transition:background 0.15s;display:flex;align-items:flex-start;gap:0}
+    details.step-card>summary::-webkit-details-marker{display:none}
+    details.step-card>summary::before{content:'';display:block;width:6px;height:6px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:rotate(-45deg);margin-right:12px;margin-top:6px;transition:transform 0.2s;flex-shrink:0}
+    details.step-card[open]>summary::before{transform:rotate(45deg)}
+    details.step-card>summary:hover{background:var(--bg-card-hover)}
+    .step-header{display:flex;justify-content:space-between;align-items:center;width:100%}
+    .step-header .step-name{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+    .step-header .step-name .step-title{display:flex;align-items:center;gap:8px}
+    .step-header .step-name .step-got-expected{font-size:12px;font-weight:400;color:var(--text-secondary);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:700px}
+    .step-header .step-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .step-header .step-time{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
+    .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.4px;text-transform:uppercase}
+    .badge.pass{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+    .badge.fail{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+    .badge.accepted{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+    .badge.unknown{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+    .badge.skipped{background:var(--bg-surface);border:1px solid var(--border);color:var(--text-muted)}
+    .badge.aborted{background:#fce4ec;border:1px solid #e57373;color:#c62828}
+    .badge.detail{background:var(--blue-bg);border:1px solid var(--border);color:var(--blue)}
+
+    /* Greyed-out skipped step cards */
+    details.step-card.step-skipped{opacity:0.55}
+    details.step-card.step-skipped>summary{font-style:italic}
+
+    /* Step type left-border accents */
+    details.step-card.pre-step{border-left:3px solid var(--purple)}
+    details.step-card.post-step{border-left:3px solid var(--green)}
+    details.step-card.teardown{border-left:3px solid var(--amber)}
+
+    .step-content{padding:16px 18px;background:var(--bg-secondary);border-top:1px solid var(--border)}
+    .step-meta{display:flex;gap:24px;font-size:12px;color:var(--text-secondary);margin-bottom:14px;flex-wrap:wrap}
+    .step-meta span{display:inline-flex;align-items:center;gap:5px}
+    .step-summary{margin-bottom:14px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    .step-summary table{width:100%;border-collapse:collapse;font-size:12.5px}
+    .step-summary th{text-align:left;padding:6px 12px;background:var(--bg-surface);color:var(--text-secondary);font-weight:600;width:120px;white-space:nowrap;border-bottom:1px solid var(--border)}
+    .step-summary td{padding:6px 12px;color:var(--text-primary);font-family:var(--font-mono);border-bottom:1px solid var(--border);word-break:break-all}
+
+    /* ── Substeps ── */
+    .substeps{margin-top:14px}
+    .substeps h4{font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin:0 0 10px;font-weight:600}
+    .substeps details.step-card{background:var(--bg-primary);border-color:var(--border)}
+    .substeps details.step-card>summary{background:var(--bg-primary);font-size:13px;padding:10px 14px}
+    .substeps details.step-card>summary:hover{background:var(--bg-secondary)}
+    .substeps details.step-card.depth-3{margin-left:28px}
+    .substeps .step-content{background:var(--bg-card)}
+
+    /* ── Log output ── */
+    .log-output{background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;overflow-x:auto;
+                font-family:var(--font-mono);font-size:12px;line-height:1.7;color:var(--text-secondary);margin-top:10px;max-height:600px;overflow-y:auto}
+    .log-output .log-ts{color:var(--text-muted)}
+    .log-output .log-pass{color:var(--green);font-weight:600}
+    .log-output .log-fail{color:var(--red);font-weight:600}
+    .log-output .log-aborted{color:#c62828;font-weight:600}
+    .log-output .log-accepted{color:var(--amber);font-weight:600}
+    .log-output .log-warn{color:var(--amber);font-weight:600}
+    .log-output .log-info{color:var(--blue)}
+    .log-output .log-debug{color:var(--text-muted)}
+    .log-output .log-skip{color:var(--purple)}
+    .log-output .log-result{color:var(--accent);font-weight:700}
+
+    /* ── Tables (timing) ── */
+    table{width:100%;border-collapse:collapse;margin:0}
+    th,td{padding:8px 12px;text-align:left;font-size:13px}
+    th{color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;border-bottom:1px solid var(--border)}
+    td{color:var(--text-primary);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px}
+
+    /* ── Image grid ── */
+    .img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+    .img-grid figure{margin:0;padding:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);transition:border-color 0.2s}
+    .img-grid figure:hover{border-color:var(--border-light)}
+    .img-grid img{max-width:100%;height:auto;display:block;border-radius:6px}
+    .img-grid figcaption{font-size:11px;color:var(--text-muted);margin-top:8px;font-family:var(--font-mono)}
+
+    /* ── Statistical charts ── */
+    .chart-block{margin:16px 0;padding:16px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg)}
+    .chart-block h4{margin:0 0 8px 0;font-size:14px}
+    .chart-wrap{position:relative;width:100%;max-height:380px}
+    .stat-cards{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    .stat-card{display:inline-block;padding:4px 10px;background:var(--bg-surface);border-radius:6px;font-size:12px;font-family:var(--font-mono);color:var(--text-secondary)}
+    .stat-limit{border:1px solid var(--amber-border);background:var(--amber-bg)}
+    .stat-badge{display:inline-block;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;text-transform:uppercase}
+    .badge-pass{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+    .badge-fail{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+
+    /* ── Links & lists ── */
+    a{color:var(--accent);text-decoration:none;transition:color 0.15s}
+    a:hover{color:#8aa4ff;text-decoration:underline}
+    ul{padding-left:20px}
+    li{margin-bottom:6px;font-size:13px}
+    .file-link{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);font-size:13px;transition:background 0.15s}
+    .file-link:hover{background:var(--bg-surface);text-decoration:none}
+
+    /* ── Test Environment / Traceability ── */
+    .trace-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:20px}
+    .trace-section h4{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin:0 0 14px;font-weight:600}
+    .modified-true{color:var(--amber);font-weight:600}
+    .modified-false{color:var(--green)}
+    .device-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+    .device-table th{text-align:left;padding:8px 12px;background:var(--bg-surface);color:var(--text-secondary);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;border-bottom:1px solid var(--border)}
+    .device-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--text-primary)}
+    .device-table tr:last-child td{border-bottom:none}
+    .device-table .result-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:11px;letter-spacing:0.3px;text-transform:uppercase}
+    .device-table .result-pass{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+    .device-table .result-fail{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+    .device-table .result-aborted{background:#fce4ec;border:1px solid #e57373;color:#c62828}
+    .device-table .result-accepted{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+
+    /* ── Footer ── */
+    .report-footer{text-align:center;padding:20px 32px;font-size:11px;color:var(--text-muted);border-top:1px solid var(--border);margin-top:20px}
+
+    /* ── Dark mode ── */
+    body.dark{
+      --bg-primary:#0c0e12;--bg-secondary:#12151b;--bg-card:#161a22;--bg-card-hover:#1a1f28;
+      --bg-surface:#1e2330;--border:#252a35;--border-light:#2f3542;
+      --text-primary:#e8ecf4;--text-secondary:#8b95a8;--text-muted:#5e667a;
+      --accent:#6c8aff;--accent-dim:#3d4f8a;
+      --green:#34d399;--green-bg:rgba(52,211,153,0.08);--green-border:rgba(52,211,153,0.25);
+      --red:#f87171;--red-bg:rgba(248,113,113,0.08);--red-border:rgba(248,113,113,0.25);
+      --amber:#fbbf24;--amber-bg:rgba(251,191,36,0.08);--amber-border:rgba(251,191,36,0.25);
+      --blue:#60a5fa;--blue-bg:rgba(96,165,250,0.06);
+      --purple:#a78bfa;--purple-bg:rgba(167,139,250,0.08);--purple-border:rgba(167,139,250,0.25);
+      --gray:#6b7280;
+    }
+    body.dark .log-output .log-debug{color:#5e667a}
+
+    /* ── Theme toggle ── */
+    .theme-toggle{background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--text-secondary);font-size:16px;line-height:1;display:flex;align-items:center;gap:6px;transition:background 0.15s,border-color 0.15s}
+    .theme-toggle:hover{background:var(--bg-card-hover);border-color:var(--border-light)}
+    .theme-toggle .toggle-label{font-size:11px;text-transform:uppercase;letter-spacing:0.5px}
+    .header-right{display:flex;align-items:center;gap:14px}
+
+    /* ── Print styles ── */
+    @media print{
+      .theme-toggle{display:none}
+      body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .log-output{max-height:none}
+      details.step-card{break-inside:avoid}
+      details.desc-card{break-inside:avoid}
+    }
+
+    /* ── Test Description (expandable) ── */
+    details.desc-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:20px;overflow:hidden}
+    details.desc-card>summary{padding:14px 18px;cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);list-style:none;display:flex;align-items:center;gap:0;transition:background 0.15s}
+    details.desc-card>summary::-webkit-details-marker{display:none}
+    details.desc-card>summary::before{content:'';display:block;width:6px;height:6px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:rotate(-45deg);margin-right:12px;transition:transform 0.2s;flex-shrink:0}
+    details.desc-card[open]>summary::before{transform:rotate(45deg)}
+    details.desc-card>summary:hover{background:var(--bg-card-hover)}
+    .desc-content{padding:18px 22px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:12.5px;line-height:1.7;color:var(--text-secondary);white-space:pre-wrap;word-break:break-word}
+    </style></head><body>
+<div class='report-header'><div class='header-inner'>
+<div class='header-left'>
+<h1>Tc Firmware Update</h1>
+<div class='header-subtitle'>
+<span>Session <code>b8f6636d</code></span><span class='dot'></span>
+<span>2026-12-19 00:03:47</span>
+<span class='dot'></span><span>2026-12-19 00:05:50</span>
+</div></div>
+<div class='header-right'>
+<div class='overall-badge pass'><span class='badge-icon'>&#10003;</span>PASS</div>
+<button class='theme-toggle' onclick='toggleTheme()' title='Toggle light/dark mode'>
+<span class='toggle-icon'>&#9788;</span><span class='toggle-label'>Theme</span></button>
+</div>
+</div></div>
+<main>
+<div class='dashboard'>
+<div class='stats-card'>
+<div class='stat-row'>
+<div class='stat-item pass'><div class='stat-value'>14</div><div class='stat-label'>Passed</div></div>
+<div class='stat-item fail'><div class='stat-value'>0</div><div class='stat-label'>Failed</div></div>
+<div class='stat-item accepted'><div class='stat-value'>0</div><div class='stat-label'>Accepted</div></div>
+<div class='stat-item skipped'><div class='stat-value'>1</div><div class='stat-label'>Skipped</div></div>
+<div class='stat-item unknown'><div class='stat-value'>0</div><div class='stat-label'>Unknown</div></div>
+<div class='stat-item total'><div class='stat-value'>15</div><div class='stat-label'>Total</div></div>
+</div>
+<div class='progress-bar'>
+<div class='seg-pass' style='width:93%'></div>
+<div class='seg-fail' style='width:0%'></div>
+<div class='seg-accepted' style='width:0%'></div>
+<div class='seg-aborted' style='width:0%'></div>
+<div class='seg-skipped' style='width:7%'></div>
+<div class='seg-unknown' style='width:0%'></div>
+</div>
+<div class='progress-legend'>
+<span><span class='swatch' style='background:var(--green)'></span>Pass 93%</span>
+<span><span class='swatch' style='background:var(--red)'></span>Fail 0%</span>
+<span><span class='swatch' style='background:var(--gray)'></span>Skipped 7%</span>
+</div>
+</div>
+<div class='env-card'>
+<div class='env-grid'>
+<div class='env-item'><div class='env-label'>Session ID</div><div class='env-value'>b8f6636d</div></div>
+<div class='env-item'><div class='env-label'>Host</div><div class='env-value'>TPC</div></div>
+<div class='env-item'><div class='env-label'>Operating System</div><div class='env-value'>Linux 7.2.15+kali-amd64 (#1 SMP PREEMPT_DYNAMIC Kali 7.2.15-1kali1 (2026-11-03))</div></div>
+<div class='env-item'><div class='env-label'>Python</div><div class='env-value'>3.14.10 (main, Oct 26 2026, 15:12:11) [GCC 16.2.0]</div></div>
+<div class='env-item'><div class='env-label'>Report Generated</div><div class='env-value'>2026-12-19 00:05:50</div></div>
+<div class='env-item'><div class='env-label'>Log File</div><div class='env-value'>/home/tpc/_GitHub/HW_PDNode/tests/IntegrationTests/10_Firmware_Update/report_tc_firmware_update/tc_firmware_update_results.log</div></div>
+</div></div>
+</div>
+<details class='desc-card'>
+<summary>Test Description</summary>
+<div class='desc-content'>PDNode-Mini Integration Tests - Firmware Update and Recovery.
+
+Test objective:
+    Verify the firmware transfer over CAN and over the web API, the
+    rejection of invalid images, the capture of the running firmware,
+    the installation of the download, rollback and spare slots and
+    the recovery of an interrupted installation.
+
+    NOTE: The protocol cases IT-F01, IT-F02 and IT-F04 send small
+    transfers that never stage an image.  Staging, capture and
+    installation replace firmware: they run only on a dedicated test
+    board with FW_IMAGE_NEW and FW_IMAGE_OLD.  The board ends on
+    FW_IMAGE_OLD.  The stick update needs an operator and a USB
+    memory stick.  The interrupted installation switches the supply
+    off and on with PSU1.
+
+Major steps:
+     1  IT-F01: FW_BEGIN short, invalid size, valid, repeated
+     2  IT-F02: FW_DATA sequence, byte count, duplicate and gap
+     3  IT-F02: CAN FD data frame of 61 bytes, only with a CAN FD
+        capable adapter and bus
+     4  IT-F04: FW_ABORT and the 10000 ms transfer timeout
+     5  IT-F03, IT-F05, IT-F10: incomplete and invalid images
+        rejected
+     6  IT-F05: transfer refused while CAN owns the service
+     7  IT-F07: capture into the spare slot, only on a dedicated
+        test board
+     8  IT-F03, IT-F05: valid image staged over CAN and over web,
+        only on a dedicated test board
+     9  IT-F08: install of the download slot, only on a dedicated
+        test board
+    10  IT-F09: rollback slot and spare slot, only on a dedicated
+        test board
+    11  IT-F06: update from a USB stick, only on a dedicated test
+        board with a USB memory stick and an operator
+    12  IT-F10: interrupted installation, only on a dedicated test
+        board supplied by PSU1
+    13  Return to FW_IMAGE_OLD, only on a dedicated test board
+
+Verifies:
+    IT-F01, IT-F02, IT-F03, IT-F04, IT-F05, IT-F06, IT-F07, IT-F08,
+    IT-F09, IT-F10
+
+Test setup:
+    PDNode on Ethernet and on the CAN bus.  Image files FW_IMAGE_NEW
+    and FW_IMAGE_OLD made by tools/mkimage.py.
+
+Run:
+    py -3.13 tc_firmware_update.py --hwcfg ..</div>
+</details>
+<section>
+<h3>Test Steps</h3>
+<details class='step-card pre-step'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1 Preconditions: PDNode on web API and CAN, update service idle</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:47</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:47</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+<span>10 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.fw_version</td></tr><tr><th>Got</th><td>1.0.2</td></tr><tr><th>Expected</th><td>1.0.2</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.1 Connect PSU</span>
+<span class='step-got-expected'>Got: multicomp pro,MP711130,25240899,FV:V5.3.0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:47</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:47</span>
+<span>Finished: 2026-12-19 00:03:48</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>Serial connect -&gt; /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td></tr><tr><th>Got</th><td>multicomp pro,MP711130,25240899,FV:V5.3.0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> [PRE-STEP 1.1] Connect PSU<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span> [META] Command: Serial connect -&gt; /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span> [PSU] CONNECT<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span>   Port:     /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span>   Baud:     115200<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span>   Timeout:  2.0 s<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span>   TX -&gt; *IDN?<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span>   RX &lt;- multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span>   IDN: multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:47]</span> <span class='log-info'>[INFO]</span>   TX -&gt; *IDN?<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span>   RX &lt;- multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span> [META] Got: multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.2 PSU at the nominal supply voltage</span>
+<span class='step-got-expected'>Got: 18.0 V</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:48</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:48</span>
+<span>Finished: 2026-12-19 00:03:48</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>VOLTage = 18.0 V</td></tr><tr><th>Got</th><td>18.0 V</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> [PRE-STEP 1.2] PSU at the nominal supply voltage<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span> [META] Command: VOLTage = 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span>   TX -&gt; VOLTage 18.000<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span> [META] Got: 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.3 PSU current limit</span>
+<span class='step-got-expected'>Got: 1.0 A</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:48</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:48</span>
+<span>Finished: 2026-12-19 00:03:48</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CURRent = 1.0 A</td></tr><tr><th>Got</th><td>1.0 A</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> [PRE-STEP 1.3] PSU current limit<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span> [META] Command: CURRent = 1.0 A<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span>   TX -&gt; CURRent 1.000<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0 A<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.4 PSU output on</span>
+<span class='step-got-expected'>Got: Output = ON</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:48</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:48</span>
+<span>Finished: 2026-12-19 00:03:48</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>OUTPut ON</td></tr><tr><th>Got</th><td>Output = ON</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> [PRE-STEP 1.4] PSU output on<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span> [META] Command: OUTPut ON<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span>   TX -&gt; OUTPut ON<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span> [META] Got: Output = ON<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.5 PDNode ready after power-on</span>
+<span class='step-got-expected'>Got: 3 s</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:48</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:48</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>poll sys.uptime (&lt;= 60 s)</td></tr><tr><th>Got</th><td>3 s</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> [PRE-STEP 1.5] PDNode ready after power-on<br>
+<span class='log-ts'>[2026-12-19 00:03:48]</span> <span class='log-info'>[INFO]</span> [META] Command: poll sys.uptime (&lt;= 60 s)<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Resource:  10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: 3 s<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.6 Connect PDNode web API</span>
+<span class='step-got-expected'>Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode connect 10.10.10.24 (default)</td></tr><tr><th>Got</th><td>DMT-Hardware,PDNode-Mini,SN968768,1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [PRE-STEP 1.6] Connect PDNode web API<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode connect 10.10.10.24 (default)<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Resource:  10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.6 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.7 Connect PDNode Classic CAN</span>
+<span class='step-got-expected'>Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode connect CAN::can0::20::socketcan (default)</td></tr><tr><th>Got</th><td>DMT-Hardware,PDNode-Mini,SN968768,1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [PRE-STEP 1.7] Connect PDNode Classic CAN<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode connect CAN::can0::20::socketcan (default)<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Resource:  CAN::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Interface: can<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   CAN:       Classic on can0, node 20, 500000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] OPEN BUS<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Channel:    can0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Bus Type:   socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Bitrate:    500000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Bus opened successfully<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [PDU can] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.7 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.8 No transfer active</span>
+<span class='step-got-expected'>Got: [93 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [13 00 00 00]</td></tr><tr><th>Got</th><td>[93 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [PRE-STEP 1.8] No transfer active<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [13 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [93 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.8 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.9 Update service idle</span>
+<span class='step-got-expected'>Got: idle, result 0 (ok), running 1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.* / sys.fw_version</td></tr><tr><th>Got</th><td>idle, result 0 (ok), running 1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [PRE-STEP 1.9] Update service idle<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.* / sys.fw_version<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=0, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=1.0.2, fw.slot_version.2=1.0.2, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: idle, result 0 (ok), running 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.9 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.10 Running firmware version</span>
+<span class='step-got-expected'>Got: 1.0.2 &nbsp;&bull;&nbsp; Expected: 1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.fw_version</td></tr><tr><th>Expected</th><td>1.0.2</td></tr><tr><th>Got</th><td>1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [PRE-STEP 1.10] Running firmware version<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.fw_version<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.fw_version -&gt; 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.10 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1 IT-F01: FW_BEGIN short, invalid size, valid, repeated</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+<span>7 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 00 00 01 00]</td></tr><tr><th>Got</th><td>[90 00 00 00 00 00 00 00] status 0</td></tr><tr><th>Expected</th><td>1</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.1 IT-F01: short FW_BEGIN returns result 2</span>
+<span class='step-got-expected'>Got: [90 02 00 00 00 00 00 00] status 2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00]</td></tr><tr><th>Got</th><td>[90 02 00 00 00 00 00 00] status 2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 1.1] IT-F01: short FW_BEGIN returns result 2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 02 00 00 00 00 00 00] status 2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 1.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.2 IT-F01: size 0 returns result 3</span>
+<span class='step-got-expected'>Got: [90 03 00 00 00 00 00 00] status 3</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 00 00 00 00]</td></tr><tr><th>Got</th><td>[90 03 00 00 00 00 00 00] status 3</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 1.2] IT-F01: size 0 returns result 3<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00 00 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 03 00 00 00 00 00 00] status 3<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 1.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.3 IT-F01: size not a multiple of 16 returns result 3</span>
+<span class='step-got-expected'>Got: [90 03 00 00 00 00 00 00] status 3</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 11 00 00 00]</td></tr><tr><th>Got</th><td>[90 03 00 00 00 00 00 00] status 3</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 1.3] IT-F01: size not a multiple of 16 returns result 3<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00 11 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 03 00 00 00 00 00 00] status 3<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 1.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.4 IT-F01: valid FW_BEGIN, sequence and count 0</span>
+<span class='step-got-expected'>Got: [90 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 00 00 01 00]</td></tr><tr><th>Got</th><td>[90 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 1.4] IT-F01: valid FW_BEGIN, sequence and count 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00 00 00 01 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 1.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.5 IT-F01: service receiving</span>
+<span class='step-got-expected'>Got: 1 &nbsp;&bull;&nbsp; Expected: 1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.state</td></tr><tr><th>Expected</th><td>1</td></tr><tr><th>Got</th><td>1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 1.5] IT-F01: service receiving<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.state<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: 1<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 1.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.6 IT-F01: data before the repeated begin</span>
+<span class='step-got-expected'>Got: [91 00 01 00 05 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 00 05 AA BB CC DD EE]</td></tr><tr><th>Got</th><td>[91 00 01 00 05 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 1.6] IT-F01: data before the repeated begin<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 00 05 AA BB CC DD EE]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 00 01 00 05 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 1.6 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 1.7 IT-F01: new complete begin replaces the transfer</span>
+<span class='step-got-expected'>Got: [90 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 00 00 01 00]</td></tr><tr><th>Got</th><td>[90 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 1.7] IT-F01: new complete begin replaces the transfer<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00 00 00 01 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 1.7 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2 IT-F02: FW_DATA sequence, byte count, duplicate and gap</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+<span>6 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [13 00 00 00]</td></tr><tr><th>Got</th><td>[93 00 02 00 08 00 00 00] status 0</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.1 IT-F02: sequence 0 with 5 bytes accepted</span>
+<span class='step-got-expected'>Got: [91 00 01 00 05 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 00 05 AA BB CC DD EE]</td></tr><tr><th>Got</th><td>[91 00 01 00 05 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 2.1] IT-F02: sequence 0 with 5 bytes accepted<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 00 05 AA BB CC DD EE]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 00 01 00 05 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 2.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.2 IT-F02: duplicate sequence 0 returns 11, counters unchanged</span>
+<span class='step-got-expected'>Got: [91 0b 01 00 05 00 00 00] status 11</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 00 05 AA BB CC DD EE]</td></tr><tr><th>Got</th><td>[91 0b 01 00 05 00 00 00] status 11</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 2.2] IT-F02: duplicate sequence 0 returns 11, counters unchanged<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 00 05 AA BB CC DD EE]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 0b 01 00 05 00 00 00] status 11<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 2.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.3 IT-F02: skipped sequence 2 returns 11, counters unchanged</span>
+<span class='step-got-expected'>Got: [91 0b 01 00 05 00 00 00] status 11</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 02 05 AA BB CC DD EE]</td></tr><tr><th>Got</th><td>[91 0b 01 00 05 00 00 00] status 11</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 2.3] IT-F02: skipped sequence 2 returns 11, counters unchanged<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 02 05 AA BB CC DD EE]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 0b 01 00 05 00 00 00] status 11<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 2.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.4 IT-F02: resume at the reported sequence, only declared bytes</span>
+<span class='step-got-expected'>Got: [91 00 02 00 08 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 01 03 01 02 03 04 05]</td></tr><tr><th>Got</th><td>[91 00 02 00 08 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 2.4] IT-F02: resume at the reported sequence, only declared bytes<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 01 03 01 02 03 04 05]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 00 02 00 08 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 2.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.5 IT-F02: byte count 0 returns result 2</span>
+<span class='step-got-expected'>Got: [91 02 02 00 08 00 00 00] status 2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 02 00 01 02 03 04 05]</td></tr><tr><th>Got</th><td>[91 02 02 00 08 00 00 00] status 2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 2.5] IT-F02: byte count 0 returns result 2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 02 00 01 02 03 04 05]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 02 02 00 08 00 00 00] status 2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 2.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 2.6 IT-F02: abort the test transfer</span>
+<span class='step-got-expected'>Got: [93 00 02 00 08 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [13 00 00 00]</td></tr><tr><th>Got</th><td>[93 00 02 00 08 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 2.6] IT-F02: abort the test transfer<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [13 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [93 00 02 00 08 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 2.6 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3 IT-F02: CAN FD data frame of 61 bytes</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:54</span>
+<span>5 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect CANFD::can0::20::socketcan</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3.1 IT-F02: release the adapter channel for CAN FD</span>
+<span class='step-got-expected'>Got: disconnected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect CAN::can0::20::socketcan</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 3.1] IT-F02: release the adapter channel for CAN FD<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect CAN::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] Bus closed<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected CAN::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 3.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3.2 IT-F02: FD begin</span>
+<span class='step-got-expected'>Got: [90 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 00 00 01 00]</td></tr><tr><th>Got</th><td>[90 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 3.2] IT-F02: FD begin<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00 00 00 01 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Resource:  CANFD::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Interface: can<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   CAN:       FD on can0, node 20, 500000 bit/s / 2000000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] OPEN BUS<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Channel:    can0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Bus Type:   socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Bitrate:    500000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   FD Mode:    Enabled<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   D-Bitrate:  None bit/s<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   Bus opened successfully<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [PDU can] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 3.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3.3 IT-F02: FD frame with 61 bytes accepted</span>
+<span class='step-got-expected'>Got: [91 00 01 00 3d 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:53</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 00 3D 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A ]</td></tr><tr><th>Got</th><td>[91 00 01 00 3d 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 3.3] IT-F02: FD frame with 61 bytes accepted<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 00 3D 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A 5A ]<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 00 01 00 3d 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-pass'>[PASS]</span> STEP 3.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3.4 IT-F02: FD abort</span>
+<span class='step-got-expected'>Got: [93 00 01 00 3d 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:53</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:53</span>
+<span>Finished: 2026-12-19 00:03:54</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [13 00 00 00]</td></tr><tr><th>Got</th><td>[93 00 01 00 3d 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> [STEP 3.4] IT-F02: FD abort<br>
+<span class='log-ts'>[2026-12-19 00:03:53]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [13 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Got: [93 00 01 00 3d 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-pass'>[PASS]</span> STEP 3.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 3.5 IT-F02: release the adapter channel after CAN FD</span>
+<span class='step-got-expected'>Got: disconnected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:54</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:54</span>
+<span>Finished: 2026-12-19 00:03:54</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect CANFD::can0::20::socketcan</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> [STEP 3.5] IT-F02: release the adapter channel after CAN FD<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect CANFD::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] Bus closed<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected CANFD::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-pass'>[PASS]</span> STEP 3.5 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4 IT-F04: FW_ABORT and the 10000 ms transfer timeout</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:54</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:54</span>
+<span>Finished: 2026-12-19 00:04:05</span>
+<span>9 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.state</td></tr><tr><th>Got</th><td>0</td></tr><tr><th>Expected</th><td>0</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.1 IT-F04: begin before the abort</span>
+<span class='step-got-expected'>Got: [90 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:54</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:54</span>
+<span>Finished: 2026-12-19 00:03:54</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 00 00 01 00]</td></tr><tr><th>Got</th><td>[90 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> [STEP 4.1] IT-F04: begin before the abort<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00 00 00 01 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   Resource:  CAN::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   Interface: can<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   CAN:       Classic on can0, node 20, 500000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] OPEN BUS<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   Channel:    can0<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   Bus Type:   socketcan<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   Bitrate:    500000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   Bus opened successfully<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   [PDU can] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-pass'>[PASS]</span> STEP 4.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.2 IT-F04: FW_ABORT discards the reception</span>
+<span class='step-got-expected'>Got: [93 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:54</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:54</span>
+<span>Finished: 2026-12-19 00:03:54</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [13 00 00 00]</td></tr><tr><th>Got</th><td>[93 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> [STEP 4.2] IT-F04: FW_ABORT discards the reception<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [13 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Got: [93 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-pass'>[PASS]</span> STEP 4.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.3 IT-F04: data after the abort returns 11</span>
+<span class='step-got-expected'>Got: [91 0b 00 00 00 00 00 00] status 11</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:54</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:54</span>
+<span>Finished: 2026-12-19 00:03:54</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 00 05 AA BB CC DD EE]</td></tr><tr><th>Got</th><td>[91 0b 00 00 00 00 00 00] status 11</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> [STEP 4.3] IT-F04: data after the abort returns 11<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 00 05 AA BB CC DD EE]<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 0b 00 00 00 00 00 00] status 11<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-pass'>[PASS]</span> STEP 4.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.4 IT-F04: end after the abort returns 11</span>
+<span class='step-got-expected'>Got: [92 0b 00 00 00 00 00 00] status 11</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:54</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:54</span>
+<span>Finished: 2026-12-19 00:03:54</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [12 00 00 00]</td></tr><tr><th>Got</th><td>[92 0b 00 00 00 00 00 00] status 11</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> [STEP 4.4] IT-F04: end after the abort returns 11<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [12 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Got: [92 0b 00 00 00 00 00 00] status 11<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-pass'>[PASS]</span> STEP 4.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.5 IT-F04: service released</span>
+<span class='step-got-expected'>Got: 0 &nbsp;&bull;&nbsp; Expected: 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:54</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:54</span>
+<span>Finished: 2026-12-19 00:03:54</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.state</td></tr><tr><th>Expected</th><td>0</td></tr><tr><th>Got</th><td>0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> [STEP 4.5] IT-F04: service released<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.state<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Expected: 0<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state -&gt; 0<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Got: 0<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-pass'>[PASS]</span> STEP 4.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.6 IT-F04: begin before the timeout</span>
+<span class='step-got-expected'>Got: [90 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:54</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:54</span>
+<span>Finished: 2026-12-19 00:03:54</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 00 00 01 00]</td></tr><tr><th>Got</th><td>[90 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> [STEP 4.6] IT-F04: begin before the timeout<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00 00 00 01 00]<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-pass'>[PASS]</span> STEP 4.6 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.7 IT-F04: no update command for more than 10000 ms</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:03:54</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:03:54</span>
+<span>Finished: 2026-12-19 00:04:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>Wait 11000ms</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> [STEP 4.7] IT-F04: no update command for more than 10000 ms<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 11000ms<br>
+<span class='log-ts'>[2026-12-19 00:03:54]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 11000ms<br>
+<span class='log-ts'>[2026-12-19 00:03:55]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:03:56]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:03:57]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:03:58]</span> <span class='log-info'>[INFO]</span> NOP waiting... 4.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:03:59]</span> <span class='log-info'>[INFO]</span> NOP waiting... 5.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:04:00]</span> <span class='log-info'>[INFO]</span> NOP waiting... 6.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:04:01]</span> <span class='log-info'>[INFO]</span> NOP waiting... 7.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:04:02]</span> <span class='log-info'>[INFO]</span> NOP waiting... 8.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:04:03]</span> <span class='log-info'>[INFO]</span> NOP waiting... 9.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:04:04]</span> <span class='log-info'>[INFO]</span> NOP waiting... 10.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 11000.52ms<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-pass'>[PASS]</span> STEP 4.7 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.8 IT-F04: data after the timeout returns 11</span>
+<span class='step-got-expected'>Got: [91 0b 00 00 00 00 00 00] status 11</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:05</span>
+<span>Finished: 2026-12-19 00:04:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 00 05 AA BB CC DD EE]</td></tr><tr><th>Got</th><td>[91 0b 00 00 00 00 00 00] status 11</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> [STEP 4.8] IT-F04: data after the timeout returns 11<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 00 05 AA BB CC DD EE]<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 0b 00 00 00 00 00 00] status 11<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-pass'>[PASS]</span> STEP 4.8 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 4.9 IT-F04: service released after the timeout</span>
+<span class='step-got-expected'>Got: 0 &nbsp;&bull;&nbsp; Expected: 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:05</span>
+<span>Finished: 2026-12-19 00:04:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.state</td></tr><tr><th>Expected</th><td>0</td></tr><tr><th>Got</th><td>0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> [STEP 4.9] IT-F04: service released after the timeout<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.state<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Expected: 0<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state -&gt; 0<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Got: 0<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-pass'>[PASS]</span> STEP 4.9 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5 IT-F03, IT-F05, IT-F10: incomplete and invalid images rejected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:05</span>
+<span>Finished: 2026-12-19 00:04:15</span>
+<span>9 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>write fw.install=1 via web</td></tr><tr><th>Got</th><td>POST /api/set: HTTP 400 operation failed (fw.install)</td></tr><tr><th>Expected</th><td>rejected</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.1 IT-F03: begin of an incomplete transfer</span>
+<span class='step-got-expected'>Got: [90 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:05</span>
+<span>Finished: 2026-12-19 00:04:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 00 00 01 00]</td></tr><tr><th>Got</th><td>[90 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> [STEP 5.1] IT-F03: begin of an incomplete transfer<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00 00 00 01 00]<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-pass'>[PASS]</span> STEP 5.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.2 IT-F03: one data frame</span>
+<span class='step-got-expected'>Got: [91 00 01 00 05 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:05</span>
+<span>Finished: 2026-12-19 00:04:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [11 00 05 AA BB CC DD EE]</td></tr><tr><th>Got</th><td>[91 00 01 00 05 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> [STEP 5.2] IT-F03: one data frame<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [11 00 05 AA BB CC DD EE]<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Got: [91 00 01 00 05 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-pass'>[PASS]</span> STEP 5.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.3 [NEGATIVE TEST] MUST FAIL: IT-F03: FW_END of an incomplete transfer</span>
+<span class='step-got-expected'>Got: [92 03 01 00 05 00 00 00] status 3 &nbsp;&bull;&nbsp; Expected: 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:05</span>
+<span>Finished: 2026-12-19 00:04:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [12 00 00 00]</td></tr><tr><th>Expected</th><td>0</td></tr><tr><th>Got</th><td>[92 03 01 00 05 00 00 00] status 3</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> [STEP 5.3] [NEGATIVE TEST] MUST FAIL: IT-F03: FW_END of an incomplete transfer<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [12 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Expected: 0<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Got: [92 03 01 00 05 00 00 00] status 3<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-pass'>[PASS]</span> STEP 5.3 failed as expected: Status 3 (None), expected 0<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.4 IT-F03: running version unchanged</span>
+<span class='step-got-expected'>Got: 1.0.2 &nbsp;&bull;&nbsp; Expected: 1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:05</span>
+<span>Finished: 2026-12-19 00:04:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.fw_version</td></tr><tr><th>Expected</th><td>1.0.2</td></tr><tr><th>Got</th><td>1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> [STEP 5.4] IT-F03: running version unchanged<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.fw_version<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.fw_version -&gt; 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-pass'>[PASS]</span> STEP 5.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.5 [NEGATIVE TEST] MUST FAIL: IT-F10: web image with a damaged header</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:05</span>
+<span>Finished: 2026-12-19 00:04:09</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>firmware transfer PDNMINI_Firmware_v101.bin</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> [STEP 5.5] [NEGATIVE TEST] MUST FAIL: IT-F10: web image with a damaged header<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span> [META] Command: firmware transfer PDNMINI_Firmware_v101.bin<br>
+<span class='log-ts'>[2026-12-19 00:04:05]</span> <span class='log-info'>[INFO]</span>   [PDU web] firmware transfer 312320 bytes<br>
+<span class='log-ts'>[2026-12-19 00:04:09]</span> <span class='log-pass'>[PASS]</span> STEP 5.5 failed as expected: Firmware transfer rejected: Firmware upload: HTTP 400 invalid image header<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.6 [NEGATIVE TEST] MUST FAIL: IT-F10: web image with a payload checksum error</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:09</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:09</span>
+<span>Finished: 2026-12-19 00:04:12</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>firmware transfer PDNMINI_Firmware_v101.bin</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:09]</span> [STEP 5.6] [NEGATIVE TEST] MUST FAIL: IT-F10: web image with a payload checksum error<br>
+<span class='log-ts'>[2026-12-19 00:04:09]</span> <span class='log-info'>[INFO]</span> [META] Command: firmware transfer PDNMINI_Firmware_v101.bin<br>
+<span class='log-ts'>[2026-12-19 00:04:09]</span> <span class='log-info'>[INFO]</span>   [PDU web] firmware transfer 312320 bytes<br>
+<span class='log-ts'>[2026-12-19 00:04:12]</span> <span class='log-pass'>[PASS]</span> STEP 5.6 failed as expected: Firmware transfer rejected: Firmware upload: HTTP 400 image checksum error<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.7 [NEGATIVE TEST] MUST FAIL: IT-F10: truncated web image</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:12</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:12</span>
+<span>Finished: 2026-12-19 00:04:15</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>firmware transfer PDNMINI_Firmware_v101.bin</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:12]</span> [STEP 5.7] [NEGATIVE TEST] MUST FAIL: IT-F10: truncated web image<br>
+<span class='log-ts'>[2026-12-19 00:04:12]</span> <span class='log-info'>[INFO]</span> [META] Command: firmware transfer PDNMINI_Firmware_v101.bin<br>
+<span class='log-ts'>[2026-12-19 00:04:12]</span> <span class='log-info'>[INFO]</span>   [PDU web] firmware transfer 312304 bytes<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-pass'>[PASS]</span> STEP 5.7 failed as expected: Firmware transfer rejected: Firmware upload: HTTP 400 image checksum error<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.8 IT-F05: result of the rejected upload</span>
+<span class='step-got-expected'>Got: 6 &nbsp;&bull;&nbsp; Expected: &gt;= 1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:15</span>
+<span>Finished: 2026-12-19 00:04:15</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.result</td></tr><tr><th>Expected</th><td>&gt;= 1</td></tr><tr><th>Got</th><td>6</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> [STEP 5.8] IT-F05: result of the rejected upload<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.result<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Expected: &gt;= 1<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.result -&gt; 6<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Got: 6<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-pass'>[PASS]</span> STEP 5.8 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 5.9 IT-F08: empty download slot not installable</span>
+<span class='step-got-expected'>Got: POST /api/set: HTTP 400 operation failed (fw.install) &nbsp;&bull;&nbsp; Expected: rejected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:15</span>
+<span>Finished: 2026-12-19 00:04:15</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>write fw.install=1 via web</td></tr><tr><th>Expected</th><td>rejected</td></tr><tr><th>Got</th><td>POST /api/set: HTTP 400 operation failed (fw.install)</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> [STEP 5.9] IT-F08: empty download slot not installable<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Command: write fw.install=1 via web<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Expected: rejected<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Got: POST /api/set: HTTP 400 operation failed (fw.install)<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-pass'>[PASS]</span> STEP 5.9 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6 IT-F05: transfer refused while CAN owns the service</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:15</span>
+<span>Finished: 2026-12-19 00:04:16</span>
+<span>3 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [13 00 00 00]</td></tr><tr><th>Got</th><td>[93 00 00 00 00 00 00 00] status 0</td></tr><tr><th>Expected</th><td>409</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.1 IT-F05: CAN transfer owns the service</span>
+<span class='step-got-expected'>Got: [90 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:15</span>
+<span>Finished: 2026-12-19 00:04:15</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [10 00 00 00 00 00 01 00]</td></tr><tr><th>Got</th><td>[90 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> [STEP 6.1] IT-F05: CAN transfer owns the service<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [10 00 00 00 00 00 01 00]<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Got: [90 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-pass'>[PASS]</span> STEP 6.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.2 IT-F05: web upload during the CAN transfer returns 409</span>
+<span class='step-got-expected'>Got: 409 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;busy&#x27;} &nbsp;&bull;&nbsp; Expected: 409</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:15</span>
+<span>Finished: 2026-12-19 00:04:15</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>POST /api/fw/upload</td></tr><tr><th>Expected</th><td>409</td></tr><tr><th>Got</th><td>409 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;busy&#x27;}</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> [STEP 6.2] IT-F05: web upload during the CAN transfer returns 409<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Command: POST /api/fw/upload<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Expected: 409<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Got: 409 {&#x27;ok&#x27;: False, &#x27;error&#x27;: &#x27;busy&#x27;}<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-pass'>[PASS]</span> STEP 6.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 6.3 IT-F05: release the service</span>
+<span class='step-got-expected'>Got: [93 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:15</span>
+<span>Finished: 2026-12-19 00:04:16</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [13 00 00 00]</td></tr><tr><th>Got</th><td>[93 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> [STEP 6.3] IT-F05: release the service<br>
+<span class='log-ts'>[2026-12-19 00:04:15]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [13 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> <span class='log-info'>[INFO]</span> [META] Got: [93 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> <span class='log-pass'>[PASS]</span> STEP 6.3 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7 IT-F07: capture into the spare slot</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:16</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:16</span>
+<span>Finished: 2026-12-19 00:04:19</span>
+<span>4 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.uptime</td></tr><tr><th>Got</th><td>29 s</td></tr><tr><th>Expected</th><td>1.0.2</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.1 IT-F07: uptime before the capture</span>
+<span class='step-got-expected'>Got: 26 s</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:16</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:16</span>
+<span>Finished: 2026-12-19 00:04:16</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.uptime</td></tr><tr><th>Got</th><td>26 s</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> [STEP 7.1] IT-F07: uptime before the capture<br>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.uptime<br>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.uptime -&gt; 26 s<br>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> <span class='log-info'>[INFO]</span> [META] Got: 26 s<br>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> <span class='log-pass'>[PASS]</span> STEP 7.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.2 IT-F07: fw.capture = 4 copies the running firmware</span>
+<span class='step-got-expected'>Got: slot 3: 1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:16</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:16</span>
+<span>Finished: 2026-12-19 00:04:19</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>fw.capture = 3 + 1</td></tr><tr><th>Got</th><td>slot 3: 1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> [STEP 7.2] IT-F07: fw.capture = 4 copies the running firmware<br>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> <span class='log-info'>[INFO]</span> [META] Command: fw.capture = 3 + 1<br>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> <span class='log-info'>[INFO]</span>   [PDU web] write fw.capture = 4<br>
+<span class='log-ts'>[2026-12-19 00:04:16]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=3, fw.progress=0, fw.result=11, fw.result_text=not allowed in this state, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=, fw.slot_version.2=, fw.slot_version.3=, fw.slot_version.4=<br>
+<span class='log-ts'>[2026-12-19 00:04:17]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=3, fw.progress=0, fw.result=11, fw.result_text=not allowed in this state, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=, fw.slot_version.2=, fw.slot_version.3=, fw.slot_version.4=<br>
+<span class='log-ts'>[2026-12-19 00:04:17]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=3, fw.progress=21, fw.result=11, fw.result_text=not allowed in this state, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=, fw.slot_version.2=, fw.slot_version.3=, fw.slot_version.4=<br>
+<span class='log-ts'>[2026-12-19 00:04:18]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=3, fw.progress=55, fw.result=11, fw.result_text=not allowed in this state, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=, fw.slot_version.2=, fw.slot_version.3=, fw.slot_version.4=<br>
+<span class='log-ts'>[2026-12-19 00:04:18]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=3, fw.progress=88, fw.result=11, fw.result_text=not allowed in this state, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=, fw.slot_version.2=, fw.slot_version.3=, fw.slot_version.4=<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=100, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=, fw.slot_version.2=1.0.2, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.slot_version.4 -&gt; 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Got: slot 3: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-pass'>[PASS]</span> STEP 7.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.3 IT-F07: spare slot holds the running version</span>
+<span class='step-got-expected'>Got: 1.0.2 &nbsp;&bull;&nbsp; Expected: 1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:19</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:19</span>
+<span>Finished: 2026-12-19 00:04:19</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.slot_version.4</td></tr><tr><th>Expected</th><td>1.0.2</td></tr><tr><th>Got</th><td>1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> [STEP 7.3] IT-F07: spare slot holds the running version<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.slot_version.4<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.slot_version.4 -&gt; 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-pass'>[PASS]</span> STEP 7.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 7.4 IT-F07: no restart</span>
+<span class='step-got-expected'>Got: 29 s</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:19</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:19</span>
+<span>Finished: 2026-12-19 00:04:19</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.uptime</td></tr><tr><th>Got</th><td>29 s</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> [STEP 7.4] IT-F07: no restart<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.uptime<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.uptime -&gt; 29 s<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 29 s<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-pass'>[PASS]</span> STEP 7.4 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8 IT-F03, IT-F05: valid image staged over CAN and over web</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:19</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:19</span>
+<span>Finished: 2026-12-19 00:04:42</span>
+<span>6 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.fw_version</td></tr><tr><th>Got</th><td>1.0.2</td></tr><tr><th>Expected</th><td>1.0.2</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.1 IT-F03: release the Classic CAN channel</span>
+<span class='step-got-expected'>Got: disconnected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:19</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:19</span>
+<span>Finished: 2026-12-19 00:04:19</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect CAN::can0::20::socketcan</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> [STEP 8.1] IT-F03: release the Classic CAN channel<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect CAN::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] Bus closed<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected CAN::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-pass'>[PASS]</span> STEP 8.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.2 IT-F03: valid image over CAN stages slot 1</span>
+<span class='step-got-expected'>Got: download slot &#x27;1.0.1&#x27; (312320 B in 9.6 s) &nbsp;&bull;&nbsp; Expected: contains &#x27;1.0.1&#x27;</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:19</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:19</span>
+<span>Finished: 2026-12-19 00:04:28</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>firmware transfer PDNMINI_Firmware_v101.bin</td></tr><tr><th>Expected</th><td>contains &#x27;1.0.1&#x27;</td></tr><tr><th>Got</th><td>download slot &#x27;1.0.1&#x27; (312320 B in 9.6 s)</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> [STEP 8.2] IT-F03: valid image over CAN stages slot 1<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Command: firmware transfer PDNMINI_Firmware_v101.bin<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;1.0.1&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   Resource:  CANFD::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   Interface: can<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   CAN:       FD on can0, node 20, 500000 bit/s / 2000000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] OPEN BUS<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   Channel:    can0<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   Bus Type:   socketcan<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   Bitrate:    500000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   FD Mode:    Enabled<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   D-Bitrate:  None bit/s<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   Bus opened successfully<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   [PDU can] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:04:19]</span> <span class='log-info'>[INFO]</span>   [PDU can] firmware transfer 312320 bytes<br>
+<span class='log-ts'>[2026-12-19 00:04:28]</span> <span class='log-info'>[INFO]</span>   [PDU can] 5120 frames, 0 repeated<br>
+<span class='log-ts'>[2026-12-19 00:04:28]</span> <span class='log-info'>[INFO]</span>   [PDU can] read fw.state=0, fw.progress=100, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=1.0.1, fw.slot_version.2=1.0.2, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:28]</span> <span class='log-info'>[INFO]</span> [META] Got: download slot &#x27;1.0.1&#x27; (312320 B in 9.6 s)<br>
+<span class='log-ts'>[2026-12-19 00:04:28]</span> <span class='log-pass'>[PASS]</span> STEP 8.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.3 [NEGATIVE TEST] MUST FAIL: IT-F10: CAN image with a payload checksum error</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:28</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:28</span>
+<span>Finished: 2026-12-19 00:04:38</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>firmware transfer PDNMINI_Firmware_v101.bin</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:28]</span> [STEP 8.3] [NEGATIVE TEST] MUST FAIL: IT-F10: CAN image with a payload checksum error<br>
+<span class='log-ts'>[2026-12-19 00:04:28]</span> <span class='log-info'>[INFO]</span> [META] Command: firmware transfer PDNMINI_Firmware_v101.bin<br>
+<span class='log-ts'>[2026-12-19 00:04:28]</span> <span class='log-info'>[INFO]</span>   [PDU can] firmware transfer 312320 bytes<br>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> <span class='log-pass'>[PASS]</span> STEP 8.3 failed as expected: Firmware transfer rejected: FW_END rejected: CRC (6)<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.4 IT-F03: release the adapter channel</span>
+<span class='step-got-expected'>Got: disconnected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:38</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:38</span>
+<span>Finished: 2026-12-19 00:04:38</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect CANFD::can0::20::socketcan</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> [STEP 8.4] IT-F03: release the adapter channel<br>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect CANFD::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] Bus closed<br>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected CANFD::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> <span class='log-pass'>[PASS]</span> STEP 8.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.5 IT-F05: valid image over web stages slot 1</span>
+<span class='step-got-expected'>Got: download slot &#x27;1.0.1&#x27; (312320 B in 3.4 s) &nbsp;&bull;&nbsp; Expected: contains &#x27;1.0.1&#x27;</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:38</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:38</span>
+<span>Finished: 2026-12-19 00:04:42</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>firmware transfer PDNMINI_Firmware_v101.bin</td></tr><tr><th>Expected</th><td>contains &#x27;1.0.1&#x27;</td></tr><tr><th>Got</th><td>download slot &#x27;1.0.1&#x27; (312320 B in 3.4 s)</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> [STEP 8.5] IT-F05: valid image over web stages slot 1<br>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> <span class='log-info'>[INFO]</span> [META] Command: firmware transfer PDNMINI_Firmware_v101.bin<br>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;1.0.1&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:04:38]</span> <span class='log-info'>[INFO]</span>   [PDU web] firmware transfer 312320 bytes<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=100, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=1.0.1, fw.slot_version.2=1.0.2, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Got: download slot &#x27;1.0.1&#x27; (312320 B in 3.4 s)<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-pass'>[PASS]</span> STEP 8.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 8.6 IT-F03: running version unchanged after staging</span>
+<span class='step-got-expected'>Got: 1.0.2 &nbsp;&bull;&nbsp; Expected: 1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:42</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:42</span>
+<span>Finished: 2026-12-19 00:04:42</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.fw_version</td></tr><tr><th>Expected</th><td>1.0.2</td></tr><tr><th>Got</th><td>1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> [STEP 8.6] IT-F03: running version unchanged after staging<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.fw_version<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.fw_version -&gt; 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-pass'>[PASS]</span> STEP 8.6 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9 IT-F08: install of the download slot</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:42</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:42</span>
+<span>Finished: 2026-12-19 00:04:51</span>
+<span>9 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.slot_version.2</td></tr><tr><th>Got</th><td>1.0.2</td></tr><tr><th>Expected</th><td>1.0.2</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.1 IT-F08: setting to keep over the installation</span>
+<span class='step-got-expected'>Got: written</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:42</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:42</span>
+<span>Finished: 2026-12-19 00:04:42</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>write sys.label = IT-F08 kept</td></tr><tr><th>Got</th><td>written</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> [STEP 9.1] IT-F08: setting to keep over the installation<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Command: write sys.label = IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.label = IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-pass'>[PASS]</span> STEP 9.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.2 IT-F08: store the setting</span>
+<span class='step-got-expected'>Got: 0 &nbsp;&bull;&nbsp; Expected: 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:42</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:42</span>
+<span>Finished: 2026-12-19 00:04:42</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>sys.save = 1; wait sys.unsaved == 0</td></tr><tr><th>Expected</th><td>0</td></tr><tr><th>Got</th><td>0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> [STEP 9.2] IT-F08: store the setting<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Command: sys.save = 1; wait sys.unsaved == 0<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Expected: 0<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.save = 1<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.unsaved -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.unsaved -&gt; 0<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Got: 0<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-pass'>[PASS]</span> STEP 9.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.3 IT-F08: identity, calibration and authentication before</span>
+<span class='step-got-expected'>Got: 6 values, 0 not available</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:42</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:42</span>
+<span>Finished: 2026-12-19 00:04:42</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read 6 parameter(s)</td></tr><tr><th>Got</th><td>6 values, 0 not available</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> [STEP 9.3] IT-F08: identity, calibration and authentication before<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Command: read 6 parameter(s)<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.serial=SN968768, sys.hw_version=1.0.0, cal.gain.1=1000000, cal.offset.1=0, auth.enabled=0, auth.password_set=1<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Got: 6 values, 0 not available<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-pass'>[PASS]</span> STEP 9.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.4 IT-F08: install slot 1 and restart</span>
+<span class='step-got-expected'>Got: running 1.0.1 &nbsp;&bull;&nbsp; Expected: contains &#x27;1.0.1&#x27;</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:42</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:42</span>
+<span>Finished: 2026-12-19 00:04:51</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>fw.install = download + 1</td></tr><tr><th>Expected</th><td>contains &#x27;1.0.1&#x27;</td></tr><tr><th>Got</th><td>running 1.0.1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> [STEP 9.4] IT-F08: install slot 1 and restart<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Command: fw.install = download + 1<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;1.0.1&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:04:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] write fw.install = 1<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.fw_version -&gt; 1.0.1<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Got: running 1.0.1<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-pass'>[PASS]</span> STEP 9.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.5 IT-F08: result 0 after the installation</span>
+<span class='step-got-expected'>Got: idle, result 0 (ok), running 1.0.1 &nbsp;&bull;&nbsp; Expected: result 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:51</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:51</span>
+<span>Finished: 2026-12-19 00:04:51</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.* / sys.fw_version</td></tr><tr><th>Expected</th><td>result 0</td></tr><tr><th>Got</th><td>idle, result 0 (ok), running 1.0.1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> [STEP 9.5] IT-F08: result 0 after the installation<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.* / sys.fw_version<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Expected: result 0<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=0, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.1, fw.slot_version.1=1.0.1, fw.slot_version.2=1.0.2, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Got: idle, result 0 (ok), running 1.0.1<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-pass'>[PASS]</span> STEP 9.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.6 IT-F08: settings kept</span>
+<span class='step-got-expected'>Got: IT-F08 kept &nbsp;&bull;&nbsp; Expected: IT-F08 kept</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:51</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:51</span>
+<span>Finished: 2026-12-19 00:04:51</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.label</td></tr><tr><th>Expected</th><td>IT-F08 kept</td></tr><tr><th>Got</th><td>IT-F08 kept</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> [STEP 9.6] IT-F08: settings kept<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.label<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.label -&gt; IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-F08 kept<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-pass'>[PASS]</span> STEP 9.6 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.7 IT-F08: identity, calibration and authentication after</span>
+<span class='step-got-expected'>Got: 6 values, 0 not available</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:51</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:51</span>
+<span>Finished: 2026-12-19 00:04:51</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read 6 parameter(s)</td></tr><tr><th>Got</th><td>6 values, 0 not available</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> [STEP 9.7] IT-F08: identity, calibration and authentication after<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Command: read 6 parameter(s)<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.serial=SN968768, sys.hw_version=1.0.0, cal.gain.1=1000000, cal.offset.1=0, auth.enabled=0, auth.password_set=1<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Got: 6 values, 0 not available<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-pass'>[PASS]</span> STEP 9.7 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.8 IT-F08: identity kept</span>
+<span class='step-got-expected'>Got: 1.0.0 &nbsp;&bull;&nbsp; Expected: 1.0.0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:51</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:51</span>
+<span>Finished: 2026-12-19 00:04:51</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.hw_version</td></tr><tr><th>Expected</th><td>1.0.0</td></tr><tr><th>Got</th><td>1.0.0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> [STEP 9.8] IT-F08: identity kept<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.hw_version<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.hw_version -&gt; 1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-pass'>[PASS]</span> STEP 9.8 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 9.9 IT-F08: prior image in the rollback slot</span>
+<span class='step-got-expected'>Got: 1.0.2 &nbsp;&bull;&nbsp; Expected: 1.0.2</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:51</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:51</span>
+<span>Finished: 2026-12-19 00:04:51</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.slot_version.2</td></tr><tr><th>Expected</th><td>1.0.2</td></tr><tr><th>Got</th><td>1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> [STEP 9.9] IT-F08: prior image in the rollback slot<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.slot_version.2<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.slot_version.2 -&gt; 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-pass'>[PASS]</span> STEP 9.9 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 10 IT-F09: rollback slot and spare slot</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:51</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:51</span>
+<span>Finished: 2026-12-19 00:05:21</span>
+<span>4 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>fw.install = 3 + 1</td></tr><tr><th>Expected</th><td>contains &#x27;1.0.2&#x27;</td></tr><tr><th>Got</th><td>running 1.0.2</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 10.1 IT-F09: install the rollback slot</span>
+<span class='step-got-expected'>Got: running 1.0.2 &nbsp;&bull;&nbsp; Expected: contains &#x27;1.0.2&#x27;</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:51</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:51</span>
+<span>Finished: 2026-12-19 00:04:57</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>fw.install = rollback + 1</td></tr><tr><th>Expected</th><td>contains &#x27;1.0.2&#x27;</td></tr><tr><th>Got</th><td>running 1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> [STEP 10.1] IT-F09: install the rollback slot<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Command: fw.install = rollback + 1<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;1.0.2&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:04:51]</span> <span class='log-info'>[INFO]</span>   [PDU web] write fw.install = 2<br>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.fw_version -&gt; 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> <span class='log-info'>[INFO]</span> [META] Got: running 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> <span class='log-pass'>[PASS]</span> STEP 10.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 10.2 IT-F09: bootloader version readable</span>
+<span class='step-got-expected'>Got: 1.0.0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:57</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:57</span>
+<span>Finished: 2026-12-19 00:04:57</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.boot_version</td></tr><tr><th>Got</th><td>1.0.0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> [STEP 10.2] IT-F09: bootloader version readable<br>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.boot_version<br>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.boot_version -&gt; 1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> <span class='log-pass'>[PASS]</span> STEP 10.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 10.3 IT-F09: uptime past the restart check window</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:04:57</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:04:57</span>
+<span>Finished: 2026-12-19 00:05:12</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>Wait 15000ms</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> [STEP 10.3] IT-F09: uptime past the restart check window<br>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 15000ms<br>
+<span class='log-ts'>[2026-12-19 00:04:57]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 15000ms<br>
+<span class='log-ts'>[2026-12-19 00:04:58]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:04:59]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:00]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:01]</span> <span class='log-info'>[INFO]</span> NOP waiting... 4.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:02]</span> <span class='log-info'>[INFO]</span> NOP waiting... 5.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:03]</span> <span class='log-info'>[INFO]</span> NOP waiting... 6.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:04]</span> <span class='log-info'>[INFO]</span> NOP waiting... 7.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:05]</span> <span class='log-info'>[INFO]</span> NOP waiting... 8.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:06]</span> <span class='log-info'>[INFO]</span> NOP waiting... 9.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:07]</span> <span class='log-info'>[INFO]</span> NOP waiting... 10.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:08]</span> <span class='log-info'>[INFO]</span> NOP waiting... 11.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:09]</span> <span class='log-info'>[INFO]</span> NOP waiting... 12.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:10]</span> <span class='log-info'>[INFO]</span> NOP waiting... 13.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:11]</span> <span class='log-info'>[INFO]</span> NOP waiting... 14.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:12]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 15000.50ms<br>
+<span class='log-ts'>[2026-12-19 00:05:12]</span> <span class='log-pass'>[PASS]</span> STEP 10.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 10.4 IT-F09: install the captured spare slot</span>
+<span class='step-got-expected'>Got: running 1.0.2 &nbsp;&bull;&nbsp; Expected: contains &#x27;1.0.2&#x27;</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:12</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:12</span>
+<span>Finished: 2026-12-19 00:05:21</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>fw.install = 3 + 1</td></tr><tr><th>Expected</th><td>contains &#x27;1.0.2&#x27;</td></tr><tr><th>Got</th><td>running 1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:12]</span> [STEP 10.4] IT-F09: install the captured spare slot<br>
+<span class='log-ts'>[2026-12-19 00:05:12]</span> <span class='log-info'>[INFO]</span> [META] Command: fw.install = 3 + 1<br>
+<span class='log-ts'>[2026-12-19 00:05:12]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;1.0.2&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:05:12]</span> <span class='log-info'>[INFO]</span>   [PDU web] write fw.install = 4<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.fw_version -&gt; 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-info'>[INFO]</span> [META] Got: running 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-pass'>[PASS]</span> STEP 10.4 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 11 IT-F06: update from a USB stick</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:21</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:21</span>
+<span>Finished: 2026-12-19 00:05:21</span>
+<span>3 substeps</span>
+</div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 11.1 IT-F06: stick update done</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:21</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:21</span>
+<span>Finished: 2026-12-19 00:05:21</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> [STEP 11.1] IT-F06: stick update done<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-skip'>[SKIPPED]</span> STEP 11.1 skipped (not run: The update from a USB memory stick needs a dedicated test board, a memory stick in the front USB-A port and an operator, and this setup does not provide all of them.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 11.2 IT-F06: unit back after the stick installation</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:21</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:21</span>
+<span>Finished: 2026-12-19 00:05:21</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> [STEP 11.2] IT-F06: unit back after the stick installation<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-skip'>[SKIPPED]</span> STEP 11.2 skipped (not run: The update from a USB memory stick needs a dedicated test board, a memory stick in the front USB-A port and an operator, and this setup does not provide all of them.)<br>
+</div>
+</div>
+</details>
+<details class='step-card step-skipped'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 11.3 IT-F06: stick image running</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:21</span>
+<span class='badge skipped'>NOT EXECUTED</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:21</span>
+<span>Finished: 2026-12-19 00:05:21</span>
+</div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> [STEP 11.3] IT-F06: stick image running<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-skip'>[SKIPPED]</span> STEP 11.3 skipped (not run: The update from a USB memory stick needs a dedicated test board, a memory stick in the front USB-A port and an operator, and this setup does not provide all of them.)<br>
+</div>
+</div>
+</details>
+</div>
+<details class='step-card'>
+<summary><div class='step-header'><div class='step-name'>Step Log</div>
+<div class='step-right'><span class='badge detail'>DETAIL</span></div></div></summary>
+<div class='step-content'>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> [STEP 11] IT-F06: update from a USB stick<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-skip'>[SKIPPED]</span> STEP 11 skipped (not run: The update from a USB memory stick needs a dedicated test board, a memory stick in the front USB-A port and an operator, and this setup does not provide all of them.)<br>
+</div>
+</div>
+</details>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12 IT-F10: interrupted installation</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:21</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:21</span>
+<span>Finished: 2026-12-19 00:05:39</span>
+<span>9 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.* / sys.fw_version</td></tr><tr><th>Expected</th><td>result 0</td></tr><tr><th>Got</th><td>idle, result 0 (ok), running 1.0.1</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12.1 IT-F10: stage the image for the interrupted installation</span>
+<span class='step-got-expected'>Got: download slot &#x27;1.0.1&#x27; (312320 B in 3.3 s) &nbsp;&bull;&nbsp; Expected: contains &#x27;1.0.1&#x27;</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:21</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:21</span>
+<span>Finished: 2026-12-19 00:05:25</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>firmware transfer PDNMINI_Firmware_v101.bin</td></tr><tr><th>Expected</th><td>contains &#x27;1.0.1&#x27;</td></tr><tr><th>Got</th><td>download slot &#x27;1.0.1&#x27; (312320 B in 3.3 s)</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> [STEP 12.1] IT-F10: stage the image for the interrupted installation<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-info'>[INFO]</span> [META] Command: firmware transfer PDNMINI_Firmware_v101.bin<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;1.0.1&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:05:21]</span> <span class='log-info'>[INFO]</span>   [PDU web] firmware transfer 312320 bytes<br>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=100, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=1.0.1, fw.slot_version.2=1.0.2, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> <span class='log-info'>[INFO]</span> [META] Got: download slot &#x27;1.0.1&#x27; (312320 B in 3.3 s)<br>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> <span class='log-pass'>[PASS]</span> STEP 12.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12.2 IT-F10: start the installation</span>
+<span class='step-got-expected'>Got: written</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:25</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:25</span>
+<span>Finished: 2026-12-19 00:05:25</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>write fw.install = 1</td></tr><tr><th>Got</th><td>written</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> [STEP 12.2] IT-F10: start the installation<br>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> <span class='log-info'>[INFO]</span> [META] Command: write fw.install = 1<br>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> <span class='log-info'>[INFO]</span>   [PDU web] write fw.install = 1<br>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> <span class='log-pass'>[PASS]</span> STEP 12.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12.3 IT-F10: bootloader started the installation</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:25</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:25</span>
+<span>Finished: 2026-12-19 00:05:29</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>ping 10.10.10.24 until no answer</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> [STEP 12.3] IT-F10: bootloader started the installation<br>
+<span class='log-ts'>[2026-12-19 00:05:25]</span> <span class='log-info'>[INFO]</span> [META] Command: ping 10.10.10.24 until no answer<br>
+<span class='log-ts'>[2026-12-19 00:05:29]</span> <span class='log-pass'>[PASS]</span> STEP 12.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12.4 IT-F10: supply off during the installation</span>
+<span class='step-got-expected'>Got: Output = OFF</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:29</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:29</span>
+<span>Finished: 2026-12-19 00:05:29</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>OUTPut OFF</td></tr><tr><th>Got</th><td>Output = OFF</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:29]</span> [STEP 12.4] IT-F10: supply off during the installation<br>
+<span class='log-ts'>[2026-12-19 00:05:29]</span> <span class='log-info'>[INFO]</span> [META] Command: OUTPut OFF<br>
+<span class='log-ts'>[2026-12-19 00:05:29]</span> <span class='log-info'>[INFO]</span>   TX -&gt; OUTPut OFF<br>
+<span class='log-ts'>[2026-12-19 00:05:29]</span> <span class='log-info'>[INFO]</span> [META] Got: Output = OFF<br>
+<span class='log-ts'>[2026-12-19 00:05:29]</span> <span class='log-pass'>[PASS]</span> STEP 12.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12.5 IT-F10: supply off for 5 s</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:29</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:29</span>
+<span>Finished: 2026-12-19 00:05:34</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>Wait 5000ms</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:29]</span> [STEP 12.5] IT-F10: supply off for 5 s<br>
+<span class='log-ts'>[2026-12-19 00:05:29]</span> <span class='log-info'>[INFO]</span> [META] Command: Wait 5000ms<br>
+<span class='log-ts'>[2026-12-19 00:05:29]</span> <span class='log-info'>[INFO]</span> Starting NOP wait for 5000ms<br>
+<span class='log-ts'>[2026-12-19 00:05:30]</span> <span class='log-info'>[INFO]</span> NOP waiting... 1.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:31]</span> <span class='log-info'>[INFO]</span> NOP waiting... 2.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:32]</span> <span class='log-info'>[INFO]</span> NOP waiting... 3.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:33]</span> <span class='log-info'>[INFO]</span> NOP waiting... 4.0s elapsed<br>
+<span class='log-ts'>[2026-12-19 00:05:34]</span> <span class='log-info'>[INFO]</span> NOP wait complete. Actual duration: 5000.44ms<br>
+<span class='log-ts'>[2026-12-19 00:05:34]</span> <span class='log-pass'>[PASS]</span> STEP 12.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12.6 IT-F10: supply on again</span>
+<span class='step-got-expected'>Got: Output = ON</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:34</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:34</span>
+<span>Finished: 2026-12-19 00:05:34</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>OUTPut ON</td></tr><tr><th>Got</th><td>Output = ON</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:34]</span> [STEP 12.6] IT-F10: supply on again<br>
+<span class='log-ts'>[2026-12-19 00:05:34]</span> <span class='log-info'>[INFO]</span> [META] Command: OUTPut ON<br>
+<span class='log-ts'>[2026-12-19 00:05:34]</span> <span class='log-info'>[INFO]</span>   TX -&gt; OUTPut ON<br>
+<span class='log-ts'>[2026-12-19 00:05:34]</span> <span class='log-info'>[INFO]</span> [META] Got: Output = ON<br>
+<span class='log-ts'>[2026-12-19 00:05:34]</span> <span class='log-pass'>[PASS]</span> STEP 12.6 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12.7 IT-F10: bootloader completed the installation</span>
+<span class='step-got-expected'>Got: 4 s</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:34</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:34</span>
+<span>Finished: 2026-12-19 00:05:39</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>poll sys.uptime (&lt;= 180 s)</td></tr><tr><th>Got</th><td>4 s</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:34]</span> [STEP 12.7] IT-F10: bootloader completed the installation<br>
+<span class='log-ts'>[2026-12-19 00:05:34]</span> <span class='log-info'>[INFO]</span> [META] Command: poll sys.uptime (&lt;= 180 s)<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span> [META] Got: 4 s<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-pass'>[PASS]</span> STEP 12.7 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12.8 IT-F10: installed version running</span>
+<span class='step-got-expected'>Got: 1.0.1 &nbsp;&bull;&nbsp; Expected: 1.0.1</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:39</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:39</span>
+<span>Finished: 2026-12-19 00:05:39</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.fw_version</td></tr><tr><th>Expected</th><td>1.0.1</td></tr><tr><th>Got</th><td>1.0.1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> [STEP 12.8] IT-F10: installed version running<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.fw_version<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.0.1<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.fw_version -&gt; 1.0.1<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0.1<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-pass'>[PASS]</span> STEP 12.8 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 12.9 IT-F10: recorded result</span>
+<span class='step-got-expected'>Got: idle, result 0 (ok), running 1.0.1 &nbsp;&bull;&nbsp; Expected: result 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:39</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:39</span>
+<span>Finished: 2026-12-19 00:05:39</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>read fw.* / sys.fw_version</td></tr><tr><th>Expected</th><td>result 0</td></tr><tr><th>Got</th><td>idle, result 0 (ok), running 1.0.1</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> [STEP 12.9] IT-F10: recorded result<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span> [META] Command: read fw.* / sys.fw_version<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span> [META] Expected: result 0<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=0, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.1, fw.slot_version.1=1.0.1, fw.slot_version.2=1.0.2, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span> [META] Got: idle, result 0 (ok), running 1.0.1<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-pass'>[PASS]</span> STEP 12.9 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 13 Return to FW_IMAGE_OLD</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:39</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:39</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+<span>2 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>write sys.label =</td></tr><tr><th>Expected</th><td>contains &#x27;1.0.2&#x27;</td></tr><tr><th>Got</th><td>written</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 13.1 Return to the board firmware</span>
+<span class='step-got-expected'>Got: installed, running 1.0.2 &nbsp;&bull;&nbsp; Expected: contains &#x27;1.0.2&#x27;</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:39</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:39</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>firmware transfer PDNMINI_Firmware_v102.bin + install</td></tr><tr><th>Expected</th><td>contains &#x27;1.0.2&#x27;</td></tr><tr><th>Got</th><td>installed, running 1.0.2</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> [STEP 13.1] Return to the board firmware<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span> [META] Command: firmware transfer PDNMINI_Firmware_v102.bin + install<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;1.0.2&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:05:39]</span> <span class='log-info'>[INFO]</span>   [PDU web] firmware transfer 312320 bytes<br>
+<span class='log-ts'>[2026-12-19 00:05:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=100, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.1, fw.slot_version.1=1.0.2, fw.slot_version.2=1.0.2, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:05:42]</span> <span class='log-info'>[INFO]</span>   [PDU web] write fw.install = 1<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   [PDU web] read fw.state=0, fw.progress=0, fw.result=0, fw.result_text=ok, fw.boot_version=1.0.0, sys.fw_version=1.0.2, fw.slot_version.1=1.0.2, fw.slot_version.2=1.0.1, fw.slot_version.3=, fw.slot_version.4=1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Got: installed, running 1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-pass'>[PASS]</span> STEP 13.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>STEP 13.2 Restore the label</span>
+<span class='step-got-expected'>Got: written</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:50</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:50</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>write sys.label =</td></tr><tr><th>Got</th><td>written</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> [STEP 13.2] Restore the label<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Command: write sys.label = <br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.label = <br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-pass'>[PASS]</span> STEP 13.2 completed successfully<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class='step-card teardown'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1 Testend, Teardown</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:50</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:50</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+<span>6 substeps</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>Serial disconnect &lt;- /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td></tr><tr><th>Got</th><td>18.0 V</td></tr></table></div>
+<div class='substeps'>
+<h4>Substeps</h4>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.1 No CAN transfer left active</span>
+<span class='step-got-expected'>Got: [93 00 00 00 00 00 00 00] status 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:50</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:50</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CAN request [13 00 00 00]</td></tr><tr><th>Got</th><td>[93 00 00 00 00 00 00 00] status 0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> [TEARDOWN 1.1] No CAN transfer left active<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Command: CAN request [13 00 00 00]<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   Resource:  CAN::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   Interface: can<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   CAN:       Classic on can0, node 20, 500000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] OPEN BUS<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   Channel:    can0<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   Bus Type:   socketcan<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   Bitrate:    500000 bit/s<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   Bus opened successfully<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   [PDU can] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Got: [93 00 00 00 00 00 00 00] status 0<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.2 Disconnect CAN FD</span>
+<span class='step-got-expected'>Got: disconnected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:50</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:50</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect CANFD::can0::20::socketcan</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> [TEARDOWN 1.2] Disconnect CAN FD<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect CANFD::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.3 Disconnect Classic CAN</span>
+<span class='step-got-expected'>Got: disconnected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:50</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:50</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect CAN::can0::20::socketcan</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> [TEARDOWN 1.3] Disconnect Classic CAN<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect CAN::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [PU2CANFD] Bus closed<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected CAN::can0::20::socketcan<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.4 Disconnect web API</span>
+<span class='step-got-expected'>Got: disconnected</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:50</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:50</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 10.10.10.24</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> [TEARDOWN 1.4] Disconnect web API<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect 10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected 10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.5 PSU at the nominal supply voltage</span>
+<span class='step-got-expected'>Got: 18.0 V</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:50</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:50</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>VOLTage = 18.0 V</td></tr><tr><th>Got</th><td>18.0 V</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> [TEARDOWN 1.5] PSU at the nominal supply voltage<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Command: VOLTage = 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   TX -&gt; VOLTage 18.000<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Got: 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.6 Disconnect PSU</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:05:50</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:05:50</span>
+<span>Finished: 2026-12-19 00:05:50</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>Serial disconnect &lt;- /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> [TEARDOWN 1.6] Disconnect PSU<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [META] Command: Serial disconnect &lt;- /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   TX -&gt; OUTPut OFF<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span>   TX -&gt; VOLTage 0.000<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-info'>[INFO]</span> [PSU] Disconnected<br>
+<span class='log-ts'>[2026-12-19 00:05:50]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.6 completed successfully<br>
+<br>
+--- TEST RUN SUMMARY -------------------------------------------------<br>
+  Test:     tc_firmware_update<br>
+  Duration: 2m 3s<br>
+  Steps:    90 total, 89 passed, 0 accepted, 0 failed, 0 aborted, 1 skipped<br>
+<br>
+  [PASS    ]  [PRE-STEP 1.1] Connect PSU<br>
+  [PASS    ]  [PRE-STEP 1.2] PSU at the nominal supply voltage<br>
+  [PASS    ]  [PRE-STEP 1.3] PSU current limit<br>
+  [PASS    ]  [PRE-STEP 1.4] PSU output on<br>
+  [PASS    ]  [PRE-STEP 1.5] PDNode ready after power-on<br>
+  [PASS    ]  [PRE-STEP 1.6] Connect PDNode web API<br>
+  [PASS    ]  [PRE-STEP 1.7] Connect PDNode Classic CAN<br>
+  [PASS    ]  [PRE-STEP 1.8] No transfer active<br>
+  [PASS    ]  [PRE-STEP 1.9] Update service idle<br>
+  [PASS    ]  [PRE-STEP 1.10] Running firmware version<br>
+  [PASS    ]  [STEP 1.1] IT-F01: short FW_BEGIN returns result 2<br>
+  [PASS    ]  [STEP 1.2] IT-F01: size 0 returns result 3<br>
+  [PASS    ]  [STEP 1.3] IT-F01: size not a multiple of 16 returns result 3<br>
+  [PASS    ]  [STEP 1.4] IT-F01: valid FW_BEGIN, sequence and count 0<br>
+  [PASS    ]  [STEP 1.5] IT-F01: service receiving<br>
+  [PASS    ]  [STEP 1.6] IT-F01: data before the repeated begin<br>
+  [PASS    ]  [STEP 1.7] IT-F01: new complete begin replaces the transfer<br>
+  [PASS    ]  [STEP 2.1] IT-F02: sequence 0 with 5 bytes accepted<br>
+  [PASS    ]  [STEP 2.2] IT-F02: duplicate sequence 0 returns 11, counters unchanged<br>
+  [PASS    ]  [STEP 2.3] IT-F02: skipped sequence 2 returns 11, counters unchanged<br>
+  [PASS    ]  [STEP 2.4] IT-F02: resume at the reported sequence, only declared bytes<br>
+  [PASS    ]  [STEP 2.5] IT-F02: byte count 0 returns result 2<br>
+  [PASS    ]  [STEP 2.6] IT-F02: abort the test transfer<br>
+  [PASS    ]  [STEP 3.1] IT-F02: release the adapter channel for CAN FD<br>
+  [PASS    ]  [STEP 3.2] IT-F02: FD begin<br>
+  [PASS    ]  [STEP 3.3] IT-F02: FD frame with 61 bytes accepted<br>
+  [PASS    ]  [STEP 3.4] IT-F02: FD abort<br>
+  [PASS    ]  [STEP 3.5] IT-F02: release the adapter channel after CAN FD<br>
+  [PASS    ]  [STEP 4.1] IT-F04: begin before the abort<br>
+  [PASS    ]  [STEP 4.2] IT-F04: FW_ABORT discards the reception<br>
+  [PASS    ]  [STEP 4.3] IT-F04: data after the abort returns 11<br>
+  [PASS    ]  [STEP 4.4] IT-F04: end after the abort returns 11<br>
+  [PASS    ]  [STEP 4.5] IT-F04: service released<br>
+  [PASS    ]  [STEP 4.6] IT-F04: begin before the timeout<br>
+  [PASS    ]  [STEP 4.7] IT-F04: no update command for more than 10000 ms<br>
+  [PASS    ]  [STEP 4.8] IT-F04: data after the timeout returns 11<br>
+  [PASS    ]  [STEP 4.9] IT-F04: service released after the timeout<br>
+  [PASS    ]  [STEP 5.1] IT-F03: begin of an incomplete transfer<br>
+  [PASS    ]  [STEP 5.2] IT-F03: one data frame<br>
+  [PASS    ]  [STEP 5.3] MUST FAIL: IT-F03: FW_END of an incomplete transfer<br>
+  [PASS    ]  [STEP 5.4] IT-F03: running version unchanged<br>
+  [PASS    ]  [STEP 5.5] MUST FAIL: IT-F10: web image with a damaged header<br>
+  [PASS    ]  [STEP 5.6] MUST FAIL: IT-F10: web image with a payload checksum error<br>
+  [PASS    ]  [STEP 5.7] MUST FAIL: IT-F10: truncated web image<br>
+  [PASS    ]  [STEP 5.8] IT-F05: result of the rejected upload<br>
+  [PASS    ]  [STEP 5.9] IT-F08: empty download slot not installable<br>
+  [PASS    ]  [STEP 6.1] IT-F05: CAN transfer owns the service<br>
+  [PASS    ]  [STEP 6.2] IT-F05: web upload during the CAN transfer returns 409<br>
+  [PASS    ]  [STEP 6.3] IT-F05: release the service<br>
+  [PASS    ]  [STEP 7.1] IT-F07: uptime before the capture<br>
+  [PASS    ]  [STEP 7.2] IT-F07: fw.capture = 4 copies the running firmware<br>
+  [PASS    ]  [STEP 7.3] IT-F07: spare slot holds the running version<br>
+  [PASS    ]  [STEP 7.4] IT-F07: no restart<br>
+  [PASS    ]  [STEP 8.1] IT-F03: release the Classic CAN channel<br>
+  [PASS    ]  [STEP 8.2] IT-F03: valid image over CAN stages slot 1<br>
+  [PASS    ]  [STEP 8.3] MUST FAIL: IT-F10: CAN image with a payload checksum error<br>
+  [PASS    ]  [STEP 8.4] IT-F03: release the adapter channel<br>
+  [PASS    ]  [STEP 8.5] IT-F05: valid image over web stages slot 1<br>
+  [PASS    ]  [STEP 8.6] IT-F03: running version unchanged after staging<br>
+  [PASS    ]  [STEP 9.1] IT-F08: setting to keep over the installation<br>
+  [PASS    ]  [STEP 9.2] IT-F08: store the setting<br>
+  [PASS    ]  [STEP 9.3] IT-F08: identity, calibration and authentication before<br>
+  [PASS    ]  [STEP 9.4] IT-F08: install slot 1 and restart<br>
+  [PASS    ]  [STEP 9.5] IT-F08: result 0 after the installation<br>
+  [PASS    ]  [STEP 9.6] IT-F08: settings kept<br>
+  [PASS    ]  [STEP 9.7] IT-F08: identity, calibration and authentication after<br>
+  [PASS    ]  [STEP 9.8] IT-F08: identity kept<br>
+  [PASS    ]  [STEP 9.9] IT-F08: prior image in the rollback slot<br>
+  [PASS    ]  [STEP 10.1] IT-F09: install the rollback slot<br>
+  [PASS    ]  [STEP 10.2] IT-F09: bootloader version readable<br>
+  [PASS    ]  [STEP 10.3] IT-F09: uptime past the restart check window<br>
+  [PASS    ]  [STEP 10.4] IT-F09: install the captured spare slot<br>
+  [SKIPPED ]  [STEP 11] IT-F06: update from a USB stick<br>
+  [PASS    ]  [STEP 12.1] IT-F10: stage the image for the interrupted installation<br>
+  [PASS    ]  [STEP 12.2] IT-F10: start the installation<br>
+  [PASS    ]  [STEP 12.3] IT-F10: bootloader started the installation<br>
+  [PASS    ]  [STEP 12.4] IT-F10: supply off during the installation<br>
+  [PASS    ]  [STEP 12.5] IT-F10: supply off for 5 s<br>
+  [PASS    ]  [STEP 12.6] IT-F10: supply on again<br>
+  [PASS    ]  [STEP 12.7] IT-F10: bootloader completed the installation<br>
+  [PASS    ]  [STEP 12.8] IT-F10: installed version running<br>
+  [PASS    ]  [STEP 12.9] IT-F10: recorded result<br>
+  [PASS    ]  [STEP 13.1] Return to the board firmware<br>
+  [PASS    ]  [STEP 13.2] Restore the label<br>
+  [PASS    ]  [TEARDOWN 1.1] No CAN transfer left active<br>
+  [PASS    ]  [TEARDOWN 1.2] Disconnect CAN FD<br>
+  [PASS    ]  [TEARDOWN 1.3] Disconnect Classic CAN<br>
+  [PASS    ]  [TEARDOWN 1.4] Disconnect web API<br>
+  [PASS    ]  [TEARDOWN 1.5] PSU at the nominal supply voltage<br>
+  [PASS    ]  [TEARDOWN 1.6] Disconnect PSU<br>
+----------------------------------------------------------------------<br>
+<br>
+===== tc_firmware_update: RESULT: PASS =====<br>
+<br>
+<br>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</section>
+<section>
+<h3>UTFW Test Environment</h3>
+<div class='trace-section'>
+<h4>Test Execution</h4>
+<table class='device-table'>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>Test Result</td><td><span class='result-badge result-pass'>PASS</span></td></tr>
+<tr><td>Test Duration</td><td>2m 3s</td></tr>
+<tr><td>Started</td><td>2026-12-19 00:03:47</td></tr>
+<tr><td>Finished</td><td>2026-12-19 00:05:50</td></tr>
+<tr><td>Steps</td><td>15 total, 14 passed, 0 failed, 0 accepted, 0 aborted, 1 skipped</td></tr>
+<tr><td>Session ID</td><td>b8f6636d</td></tr>
+</tbody></table>
+</div>
+<div class='trace-section'>
+<h4>Framework</h4>
+<table class='device-table'>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>Command Line</td><td>tc_firmware_update.py --hwcfg ..</td></tr>
+<tr><td>Hardware Config</td><td>../hardware_config.py</td></tr>
+<tr><td>ATS Setup</td><td>DEV</td></tr>
+<tr><td>Log Format</td><td>[%Y-%m-%d %H:%M:%S] [LEVEL] message</td></tr>
+<tr><td>UTFW Version</td><td>4.27.3</td></tr>
+</tbody></table>
+</div>
+<div class='trace-section'>
+<h4>Devices</h4>
+<table class='device-table'>
+<thead><tr><th>Role</th><th>Manufacturer</th><th>Model</th><th>Serial Number</th><th>Firmware</th><th>Address</th></tr></thead><tbody>
+<tr>
+<td>PSU</td>
+<td>multicomp pro</td>
+<td>MP711130</td>
+<td>25240899</td>
+<td>V5.3.0</td>
+<td>/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td>
+</tr>
+<tr>
+<td>PDU</td>
+<td>DMT-Hardware</td>
+<td>PDNode-Mini</td>
+<td>SN968768</td>
+<td>1.0.2</td>
+<td>10.10.10.24</td>
+</tr>
+<tr>
+<td>PDU</td>
+<td>DMT-Hardware</td>
+<td>PDNode-Mini</td>
+<td>SN968768</td>
+<td>1.0.2</td>
+<td>CAN::can0::20::socketcan</td>
+</tr>
+<tr>
+<td>CAN Adapter</td>
+<td>SocketCAN</td>
+<td>peak_usb</td>
+<td></td>
+<td></td>
+<td>can0</td>
+</tr>
+<tr>
+<td>PDU</td>
+<td>DMT-Hardware</td>
+<td>PDNode-Mini</td>
+<td>SN968768</td>
+<td>1.0.2</td>
+<td>CANFD::can0::20::socketcan</td>
+</tr>
+</tbody></table>
+</div>
+</section>
+<div class='report-footer'>Generated by UTFW Report Engine &mdash; 2026-12-19 00:05:50</div>
+</main>
+<script>
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  var icon=document.querySelector('.toggle-icon');
+  var isDark=document.body.classList.contains('dark');
+  icon.innerHTML=isDark?'☆':'☾';
+  try{localStorage.setItem('utfw-theme',isDark?'dark':'light')}catch(e){}
+}
+(function(){
+  try{if(localStorage.getItem('utfw-theme')==='dark'){
+    document.body.classList.add('dark');
+    var i=document.querySelector('.toggle-icon');if(i)i.innerHTML='☆';
+  }}catch(e){}
+})();
+</script>
+</body></html>

@@ -233,9 +233,9 @@
 <div class='header-left'>
 <h1>Tc Snmp</h1>
 <div class='header-subtitle'>
-<span>Session <code>c350dcca</code></span><span class='dot'></span>
-<span>2026-12-18 00:43:07</span>
-<span class='dot'></span><span>2026-12-18 00:43:52</span>
+<span>Session <code>ba9000ae</code></span><span class='dot'></span>
+<span>2026-12-19 00:26:15</span>
+<span class='dot'></span><span>2026-12-19 00:27:05</span>
 </div></div>
 <div class='header-right'>
 <div class='overall-badge pass'><span class='badge-icon'>&#10003;</span>PASS</div>
@@ -269,12 +269,12 @@
 </div>
 <div class='env-card'>
 <div class='env-grid'>
-<div class='env-item'><div class='env-label'>Session ID</div><div class='env-value'>c350dcca</div></div>
-<div class='env-item'><div class='env-label'>Host</div><div class='env-value'>DPC</div></div>
-<div class='env-item'><div class='env-label'>Operating System</div><div class='env-value'>Windows 11 (10.0.26100)</div></div>
-<div class='env-item'><div class='env-label'>Python</div><div class='env-value'>3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]</div></div>
-<div class='env-item'><div class='env-label'>Report Generated</div><div class='env-value'>2026-12-18 00:43:52</div></div>
-<div class='env-item'><div class='env-label'>Log File</div><div class='env-value'>G:\_GitHub\HW_PDNode\tests\IntegrationTests\03_SNMP\report_tc_snmp\tc_snmp_results.log</div></div>
+<div class='env-item'><div class='env-label'>Session ID</div><div class='env-value'>ba9000ae</div></div>
+<div class='env-item'><div class='env-label'>Host</div><div class='env-value'>TPC</div></div>
+<div class='env-item'><div class='env-label'>Operating System</div><div class='env-value'>Linux 7.2.15+kali-amd64 (#1 SMP PREEMPT_DYNAMIC Kali 7.2.15-1kali1 (2026-11-03))</div></div>
+<div class='env-item'><div class='env-label'>Python</div><div class='env-value'>3.14.10 (main, Oct 26 2026, 15:12:11) [GCC 16.2.0]</div></div>
+<div class='env-item'><div class='env-label'>Report Generated</div><div class='env-value'>2026-12-19 00:27:05</div></div>
+<div class='env-item'><div class='env-label'>Log File</div><div class='env-value'>/home/tpc/_GitHub/HW_PDNode/tests/IntegrationTests/03_SNMP/report_tc_snmp/tc_snmp_results.log</div></div>
 </div></div>
 </div>
 <details class='desc-card'>
@@ -338,15 +338,15 @@ Run:
 <span class='step-title'>PRE-STEP 1 Preconditions: PDNode on web API and SNMP</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:15</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
-<span>3 substeps</span>
+<span>Started: 2026-12-19 00:26:15</span>
+<span>Finished: 2026-12-19 00:26:19</span>
+<span>8 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>PDNode identity (sys.vendor/name/serial/fw_version)</td></tr><tr><th>Got</th><td>DMT-Hardware,PDNode-Mini,SN968768,1.0.2 (HW 1.0.0)</td></tr><tr><th>Expected</th><td>contains &#x27;PDNode-Mini&#x27;</td></tr></table></div>
 <div class='substeps'>
@@ -354,89 +354,244 @@ Run:
 <details class='step-card'>
 <summary>
 <div class='step-header'><div class='step-name'>
-<span class='step-title'>PRE-STEP 1.1 Connect PDNode web API and SNMP</span>
+<span class='step-title'>PRE-STEP 1.1 Connect PSU</span>
+<span class='step-got-expected'>Got: multicomp pro,MP711130,25240899,FV:V5.3.0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:26:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:26:15</span>
+<span>Finished: 2026-12-19 00:26:15</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>Serial connect -&gt; /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td></tr><tr><th>Got</th><td>multicomp pro,MP711130,25240899,FV:V5.3.0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> [PRE-STEP 1.1] Connect PSU<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [META] Command: Serial connect -&gt; /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [PSU] CONNECT<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   Port:     /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   Baud:     115200<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   Timeout:  2.0 s<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   TX -&gt; *IDN?<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   RX &lt;- multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   IDN: multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   TX -&gt; *IDN?<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   RX &lt;- multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [META] Got: multicomp pro,MP711130,25240899,FV:V5.3.0<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.1 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.2 PSU at the nominal supply voltage</span>
+<span class='step-got-expected'>Got: 18.0 V</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:26:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:26:15</span>
+<span>Finished: 2026-12-19 00:26:15</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>VOLTage = 18.0 V</td></tr><tr><th>Got</th><td>18.0 V</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> [PRE-STEP 1.2] PSU at the nominal supply voltage<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [META] Command: VOLTage = 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   TX -&gt; VOLTage 18.000<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [META] Got: 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.2 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.3 PSU current limit</span>
+<span class='step-got-expected'>Got: 1.0 A</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:26:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:26:15</span>
+<span>Finished: 2026-12-19 00:26:15</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>CURRent = 1.0 A</td></tr><tr><th>Got</th><td>1.0 A</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> [PRE-STEP 1.3] PSU current limit<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [META] Command: CURRent = 1.0 A<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   TX -&gt; CURRent 1.000<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.0 A<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.4 PSU output on</span>
+<span class='step-got-expected'>Got: Output = ON</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:26:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:26:15</span>
+<span>Finished: 2026-12-19 00:26:15</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>OUTPut ON</td></tr><tr><th>Got</th><td>Output = ON</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> [PRE-STEP 1.4] PSU output on<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [META] Command: OUTPut ON<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span>   TX -&gt; OUTPut ON<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [META] Got: Output = ON<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.5 PDNode ready after power-on</span>
+<span class='step-got-expected'>Got: 3 s</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:26:15</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:26:15</span>
+<span>Finished: 2026-12-19 00:26:19</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>poll sys.uptime (&lt;= 60 s)</td></tr><tr><th>Got</th><td>3 s</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> [PRE-STEP 1.5] PDNode ready after power-on<br>
+<span class='log-ts'>[2026-12-19 00:26:15]</span> <span class='log-info'>[INFO]</span> [META] Command: poll sys.uptime (&lt;= 60 s)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   Resource:  10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 3 s<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>PRE-STEP 1.6 Connect PDNode web API and SNMP</span>
 <span class='step-got-expected'>Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>PDNode connect 192.168.0.24 (default)</td></tr><tr><th>Got</th><td>DMT-Hardware,PDNode-Mini,SN968768,1.0.2</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode connect 10.10.10.24 (default)</td></tr><tr><th>Got</th><td>DMT-Hardware,PDNode-Mini,SN968768,1.0.2</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [PRE-STEP 1.1] Connect PDNode web API and SNMP<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode connect 192.168.0.24 (default)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> <br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   Resource:  192.168.0.24<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [PRE-STEP 1.6] Connect PDNode web API and SNMP<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode connect 10.10.10.24 (default)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   Resource:  10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.6 completed successfully<br>
 </div>
 </div>
 </details>
 <details class='step-card'>
 <summary>
 <div class='step-header'><div class='step-name'>
-<span class='step-title'>PRE-STEP 1.2 SNMP agent on</span>
+<span class='step-title'>PRE-STEP 1.7 SNMP agent on</span>
 <span class='step-got-expected'>Got: written</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>write snmp.enable = 1 via web</td></tr><tr><th>Got</th><td>written</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [PRE-STEP 1.2] SNMP agent on<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: write snmp.enable = 1 via web<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.enable = 1<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [PRE-STEP 1.7] SNMP agent on<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: write snmp.enable = 1 via web<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.enable = 1<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.7 completed successfully<br>
 </div>
 </div>
 </details>
 <details class='step-card'>
 <summary>
 <div class='step-header'><div class='step-name'>
-<span class='step-title'>PRE-STEP 1.3 Identify over SNMP</span>
+<span class='step-title'>PRE-STEP 1.8 Identify over SNMP</span>
 <span class='step-got-expected'>Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2 (HW 1.0.0) &nbsp;&bull;&nbsp; Expected: contains &#x27;PDNode-Mini&#x27;</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>PDNode identity (sys.vendor/name/serial/fw_version)</td></tr><tr><th>Expected</th><td>contains &#x27;PDNode-Mini&#x27;</td></tr><tr><th>Got</th><td>DMT-Hardware,PDNode-Mini,SN968768,1.0.2 (HW 1.0.0)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [PRE-STEP 1.3] Identify over SNMP<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode identity (sys.vendor/name/serial/fw_version)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;PDNode-Mini&#x27;<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   [PDU snmp] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2 (HW 1.0.0)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [PRE-STEP 1.8] Identify over SNMP<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode identity (sys.vendor/name/serial/fw_version)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;PDNode-Mini&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   [PDU snmp] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware,PDNode-Mini,SN968768,1.0.2 (HW 1.0.0)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> PRE-STEP 1.8 completed successfully<br>
 </div>
 </div>
 </details>
@@ -449,14 +604,14 @@ Run:
 <span class='step-title'>STEP 1 IT-S01: system group in v1 and v2c</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 <span>10 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr><tr><th>Got</th><td>pdnode-mini (OCTET STRING)</td></tr></table></div>
@@ -468,17 +623,17 @@ Run:
 <span class='step-title'>STEP 1.1 Iteration 1/2 (v=1)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.1] Iteration 1/2 (v=1)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.1] Iteration 1/2 (v=1)<br>
 </div>
 </div>
 </details>
@@ -489,22 +644,22 @@ Run:
 <span class='step-got-expected'>Got: DMT-Hardware PDNode-Mini, firmware 1.0.2 (OCTET STRING) &nbsp;&bull;&nbsp; Expected: contains &#x27;PDNode-Mini&#x27;</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysDescr</td></tr><tr><th>Expected</th><td>contains &#x27;PDNode-Mini&#x27;</td></tr><tr><th>Got</th><td>DMT-Hardware PDNode-Mini, firmware 1.0.2 (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.1.1] IT-S01: v1 sysDescr names the product<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysDescr<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;PDNode-Mini&#x27;<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware PDNode-Mini, firmware 1.0.2 (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> STEP 1.1.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.1.1] IT-S01: v1 sysDescr names the product<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysDescr<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;PDNode-Mini&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware PDNode-Mini, firmware 1.0.2 (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 1.1.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -515,22 +670,22 @@ Run:
 <span class='step-got-expected'>Got: 1.3.6.1.4.1.68013.1 (OBJECT IDENTIFIER) &nbsp;&bull;&nbsp; Expected: 1.3.6.1.4.1.68013.1</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysObjectID</td></tr><tr><th>Expected</th><td>1.3.6.1.4.1.68013.1</td></tr><tr><th>Got</th><td>1.3.6.1.4.1.68013.1 (OBJECT IDENTIFIER)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.1.2] IT-S01: v1 sysObjectID is the enterprise root<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysObjectID<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.3.6.1.4.1.68013.1<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.4.1.68013.1 (OBJECT IDENTIFIER)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> STEP 1.1.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.1.2] IT-S01: v1 sysObjectID is the enterprise root<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysObjectID<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.3.6.1.4.1.68013.1<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.4.1.68013.1 (OBJECT IDENTIFIER)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 1.1.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -538,24 +693,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 1.1.3 IT-S01: v1 sysUpTime in hundredths of a second</span>
-<span class='step-got-expected'>Got: 1500 (TimeTicks)</span>
+<span class='step-got-expected'>Got: 300 (TimeTicks)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysUpTime</td></tr><tr><th>Got</th><td>1500 (TimeTicks)</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysUpTime</td></tr><tr><th>Got</th><td>300 (TimeTicks)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.1.3] IT-S01: v1 sysUpTime in hundredths of a second<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysUpTime<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: 1500 (TimeTicks)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> STEP 1.1.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.1.3] IT-S01: v1 sysUpTime in hundredths of a second<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysUpTime<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 300 (TimeTicks)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 1.1.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -566,22 +721,22 @@ Run:
 <span class='step-got-expected'>Got: pdnode-mini (OCTET STRING) &nbsp;&bull;&nbsp; Expected: pdnode-mini</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr><tr><th>Got</th><td>pdnode-mini (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.1.4] IT-S01: v1 sysName is the host name<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> STEP 1.1.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.1.4] IT-S01: v1 sysName is the host name<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 1.1.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -591,17 +746,17 @@ Run:
 <span class='step-title'>STEP 1.2 Iteration 2/2 (v=2c)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.2] Iteration 2/2 (v=2c)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.2] Iteration 2/2 (v=2c)<br>
 </div>
 </div>
 </details>
@@ -612,22 +767,22 @@ Run:
 <span class='step-got-expected'>Got: DMT-Hardware PDNode-Mini, firmware 1.0.2 (OCTET STRING) &nbsp;&bull;&nbsp; Expected: contains &#x27;PDNode-Mini&#x27;</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysDescr</td></tr><tr><th>Expected</th><td>contains &#x27;PDNode-Mini&#x27;</td></tr><tr><th>Got</th><td>DMT-Hardware PDNode-Mini, firmware 1.0.2 (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.2.1] IT-S01: v2c sysDescr names the product<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysDescr<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;PDNode-Mini&#x27;<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware PDNode-Mini, firmware 1.0.2 (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> STEP 1.2.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.2.1] IT-S01: v2c sysDescr names the product<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysDescr<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: contains &#x27;PDNode-Mini&#x27;<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: DMT-Hardware PDNode-Mini, firmware 1.0.2 (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 1.2.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -638,22 +793,22 @@ Run:
 <span class='step-got-expected'>Got: 1.3.6.1.4.1.68013.1 (OBJECT IDENTIFIER) &nbsp;&bull;&nbsp; Expected: 1.3.6.1.4.1.68013.1</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysObjectID</td></tr><tr><th>Expected</th><td>1.3.6.1.4.1.68013.1</td></tr><tr><th>Got</th><td>1.3.6.1.4.1.68013.1 (OBJECT IDENTIFIER)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.2.2] IT-S01: v2c sysObjectID is the enterprise root<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysObjectID<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.3.6.1.4.1.68013.1<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.4.1.68013.1 (OBJECT IDENTIFIER)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> STEP 1.2.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.2.2] IT-S01: v2c sysObjectID is the enterprise root<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysObjectID<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1.3.6.1.4.1.68013.1<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.4.1.68013.1 (OBJECT IDENTIFIER)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 1.2.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -661,24 +816,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 1.2.3 IT-S01: v2c sysUpTime in hundredths of a second</span>
-<span class='step-got-expected'>Got: 1500 (TimeTicks)</span>
+<span class='step-got-expected'>Got: 300 (TimeTicks)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysUpTime</td></tr><tr><th>Got</th><td>1500 (TimeTicks)</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysUpTime</td></tr><tr><th>Got</th><td>300 (TimeTicks)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.2.3] IT-S01: v2c sysUpTime in hundredths of a second<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysUpTime<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: 1500 (TimeTicks)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> STEP 1.2.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.2.3] IT-S01: v2c sysUpTime in hundredths of a second<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysUpTime<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 300 (TimeTicks)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 1.2.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -689,22 +844,22 @@ Run:
 <span class='step-got-expected'>Got: pdnode-mini (OCTET STRING) &nbsp;&bull;&nbsp; Expected: pdnode-mini</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr><tr><th>Got</th><td>pdnode-mini (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 1.2.4] IT-S01: v2c sysName is the host name<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> STEP 1.2.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 1.2.4] IT-S01: v2c sysName is the host name<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 1.2.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -715,30 +870,30 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 2 IT-S01: sys.uptime same over SNMP and web</span>
-<span class='step-got-expected'>Got: web=15, snmp=15</span>
+<span class='step-got-expected'>Got: web=3, snmp=3</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>read sys.uptime via web, snmp</td></tr><tr><th>Got</th><td>web=15, snmp=15</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>read sys.uptime via web, snmp</td></tr><tr><th>Got</th><td>web=3, snmp=3</td></tr></table></div>
 <details class='step-card'>
 <summary><div class='step-header'><div class='step-name'>Step Log</div>
 <div class='step-right'><span class='badge detail'>DETAIL</span></div></div></summary>
 <div class='step-content'>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 2] IT-S01: sys.uptime same over SNMP and web<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.uptime via web, snmp<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.uptime -&gt; 15 s<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span>   [PDU snmp] read sys.uptime -&gt; 15 s<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Got: web=15, snmp=15<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-pass'>[PASS]</span> STEP 2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 2] IT-S01: sys.uptime same over SNMP and web<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.uptime via web, snmp<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.uptime -&gt; 3 s<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span>   [PDU snmp] read sys.uptime -&gt; 3 s<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: web=3, snmp=3<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -750,14 +905,14 @@ Run:
 <span class='step-title'>STEP 3 IT-S02: walk of the product tree, types, hidden objects</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 <span>4 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP WALK 1.3.6.1.4.1.68013.1</td></tr><tr><th>Expected</th><td>&gt;= 300</td></tr><tr><th>Got</th><td>536 objects</td></tr></table></div>
@@ -769,17 +924,17 @@ Run:
 <span class='step-title'>STEP 3.1 Iteration 1/2 (v=1)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:07</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 3.1] Iteration 1/2 (v=1)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 3.1] Iteration 1/2 (v=1)<br>
 </div>
 </div>
 </details>
@@ -790,22 +945,22 @@ Run:
 <span class='step-got-expected'>Got: 536 objects &nbsp;&bull;&nbsp; Expected: &gt;= 300</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:07</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:07</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP WALK 1.3.6.1.4.1.68013.1</td></tr><tr><th>Expected</th><td>&gt;= 300</td></tr><tr><th>Got</th><td>536 objects</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> [STEP 3.1.1] IT-S02: v1 walk of the product tree, types checked<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP WALK 1.3.6.1.4.1.68013.1<br>
-<span class='log-ts'>[2026-12-18 00:43:07]</span> <span class='log-info'>[INFO]</span> [META] Expected: &gt;= 300<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 536 objects<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 3.1.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 3.1.1] IT-S02: v1 walk of the product tree, types checked<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP WALK 1.3.6.1.4.1.68013.1<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: &gt;= 300<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Got: 536 objects<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-pass'>[PASS]</span> STEP 3.1.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -815,17 +970,17 @@ Run:
 <span class='step-title'>STEP 3.2 Iteration 2/2 (v=2c)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:19</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 3.2] Iteration 2/2 (v=2c)<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 3.2] Iteration 2/2 (v=2c)<br>
 </div>
 </div>
 </details>
@@ -836,22 +991,22 @@ Run:
 <span class='step-got-expected'>Got: 536 objects &nbsp;&bull;&nbsp; Expected: &gt;= 300</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:19</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:19</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP WALK 1.3.6.1.4.1.68013.1</td></tr><tr><th>Expected</th><td>&gt;= 300</td></tr><tr><th>Got</th><td>536 objects</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 3.2.1] IT-S02: v2c walk of the product tree, types checked<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP WALK 1.3.6.1.4.1.68013.1<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: &gt;= 300<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 536 objects<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 3.2.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> [STEP 3.2.1] IT-S02: v2c walk of the product tree, types checked<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP WALK 1.3.6.1.4.1.68013.1<br>
+<span class='log-ts'>[2026-12-19 00:26:19]</span> <span class='log-info'>[INFO]</span> [META] Expected: &gt;= 300<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: 536 objects<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 3.2.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -864,14 +1019,14 @@ Run:
 <span class='step-title'>STEP 4 IT-S02: secrets, actions and excluded objects hidden</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 <span>4 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET .1.23.1</td></tr><tr><th>Expected</th><td>noSuchObject</td></tr><tr><th>Got</th><td>noSuchObject</td></tr></table></div>
@@ -884,22 +1039,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchObject &nbsp;&bull;&nbsp; Expected: noSuchObject</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET .8.1.0</td></tr><tr><th>Expected</th><td>noSuchObject</td></tr><tr><th>Got</th><td>noSuchObject</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 4.1] IT-S02: secret snmp.community_ro is hidden<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .8.1.0<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 4.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 4.1] IT-S02: secret snmp.community_ro is hidden<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .8.1.0<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 4.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -910,22 +1065,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchObject &nbsp;&bull;&nbsp; Expected: noSuchObject</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET .1.11.0</td></tr><tr><th>Expected</th><td>noSuchObject</td></tr><tr><th>Got</th><td>noSuchObject</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 4.2] IT-S02: action sys.save is hidden<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .1.11.0<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 4.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 4.2] IT-S02: action sys.save is hidden<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .1.11.0<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 4.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -936,22 +1091,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchObject &nbsp;&bull;&nbsp; Expected: noSuchObject</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET .10.4.1</td></tr><tr><th>Expected</th><td>noSuchObject</td></tr><tr><th>Got</th><td>noSuchObject</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 4.3] IT-S02: excluded cal.gain.1 is not in the MIB<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .10.4.1<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 4.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 4.3] IT-S02: excluded cal.gain.1 is not in the MIB<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .10.4.1<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 4.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -962,22 +1117,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchObject &nbsp;&bull;&nbsp; Expected: noSuchObject</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET .1.23.1</td></tr><tr><th>Expected</th><td>noSuchObject</td></tr><tr><th>Got</th><td>noSuchObject</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 4.4] IT-S02: excluded sys.task_name.1 is not in the MIB<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .1.23.1<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 4.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 4.4] IT-S02: excluded sys.task_name.1 is not in the MIB<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .1.23.1<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 4.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -990,14 +1145,14 @@ Run:
 <span class='step-title'>STEP 5 IT-S03: GetNext before, inside and after the tree</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 <span>5 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GETNEXT 1.3.6.1.4.1.68014</td></tr><tr><th>Got</th><td>noSuchName</td></tr><tr><th>Expected</th><td>noSuchName</td></tr></table></div>
@@ -1010,21 +1165,21 @@ Run:
 <span class='step-got-expected'>Got: 1.3.6.1.4.1.68013.1.1.1.0 = PDNode-Mini (OCTET STRING)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GETNEXT 1.3.6.1.4.1.68013</td></tr><tr><th>Got</th><td>1.3.6.1.4.1.68013.1.1.1.0 = PDNode-Mini (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 5.1] IT-S03: GetNext before the tree returns sys.name<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT 1.3.6.1.4.1.68013<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.4.1.68013.1.1.1.0 = PDNode-Mini (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 5.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 5.1] IT-S03: GetNext before the tree returns sys.name<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT 1.3.6.1.4.1.68013<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.4.1.68013.1.1.1.0 = PDNode-Mini (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 5.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1032,24 +1187,24 @@ Run:
 <summary>
 <div class='step-header'><div class='step-name'>
 <span class='step-title'>STEP 5.2 IT-S03: GetNext inside the tree returns in.current</span>
-<span class='step-got-expected'>Got: 1.3.6.1.4.1.68013.1.2.2.0 = 19 (INTEGER)</span>
+<span class='step-got-expected'>Got: 1.3.6.1.4.1.68013.1.2.2.0 = 2 (INTEGER)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>SNMP GETNEXT in.voltage</td></tr><tr><th>Got</th><td>1.3.6.1.4.1.68013.1.2.2.0 = 19 (INTEGER)</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>SNMP GETNEXT in.voltage</td></tr><tr><th>Got</th><td>1.3.6.1.4.1.68013.1.2.2.0 = 2 (INTEGER)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 5.2] IT-S03: GetNext inside the tree returns in.current<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT in.voltage<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.4.1.68013.1.2.2.0 = 19 (INTEGER)<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 5.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 5.2] IT-S03: GetNext inside the tree returns in.current<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT in.voltage<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.4.1.68013.1.2.2.0 = 2 (INTEGER)<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 5.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1060,21 +1215,21 @@ Run:
 <span class='step-got-expected'>Got: 1.3.6.1.2.1.1.5.0 = pdnode-mini (OCTET STRING)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GETNEXT sysUpTime</td></tr><tr><th>Got</th><td>1.3.6.1.2.1.1.5.0 = pdnode-mini (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 5.3] IT-S03: GetNext from sysUpTime returns sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT sysUpTime<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.2.1.1.5.0 = pdnode-mini (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 5.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 5.3] IT-S03: GetNext from sysUpTime returns sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT sysUpTime<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: 1.3.6.1.2.1.1.5.0 = pdnode-mini (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 5.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1085,22 +1240,22 @@ Run:
 <span class='step-got-expected'>Got: endOfMibView &nbsp;&bull;&nbsp; Expected: endOfMibView</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GETNEXT 1.3.6.1.4.1.68014</td></tr><tr><th>Expected</th><td>endOfMibView</td></tr><tr><th>Got</th><td>endOfMibView</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 5.4] IT-S03: v2c GetNext after the tree returns endOfMibView<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT 1.3.6.1.4.1.68014<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: endOfMibView<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: endOfMibView<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 5.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 5.4] IT-S03: v2c GetNext after the tree returns endOfMibView<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT 1.3.6.1.4.1.68014<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Expected: endOfMibView<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: endOfMibView<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 5.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1111,22 +1266,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchName &nbsp;&bull;&nbsp; Expected: noSuchName</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GETNEXT 1.3.6.1.4.1.68014</td></tr><tr><th>Expected</th><td>noSuchName</td></tr><tr><th>Got</th><td>noSuchName</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 5.5] IT-S03: v1 GetNext after the tree returns noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT 1.3.6.1.4.1.68014<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 5.5 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 5.5] IT-S03: v1 GetNext after the tree returns noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETNEXT 1.3.6.1.4.1.68014<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 5.5 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1139,14 +1294,14 @@ Run:
 <span class='step-title'>STEP 6 IT-S04: GetBulk against walks, message limit, v1 bulk dropped</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 <span>3 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GETBULK v1 [&#x27;.2&#x27;] n=0 r=8</td></tr><tr><th>Got</th><td>timeout</td></tr><tr><th>Expected</th><td>timeout</td></tr></table></div>
@@ -1159,21 +1314,21 @@ Run:
 <span class='step-got-expected'>Got: 9 bindings</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GETBULK v2c [&#x27;sysUpTime&#x27;, &#x27;.3.2&#x27;, &#x27;.4.2&#x27;] n=1 r=4</td></tr><tr><th>Got</th><td>9 bindings</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 6.1] IT-S04: one non-repeater and two columns against walks<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETBULK v2c [&#x27;sysUpTime&#x27;, &#x27;.3.2&#x27;, &#x27;.4.2&#x27;] n=1 r=4<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 9 bindings<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 6.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 6.1] IT-S04: one non-repeater and two columns against walks<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETBULK v2c [&#x27;sysUpTime&#x27;, &#x27;.3.2&#x27;, &#x27;.4.2&#x27;] n=1 r=4<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: 9 bindings<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 6.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1184,21 +1339,21 @@ Run:
 <span class='step-got-expected'>Got: 19 bindings</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:08</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:20</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GETBULK v2c [&#x27;.1&#x27;] n=0 r=60</td></tr><tr><th>Got</th><td>19 bindings</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 6.2] IT-S04: large request cut short within 484 bytes, equal to the walk<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETBULK v2c [&#x27;.1&#x27;] n=0 r=60<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Got: 19 bindings<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-pass'>[PASS]</span> STEP 6.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 6.2] IT-S04: large request cut short within 484 bytes, equal to the walk<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETBULK v2c [&#x27;.1&#x27;] n=0 r=60<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Got: 19 bindings<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-pass'>[PASS]</span> STEP 6.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1209,22 +1364,22 @@ Run:
 <span class='step-got-expected'>Got: timeout &nbsp;&bull;&nbsp; Expected: timeout</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:08</span>
+<span class='step-time'>00:26:20</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:08</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:20</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GETBULK v1 [&#x27;.2&#x27;] n=0 r=8</td></tr><tr><th>Expected</th><td>timeout</td></tr><tr><th>Got</th><td>timeout</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> [STEP 6.3] IT-S04: v1 GetBulk dropped without an answer<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETBULK v1 [&#x27;.2&#x27;] n=0 r=8<br>
-<span class='log-ts'>[2026-12-18 00:43:08]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 6.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> [STEP 6.3] IT-S04: v1 GetBulk dropped without an answer<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GETBULK v1 [&#x27;.2&#x27;] n=0 r=8<br>
+<span class='log-ts'>[2026-12-19 00:26:20]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 6.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1237,14 +1392,14 @@ Run:
 <span class='step-title'>STEP 7 IT-S05: Set with several bindings, failing binding</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 <span>8 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>write sys.label=, pd.name.1=</td></tr><tr><th>Got</th><td>2 written</td></tr><tr><th>Expected</th><td>IT-S05-PD1</td></tr></table></div>
@@ -1257,21 +1412,21 @@ Run:
 <span class='step-got-expected'>Got: noError</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET 2 bindings</td></tr><tr><th>Got</th><td>noError</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 7.1] IT-S05: two bindings applied<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET 2 bindings<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: noError<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 7.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 7.1] IT-S05: two bindings applied<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET 2 bindings<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: noError<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 7.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1282,23 +1437,23 @@ Run:
 <span class='step-got-expected'>Got: IT-S05 one &nbsp;&bull;&nbsp; Expected: IT-S05 one</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>read sys.label via web</td></tr><tr><th>Expected</th><td>IT-S05 one</td></tr><tr><th>Got</th><td>IT-S05 one</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 7.2] IT-S05: first binding over web<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.label via web<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S05 one<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.label -&gt; IT-S05 one<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S05 one<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 7.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 7.2] IT-S05: first binding over web<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.label via web<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S05 one<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.label -&gt; IT-S05 one<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S05 one<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 7.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1309,23 +1464,23 @@ Run:
 <span class='step-got-expected'>Got: IT-S05-PD1 &nbsp;&bull;&nbsp; Expected: IT-S05-PD1</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>read pd.name.1 via web</td></tr><tr><th>Expected</th><td>IT-S05-PD1</td></tr><tr><th>Got</th><td>IT-S05-PD1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 7.3] IT-S05: second binding over web<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: read pd.name.1 via web<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S05-PD1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.name.1 -&gt; IT-S05-PD1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S05-PD1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 7.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 7.3] IT-S05: second binding over web<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: read pd.name.1 via web<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S05-PD1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.name.1 -&gt; IT-S05-PD1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S05-PD1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 7.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1336,22 +1491,22 @@ Run:
 <span class='step-got-expected'>Got: wrongValue index 2 &nbsp;&bull;&nbsp; Expected: wrongValue</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET 3 bindings</td></tr><tr><th>Expected</th><td>wrongValue</td></tr><tr><th>Got</th><td>wrongValue index 2</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 7.4] IT-S05: second of three bindings fails with index 2<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET 3 bindings<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: wrongValue<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: wrongValue index 2<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 7.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 7.4] IT-S05: second of three bindings fails with index 2<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET 3 bindings<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: wrongValue<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: wrongValue index 2<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 7.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1362,23 +1517,23 @@ Run:
 <span class='step-got-expected'>Got: IT-S05 two &nbsp;&bull;&nbsp; Expected: IT-S05 two</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>read sys.label via web</td></tr><tr><th>Expected</th><td>IT-S05 two</td></tr><tr><th>Got</th><td>IT-S05 two</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 7.5] IT-S05: earlier binding kept<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.label via web<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S05 two<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.label -&gt; IT-S05 two<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S05 two<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 7.5 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 7.5] IT-S05: earlier binding kept<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.label via web<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S05 two<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.label -&gt; IT-S05 two<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S05 two<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 7.5 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1389,23 +1544,23 @@ Run:
 <span class='step-got-expected'>Got: 20 &nbsp;&bull;&nbsp; Expected: 20</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>read can.node_id via web</td></tr><tr><th>Expected</th><td>20</td></tr><tr><th>Got</th><td>20</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 7.6] IT-S05: failing binding unchanged<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: read can.node_id via web<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: 20<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read can.node_id -&gt; 20<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: 20<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 7.6 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 7.6] IT-S05: failing binding unchanged<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: read can.node_id via web<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: 20<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span>   [PDU web] read can.node_id -&gt; 20<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: 20<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 7.6 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1416,23 +1571,23 @@ Run:
 <span class='step-got-expected'>Got: IT-S05-PD1 &nbsp;&bull;&nbsp; Expected: IT-S05-PD1</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>read pd.name.1 via web</td></tr><tr><th>Expected</th><td>IT-S05-PD1</td></tr><tr><th>Got</th><td>IT-S05-PD1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 7.7] IT-S05: later binding skipped<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: read pd.name.1 via web<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S05-PD1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.name.1 -&gt; IT-S05-PD1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S05-PD1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 7.7 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 7.7] IT-S05: later binding skipped<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: read pd.name.1 via web<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S05-PD1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span>   [PDU web] read pd.name.1 -&gt; IT-S05-PD1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S05-PD1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 7.7 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1443,22 +1598,22 @@ Run:
 <span class='step-got-expected'>Got: 2 written</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>write sys.label=, pd.name.1=</td></tr><tr><th>Got</th><td>2 written</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 7.8] IT-S05: restore label and name<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: write sys.label=, pd.name.1=<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.label=, pd.name.1=<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: 2 written<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 7.8 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 7.8] IT-S05: restore label and name<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: write sys.label=, pd.name.1=<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.label=, pd.name.1=<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: 2 written<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 7.8 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1471,14 +1626,14 @@ Run:
 <span class='step-title'>STEP 8 IT-S06: read and write errors in v2c and v1</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 <span>10 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET can.node_id = 200</td></tr><tr><th>Expected</th><td>badValue</td></tr><tr><th>Got</th><td>badValue index 1</td></tr></table></div>
@@ -1491,22 +1646,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchObject &nbsp;&bull;&nbsp; Expected: noSuchObject</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET .99.1.0</td></tr><tr><th>Expected</th><td>noSuchObject</td></tr><tr><th>Got</th><td>noSuchObject</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.1] IT-S06: v2c unknown object noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .99.1.0<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.1] IT-S06: v2c unknown object noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .99.1.0<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchObject<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1517,22 +1672,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchInstance &nbsp;&bull;&nbsp; Expected: noSuchInstance</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET .3.2.9</td></tr><tr><th>Expected</th><td>noSuchInstance</td></tr><tr><th>Got</th><td>noSuchInstance</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.2] IT-S06: v2c bad instance noSuchInstance<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .3.2.9<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchInstance<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchInstance<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.2] IT-S06: v2c bad instance noSuchInstance<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .3.2.9<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchInstance<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchInstance<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1543,22 +1698,22 @@ Run:
 <span class='step-got-expected'>Got: notWritable index 1 &nbsp;&bull;&nbsp; Expected: notWritable</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET sys.uptime = 5</td></tr><tr><th>Expected</th><td>notWritable</td></tr><tr><th>Got</th><td>notWritable index 1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.3] IT-S06: v2c read-only write notWritable<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.uptime = 5<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: notWritable<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: notWritable index 1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.3] IT-S06: v2c read-only write notWritable<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.uptime = 5<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: notWritable<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: notWritable index 1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1569,22 +1724,22 @@ Run:
 <span class='step-got-expected'>Got: wrongType index 1 &nbsp;&bull;&nbsp; Expected: wrongType</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET pd.enable.1 = on</td></tr><tr><th>Expected</th><td>wrongType</td></tr><tr><th>Got</th><td>wrongType index 1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.4] IT-S06: v2c wrong type wrongType<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET pd.enable.1 = on<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: wrongType<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: wrongType index 1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.4] IT-S06: v2c wrong type wrongType<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET pd.enable.1 = on<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: wrongType<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: wrongType index 1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1595,22 +1750,22 @@ Run:
 <span class='step-got-expected'>Got: wrongValue index 1 &nbsp;&bull;&nbsp; Expected: wrongValue</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET can.node_id = 200</td></tr><tr><th>Expected</th><td>wrongValue</td></tr><tr><th>Got</th><td>wrongValue index 1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.5] IT-S06: v2c invalid value wrongValue<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET can.node_id = 200<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: wrongValue<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: wrongValue index 1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.5 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.5] IT-S06: v2c invalid value wrongValue<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET can.node_id = 200<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: wrongValue<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: wrongValue index 1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.5 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1621,22 +1776,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchName &nbsp;&bull;&nbsp; Expected: noSuchName</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET .99.1.0</td></tr><tr><th>Expected</th><td>noSuchName</td></tr><tr><th>Got</th><td>noSuchName</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.6] IT-S06: v1 unknown object noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .99.1.0<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.6 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.6] IT-S06: v1 unknown object noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .99.1.0<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.6 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1647,22 +1802,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchName &nbsp;&bull;&nbsp; Expected: noSuchName</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET .3.2.9</td></tr><tr><th>Expected</th><td>noSuchName</td></tr><tr><th>Got</th><td>noSuchName</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.7] IT-S06: v1 bad instance noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .3.2.9<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.7 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.7] IT-S06: v1 bad instance noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET .3.2.9<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.7 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1673,22 +1828,22 @@ Run:
 <span class='step-got-expected'>Got: noSuchName index 1 &nbsp;&bull;&nbsp; Expected: noSuchName</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET sys.uptime = 5</td></tr><tr><th>Expected</th><td>noSuchName</td></tr><tr><th>Got</th><td>noSuchName index 1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.8] IT-S06: v1 read-only write noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.uptime = 5<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchName<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchName index 1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.8 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.8] IT-S06: v1 read-only write noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.uptime = 5<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: noSuchName<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: noSuchName index 1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.8 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1699,22 +1854,22 @@ Run:
 <span class='step-got-expected'>Got: badValue index 1 &nbsp;&bull;&nbsp; Expected: badValue</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET pd.enable.1 = on</td></tr><tr><th>Expected</th><td>badValue</td></tr><tr><th>Got</th><td>badValue index 1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.9] IT-S06: v1 wrong type badValue<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET pd.enable.1 = on<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: badValue<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: badValue index 1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.9 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.9] IT-S06: v1 wrong type badValue<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET pd.enable.1 = on<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: badValue<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: badValue index 1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.9 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1725,22 +1880,22 @@ Run:
 <span class='step-got-expected'>Got: badValue index 1 &nbsp;&bull;&nbsp; Expected: badValue</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET can.node_id = 200</td></tr><tr><th>Expected</th><td>badValue</td></tr><tr><th>Got</th><td>badValue index 1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 8.10] IT-S06: v1 invalid value badValue<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET can.node_id = 200<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: badValue<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Got: badValue index 1<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-pass'>[PASS]</span> STEP 8.10 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 8.10] IT-S06: v1 invalid value badValue<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET can.node_id = 200<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: badValue<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Got: badValue index 1<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-pass'>[PASS]</span> STEP 8.10 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1753,14 +1908,14 @@ Run:
 <span class='step-title'>STEP 9 IT-S07: malformed packets dropped</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:22</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:34</span>
 <span>8 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP raw datagram</td></tr><tr><th>Expected</th><td>no answer</td></tr><tr><th>Got</th><td>no answer</td></tr></table></div>
@@ -1772,17 +1927,17 @@ Run:
 <span class='step-title'>STEP 9.1 Iteration 1/4 (v=30 82 FF FF 02 01 01)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:14</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:26</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 9.1] Iteration 1/4 (v=30 82 FF FF 02 01 01)<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 9.1] Iteration 1/4 (v=30 82 FF FF 02 01 01)<br>
 </div>
 </div>
 </details>
@@ -1793,22 +1948,22 @@ Run:
 <span class='step-got-expected'>Got: no answer &nbsp;&bull;&nbsp; Expected: no answer</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:14</span>
+<span class='step-time'>00:26:26</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:14</span>
-<span>Finished: 2026-12-18 00:43:16</span>
+<span>Started: 2026-12-19 00:26:26</span>
+<span>Finished: 2026-12-19 00:26:28</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP raw datagram</td></tr><tr><th>Expected</th><td>no answer</td></tr><tr><th>Got</th><td>no answer</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> [STEP 9.1.1] IT-S07: malformed packet 30 82 FF FF 02 01 01 dropped<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP raw datagram<br>
-<span class='log-ts'>[2026-12-18 00:43:14]</span> <span class='log-info'>[INFO]</span> [META] Expected: no answer<br>
-<span class='log-ts'>[2026-12-18 00:43:16]</span> <span class='log-info'>[INFO]</span> [META] Got: no answer<br>
-<span class='log-ts'>[2026-12-18 00:43:16]</span> <span class='log-pass'>[PASS]</span> STEP 9.1.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> [STEP 9.1.1] IT-S07: malformed packet 30 82 FF FF 02 01 01 dropped<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP raw datagram<br>
+<span class='log-ts'>[2026-12-19 00:26:26]</span> <span class='log-info'>[INFO]</span> [META] Expected: no answer<br>
+<span class='log-ts'>[2026-12-19 00:26:28]</span> <span class='log-info'>[INFO]</span> [META] Got: no answer<br>
+<span class='log-ts'>[2026-12-19 00:26:28]</span> <span class='log-pass'>[PASS]</span> STEP 9.1.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1818,17 +1973,17 @@ Run:
 <span class='step-title'>STEP 9.2 Iteration 2/4 (v=30 03 02 01)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:16</span>
+<span class='step-time'>00:26:28</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:16</span>
-<span>Finished: 2026-12-18 00:43:16</span>
+<span>Started: 2026-12-19 00:26:28</span>
+<span>Finished: 2026-12-19 00:26:28</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:16]</span> [STEP 9.2] Iteration 2/4 (v=30 03 02 01)<br>
+<span class='log-ts'>[2026-12-19 00:26:28]</span> [STEP 9.2] Iteration 2/4 (v=30 03 02 01)<br>
 </div>
 </div>
 </details>
@@ -1839,22 +1994,22 @@ Run:
 <span class='step-got-expected'>Got: no answer &nbsp;&bull;&nbsp; Expected: no answer</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:16</span>
+<span class='step-time'>00:26:28</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:16</span>
-<span>Finished: 2026-12-18 00:43:18</span>
+<span>Started: 2026-12-19 00:26:28</span>
+<span>Finished: 2026-12-19 00:26:30</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP raw datagram</td></tr><tr><th>Expected</th><td>no answer</td></tr><tr><th>Got</th><td>no answer</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:16]</span> [STEP 9.2.1] IT-S07: malformed packet 30 03 02 01 dropped<br>
-<span class='log-ts'>[2026-12-18 00:43:16]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP raw datagram<br>
-<span class='log-ts'>[2026-12-18 00:43:16]</span> <span class='log-info'>[INFO]</span> [META] Expected: no answer<br>
-<span class='log-ts'>[2026-12-18 00:43:18]</span> <span class='log-info'>[INFO]</span> [META] Got: no answer<br>
-<span class='log-ts'>[2026-12-18 00:43:18]</span> <span class='log-pass'>[PASS]</span> STEP 9.2.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:28]</span> [STEP 9.2.1] IT-S07: malformed packet 30 03 02 01 dropped<br>
+<span class='log-ts'>[2026-12-19 00:26:28]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP raw datagram<br>
+<span class='log-ts'>[2026-12-19 00:26:28]</span> <span class='log-info'>[INFO]</span> [META] Expected: no answer<br>
+<span class='log-ts'>[2026-12-19 00:26:30]</span> <span class='log-info'>[INFO]</span> [META] Got: no answer<br>
+<span class='log-ts'>[2026-12-19 00:26:30]</span> <span class='log-pass'>[PASS]</span> STEP 9.2.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1864,17 +2019,17 @@ Run:
 <span class='step-title'>STEP 9.3 Iteration 3/4 (v=A0 00)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:18</span>
+<span class='step-time'>00:26:30</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:18</span>
-<span>Finished: 2026-12-18 00:43:18</span>
+<span>Started: 2026-12-19 00:26:30</span>
+<span>Finished: 2026-12-19 00:26:30</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:18]</span> [STEP 9.3] Iteration 3/4 (v=A0 00)<br>
+<span class='log-ts'>[2026-12-19 00:26:30]</span> [STEP 9.3] Iteration 3/4 (v=A0 00)<br>
 </div>
 </div>
 </details>
@@ -1885,22 +2040,22 @@ Run:
 <span class='step-got-expected'>Got: no answer &nbsp;&bull;&nbsp; Expected: no answer</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:18</span>
+<span class='step-time'>00:26:30</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:18</span>
-<span>Finished: 2026-12-18 00:43:20</span>
+<span>Started: 2026-12-19 00:26:30</span>
+<span>Finished: 2026-12-19 00:26:32</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP raw datagram</td></tr><tr><th>Expected</th><td>no answer</td></tr><tr><th>Got</th><td>no answer</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:18]</span> [STEP 9.3.1] IT-S07: malformed packet A0 00 dropped<br>
-<span class='log-ts'>[2026-12-18 00:43:18]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP raw datagram<br>
-<span class='log-ts'>[2026-12-18 00:43:18]</span> <span class='log-info'>[INFO]</span> [META] Expected: no answer<br>
-<span class='log-ts'>[2026-12-18 00:43:20]</span> <span class='log-info'>[INFO]</span> [META] Got: no answer<br>
-<span class='log-ts'>[2026-12-18 00:43:20]</span> <span class='log-pass'>[PASS]</span> STEP 9.3.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:30]</span> [STEP 9.3.1] IT-S07: malformed packet A0 00 dropped<br>
+<span class='log-ts'>[2026-12-19 00:26:30]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP raw datagram<br>
+<span class='log-ts'>[2026-12-19 00:26:30]</span> <span class='log-info'>[INFO]</span> [META] Expected: no answer<br>
+<span class='log-ts'>[2026-12-19 00:26:32]</span> <span class='log-info'>[INFO]</span> [META] Got: no answer<br>
+<span class='log-ts'>[2026-12-19 00:26:32]</span> <span class='log-pass'>[PASS]</span> STEP 9.3.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1910,17 +2065,17 @@ Run:
 <span class='step-title'>STEP 9.4 Iteration 4/4 (v=30 0C 02 01 01 04 06 70 75 62 6C 69 63)</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:20</span>
+<span class='step-time'>00:26:32</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:20</span>
-<span>Finished: 2026-12-18 00:43:20</span>
+<span>Started: 2026-12-19 00:26:32</span>
+<span>Finished: 2026-12-19 00:26:32</span>
 </div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:20]</span> [STEP 9.4] Iteration 4/4 (v=30 0C 02 01 01 04 06 70 75 62 6C 69 63)<br>
+<span class='log-ts'>[2026-12-19 00:26:32]</span> [STEP 9.4] Iteration 4/4 (v=30 0C 02 01 01 04 06 70 75 62 6C 69 63)<br>
 </div>
 </div>
 </details>
@@ -1931,22 +2086,22 @@ Run:
 <span class='step-got-expected'>Got: no answer &nbsp;&bull;&nbsp; Expected: no answer</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:20</span>
+<span class='step-time'>00:26:32</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:20</span>
-<span>Finished: 2026-12-18 00:43:22</span>
+<span>Started: 2026-12-19 00:26:32</span>
+<span>Finished: 2026-12-19 00:26:34</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP raw datagram</td></tr><tr><th>Expected</th><td>no answer</td></tr><tr><th>Got</th><td>no answer</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:20]</span> [STEP 9.4.1] IT-S07: malformed packet 30 0C 02 01 01 04 06 70 75 62 6C 69 63 dropped<br>
-<span class='log-ts'>[2026-12-18 00:43:20]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP raw datagram<br>
-<span class='log-ts'>[2026-12-18 00:43:20]</span> <span class='log-info'>[INFO]</span> [META] Expected: no answer<br>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> <span class='log-info'>[INFO]</span> [META] Got: no answer<br>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> <span class='log-pass'>[PASS]</span> STEP 9.4.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:32]</span> [STEP 9.4.1] IT-S07: malformed packet 30 0C 02 01 01 04 06 70 75 62 6C 69 63 dropped<br>
+<span class='log-ts'>[2026-12-19 00:26:32]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP raw datagram<br>
+<span class='log-ts'>[2026-12-19 00:26:32]</span> <span class='log-info'>[INFO]</span> [META] Expected: no answer<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> <span class='log-info'>[INFO]</span> [META] Got: no answer<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> <span class='log-pass'>[PASS]</span> STEP 9.4.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -1959,14 +2114,14 @@ Run:
 <span class='step-title'>STEP 10 IT-S07: unknown community and read-community writes dropped</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:22</span>
+<span class='step-time'>00:26:34</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:22</span>
-<span>Finished: 2026-12-18 00:43:34</span>
+<span>Started: 2026-12-19 00:26:34</span>
+<span>Finished: 2026-12-19 00:26:46</span>
 <span>5 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr><tr><th>Got</th><td>pdnode-mini (OCTET STRING)</td></tr></table></div>
@@ -1979,23 +2134,23 @@ Run:
 <span class='step-got-expected'>Got: 1 &nbsp;&bull;&nbsp; Expected: 1</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:22</span>
+<span class='step-time'>00:26:34</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:22</span>
-<span>Finished: 2026-12-18 00:43:22</span>
+<span>Started: 2026-12-19 00:26:34</span>
+<span>Finished: 2026-12-19 00:26:34</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>read snmp.enable via web</td></tr><tr><th>Expected</th><td>1</td></tr><tr><th>Got</th><td>1</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> [STEP 10.1] IT-S07: agent still enabled after malformed packets<br>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> <span class='log-info'>[INFO]</span> [META] Command: read snmp.enable via web<br>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1<br>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> <span class='log-info'>[INFO]</span>   [PDU web] read snmp.enable -&gt; 1<br>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> <span class='log-info'>[INFO]</span> [META] Got: 1<br>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> <span class='log-pass'>[PASS]</span> STEP 10.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> [STEP 10.1] IT-S07: agent still enabled after malformed packets<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> <span class='log-info'>[INFO]</span> [META] Command: read snmp.enable via web<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: 1<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> <span class='log-info'>[INFO]</span>   [PDU web] read snmp.enable -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> <span class='log-info'>[INFO]</span> [META] Got: 1<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> <span class='log-pass'>[PASS]</span> STEP 10.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2006,22 +2161,22 @@ Run:
 <span class='step-got-expected'>Got: timeout &nbsp;&bull;&nbsp; Expected: timeout</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:22</span>
+<span class='step-time'>00:26:34</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:22</span>
-<span>Finished: 2026-12-18 00:43:28</span>
+<span>Started: 2026-12-19 00:26:34</span>
+<span>Finished: 2026-12-19 00:26:40</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>timeout</td></tr><tr><th>Got</th><td>timeout</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> [STEP 10.2] IT-S07: unknown community dropped<br>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:22]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:28]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:28]</span> <span class='log-pass'>[PASS]</span> STEP 10.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> [STEP 10.2] IT-S07: unknown community dropped<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
+<span class='log-ts'>[2026-12-19 00:26:40]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout<br>
+<span class='log-ts'>[2026-12-19 00:26:40]</span> <span class='log-pass'>[PASS]</span> STEP 10.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2032,22 +2187,22 @@ Run:
 <span class='step-got-expected'>Got: timeout index 0 &nbsp;&bull;&nbsp; Expected: timeout</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:28</span>
+<span class='step-time'>00:26:40</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:28</span>
-<span>Finished: 2026-12-18 00:43:34</span>
+<span>Started: 2026-12-19 00:26:40</span>
+<span>Finished: 2026-12-19 00:26:46</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET sys.label = IT-S07</td></tr><tr><th>Expected</th><td>timeout</td></tr><tr><th>Got</th><td>timeout index 0</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:28]</span> [STEP 10.3] IT-S07: write with the read community dropped<br>
-<span class='log-ts'>[2026-12-18 00:43:28]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.label = IT-S07<br>
-<span class='log-ts'>[2026-12-18 00:43:28]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout index 0<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-pass'>[PASS]</span> STEP 10.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:40]</span> [STEP 10.3] IT-S07: write with the read community dropped<br>
+<span class='log-ts'>[2026-12-19 00:26:40]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.label = IT-S07<br>
+<span class='log-ts'>[2026-12-19 00:26:40]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout index 0<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-pass'>[PASS]</span> STEP 10.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2058,22 +2213,22 @@ Run:
 <span class='step-got-expected'>Got: pdnode-mini (OCTET STRING) &nbsp;&bull;&nbsp; Expected: pdnode-mini</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:34</span>
+<span class='step-time'>00:26:46</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:34</span>
-<span>Finished: 2026-12-18 00:43:34</span>
+<span>Started: 2026-12-19 00:26:46</span>
+<span>Finished: 2026-12-19 00:26:46</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr><tr><th>Got</th><td>pdnode-mini (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> [STEP 10.4] IT-S07: write community can read<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-pass'>[PASS]</span> STEP 10.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> [STEP 10.4] IT-S07: write community can read<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-pass'>[PASS]</span> STEP 10.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2084,22 +2239,22 @@ Run:
 <span class='step-got-expected'>Got: pdnode-mini (OCTET STRING) &nbsp;&bull;&nbsp; Expected: pdnode-mini</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:34</span>
+<span class='step-time'>00:26:46</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:34</span>
-<span>Finished: 2026-12-18 00:43:34</span>
+<span>Started: 2026-12-19 00:26:46</span>
+<span>Finished: 2026-12-19 00:26:46</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr><tr><th>Got</th><td>pdnode-mini (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> [STEP 10.5] IT-S07: agent still answers after the dropped packets<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-pass'>[PASS]</span> STEP 10.5 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> [STEP 10.5] IT-S07: agent still answers after the dropped packets<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-pass'>[PASS]</span> STEP 10.5 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2112,14 +2267,14 @@ Run:
 <span class='step-title'>STEP 11 IT-S07: communities and agent switch</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:34</span>
+<span class='step-time'>00:26:46</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:34</span>
-<span>Finished: 2026-12-18 00:43:52</span>
+<span>Started: 2026-12-19 00:26:46</span>
+<span>Finished: 2026-12-19 00:27:04</span>
 <span>13 substeps</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>write sys.label =  via web</td></tr><tr><th>Got</th><td>written</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr></table></div>
@@ -2132,22 +2287,22 @@ Run:
 <span class='step-got-expected'>Got: 2 written</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:34</span>
+<span class='step-time'>00:26:46</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:34</span>
-<span>Finished: 2026-12-18 00:43:34</span>
+<span>Started: 2026-12-19 00:26:46</span>
+<span>Finished: 2026-12-19 00:26:46</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>snmp.* settings</td></tr><tr><th>Got</th><td>2 written</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> [STEP 11.1] IT-S07: new read and write communities over web<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Command: snmp.* settings<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.community_ro=***, snmp.community_rw=***<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Got: 2 written<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-pass'>[PASS]</span> STEP 11.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> [STEP 11.1] IT-S07: new read and write communities over web<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Command: snmp.* settings<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.community_ro=***, snmp.community_rw=***<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Got: 2 written<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-pass'>[PASS]</span> STEP 11.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2158,22 +2313,22 @@ Run:
 <span class='step-got-expected'>Got: pdnode-mini (OCTET STRING) &nbsp;&bull;&nbsp; Expected: pdnode-mini</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:34</span>
+<span class='step-time'>00:26:46</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:34</span>
-<span>Finished: 2026-12-18 00:43:34</span>
+<span>Started: 2026-12-19 00:26:46</span>
+<span>Finished: 2026-12-19 00:26:46</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr><tr><th>Got</th><td>pdnode-mini (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> [STEP 11.2] IT-S07: new read community reads<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-pass'>[PASS]</span> STEP 11.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> [STEP 11.2] IT-S07: new read community reads<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-pass'>[PASS]</span> STEP 11.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2184,22 +2339,22 @@ Run:
 <span class='step-got-expected'>Got: pdnode-mini (OCTET STRING) &nbsp;&bull;&nbsp; Expected: pdnode-mini</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:34</span>
+<span class='step-time'>00:26:46</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:34</span>
-<span>Finished: 2026-12-18 00:43:34</span>
+<span>Started: 2026-12-19 00:26:46</span>
+<span>Finished: 2026-12-19 00:26:46</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr><tr><th>Got</th><td>pdnode-mini (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> [STEP 11.3] IT-S07: new write community reads<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-pass'>[PASS]</span> STEP 11.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> [STEP 11.3] IT-S07: new write community reads<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-pass'>[PASS]</span> STEP 11.3 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2210,22 +2365,22 @@ Run:
 <span class='step-got-expected'>Got: timeout &nbsp;&bull;&nbsp; Expected: timeout</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:34</span>
+<span class='step-time'>00:26:46</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:34</span>
-<span>Finished: 2026-12-18 00:43:40</span>
+<span>Started: 2026-12-19 00:26:46</span>
+<span>Finished: 2026-12-19 00:26:52</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>timeout</td></tr><tr><th>Got</th><td>timeout</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> [STEP 11.4] IT-S07: old read community dropped<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:34]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:40]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:40]</span> <span class='log-pass'>[PASS]</span> STEP 11.4 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> [STEP 11.4] IT-S07: old read community dropped<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:46]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
+<span class='log-ts'>[2026-12-19 00:26:52]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout<br>
+<span class='log-ts'>[2026-12-19 00:26:52]</span> <span class='log-pass'>[PASS]</span> STEP 11.4 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2236,21 +2391,21 @@ Run:
 <span class='step-got-expected'>Got: noError</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:40</span>
+<span class='step-time'>00:26:52</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:40</span>
-<span>Finished: 2026-12-18 00:43:40</span>
+<span>Started: 2026-12-19 00:26:52</span>
+<span>Finished: 2026-12-19 00:26:52</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET sys.label = IT-S07 new</td></tr><tr><th>Got</th><td>noError</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:40]</span> [STEP 11.5] IT-S07: new write community sets<br>
-<span class='log-ts'>[2026-12-18 00:43:40]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.label = IT-S07 new<br>
-<span class='log-ts'>[2026-12-18 00:43:40]</span> <span class='log-info'>[INFO]</span> [META] Got: noError<br>
-<span class='log-ts'>[2026-12-18 00:43:40]</span> <span class='log-pass'>[PASS]</span> STEP 11.5 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:52]</span> [STEP 11.5] IT-S07: new write community sets<br>
+<span class='log-ts'>[2026-12-19 00:26:52]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.label = IT-S07 new<br>
+<span class='log-ts'>[2026-12-19 00:26:52]</span> <span class='log-info'>[INFO]</span> [META] Got: noError<br>
+<span class='log-ts'>[2026-12-19 00:26:52]</span> <span class='log-pass'>[PASS]</span> STEP 11.5 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2261,22 +2416,22 @@ Run:
 <span class='step-got-expected'>Got: timeout index 0 &nbsp;&bull;&nbsp; Expected: timeout</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:40</span>
+<span class='step-time'>00:26:52</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:40</span>
-<span>Finished: 2026-12-18 00:43:46</span>
+<span>Started: 2026-12-19 00:26:52</span>
+<span>Finished: 2026-12-19 00:26:58</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP SET sys.label = IT-S07 refused</td></tr><tr><th>Expected</th><td>timeout</td></tr><tr><th>Got</th><td>timeout index 0</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:40]</span> [STEP 11.6] IT-S07: new read community cannot set<br>
-<span class='log-ts'>[2026-12-18 00:43:40]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.label = IT-S07 refused<br>
-<span class='log-ts'>[2026-12-18 00:43:40]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout index 0<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-pass'>[PASS]</span> STEP 11.6 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:52]</span> [STEP 11.6] IT-S07: new read community cannot set<br>
+<span class='log-ts'>[2026-12-19 00:26:52]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP SET sys.label = IT-S07 refused<br>
+<span class='log-ts'>[2026-12-19 00:26:52]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout index 0<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-pass'>[PASS]</span> STEP 11.6 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2287,23 +2442,23 @@ Run:
 <span class='step-got-expected'>Got: IT-S07 new &nbsp;&bull;&nbsp; Expected: IT-S07 new</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:46</span>
+<span class='step-time'>00:26:58</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:46</span>
-<span>Finished: 2026-12-18 00:43:46</span>
+<span>Started: 2026-12-19 00:26:58</span>
+<span>Finished: 2026-12-19 00:26:58</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>read sys.label via web</td></tr><tr><th>Expected</th><td>IT-S07 new</td></tr><tr><th>Got</th><td>IT-S07 new</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> [STEP 11.7] IT-S07: only the write community changed the label<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.label via web<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S07 new<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.label -&gt; IT-S07 new<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S07 new<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-pass'>[PASS]</span> STEP 11.7 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> [STEP 11.7] IT-S07: only the write community changed the label<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span> [META] Command: read sys.label via web<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span> [META] Expected: IT-S07 new<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.label -&gt; IT-S07 new<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span> [META] Got: IT-S07 new<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-pass'>[PASS]</span> STEP 11.7 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2314,22 +2469,22 @@ Run:
 <span class='step-got-expected'>Got: written</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:46</span>
+<span class='step-time'>00:26:58</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:46</span>
-<span>Finished: 2026-12-18 00:43:46</span>
+<span>Started: 2026-12-19 00:26:58</span>
+<span>Finished: 2026-12-19 00:26:58</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>write snmp.enable = 0 via web</td></tr><tr><th>Got</th><td>written</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> [STEP 11.8] IT-S07: snmp.enable = 0 over web<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span> [META] Command: write snmp.enable = 0 via web<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.enable = 0<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-pass'>[PASS]</span> STEP 11.8 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> [STEP 11.8] IT-S07: snmp.enable = 0 over web<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span> [META] Command: write snmp.enable = 0 via web<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.enable = 0<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-pass'>[PASS]</span> STEP 11.8 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2340,22 +2495,22 @@ Run:
 <span class='step-got-expected'>Got: timeout &nbsp;&bull;&nbsp; Expected: timeout</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:46</span>
+<span class='step-time'>00:26:58</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:46</span>
-<span>Finished: 2026-12-18 00:43:52</span>
+<span>Started: 2026-12-19 00:26:58</span>
+<span>Finished: 2026-12-19 00:27:04</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>timeout</td></tr><tr><th>Got</th><td>timeout</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> [STEP 11.9] IT-S07: disabled agent is silent<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:46]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-pass'>[PASS]</span> STEP 11.9 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> [STEP 11.9] IT-S07: disabled agent is silent<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:26:58]</span> <span class='log-info'>[INFO]</span> [META] Expected: timeout<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Got: timeout<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-pass'>[PASS]</span> STEP 11.9 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2366,22 +2521,22 @@ Run:
 <span class='step-got-expected'>Got: written</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:52</span>
+<span class='step-time'>00:27:04</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:52</span>
-<span>Finished: 2026-12-18 00:43:52</span>
+<span>Started: 2026-12-19 00:27:04</span>
+<span>Finished: 2026-12-19 00:27:04</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>write snmp.enable = 1 via web</td></tr><tr><th>Got</th><td>written</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> [STEP 11.10] IT-S07: snmp.enable = 1 over web<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Command: write snmp.enable = 1 via web<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.enable = 1<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-pass'>[PASS]</span> STEP 11.10 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> [STEP 11.10] IT-S07: snmp.enable = 1 over web<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Command: write snmp.enable = 1 via web<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.enable = 1<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-pass'>[PASS]</span> STEP 11.10 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2392,22 +2547,22 @@ Run:
 <span class='step-got-expected'>Got: pdnode-mini (OCTET STRING) &nbsp;&bull;&nbsp; Expected: pdnode-mini</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:52</span>
+<span class='step-time'>00:27:04</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:52</span>
-<span>Finished: 2026-12-18 00:43:52</span>
+<span>Started: 2026-12-19 00:27:04</span>
+<span>Finished: 2026-12-19 00:27:04</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>SNMP GET sysName</td></tr><tr><th>Expected</th><td>pdnode-mini</td></tr><tr><th>Got</th><td>pdnode-mini (OCTET STRING)</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> [STEP 11.11] IT-S07: re-enabled agent answers<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-pass'>[PASS]</span> STEP 11.11 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> [STEP 11.11] IT-S07: re-enabled agent answers<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Command: SNMP GET sysName<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Expected: pdnode-mini<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Got: pdnode-mini (OCTET STRING)<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-pass'>[PASS]</span> STEP 11.11 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2418,22 +2573,22 @@ Run:
 <span class='step-got-expected'>Got: 2 written</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:52</span>
+<span class='step-time'>00:27:04</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:52</span>
-<span>Finished: 2026-12-18 00:43:52</span>
+<span>Started: 2026-12-19 00:27:04</span>
+<span>Finished: 2026-12-19 00:27:04</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>snmp.* settings</td></tr><tr><th>Got</th><td>2 written</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> [STEP 11.12] IT-S07: restore the communities over web<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Command: snmp.* settings<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.community_ro=***, snmp.community_rw=***<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Got: 2 written<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-pass'>[PASS]</span> STEP 11.12 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> [STEP 11.12] IT-S07: restore the communities over web<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Command: snmp.* settings<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.community_ro=***, snmp.community_rw=***<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Got: 2 written<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-pass'>[PASS]</span> STEP 11.12 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2444,22 +2599,22 @@ Run:
 <span class='step-got-expected'>Got: written</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:52</span>
+<span class='step-time'>00:27:04</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:52</span>
-<span>Finished: 2026-12-18 00:43:52</span>
+<span>Started: 2026-12-19 00:27:04</span>
+<span>Finished: 2026-12-19 00:27:04</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>write sys.label =  via web</td></tr><tr><th>Got</th><td>written</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> [STEP 11.13] IT-S07: restore the label<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Command: write sys.label =  via web<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.label = <br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-pass'>[PASS]</span> STEP 11.13 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> [STEP 11.13] IT-S07: restore the label<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Command: write sys.label =  via web<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.label = <br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-pass'>[PASS]</span> STEP 11.13 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2472,17 +2627,17 @@ Run:
 <span class='step-title'>TEARDOWN 1 Testend, Teardown</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:52</span>
+<span class='step-time'>00:27:04</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:52</span>
-<span>Finished: 2026-12-18 00:43:52</span>
-<span>3 substeps</span>
+<span>Started: 2026-12-19 00:27:04</span>
+<span>Finished: 2026-12-19 00:27:05</span>
+<span>6 substeps</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 192.168.0.24</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>Serial disconnect &lt;- /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td></tr><tr><th>Got</th><td>18.0 V</td></tr><tr><th>Expected</th><td>0</td></tr></table></div>
 <div class='substeps'>
 <h4>Substeps</h4>
 <details class='step-card'>
@@ -2492,22 +2647,22 @@ Run:
 <span class='step-got-expected'>Got: written</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:52</span>
+<span class='step-time'>00:27:04</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:52</span>
-<span>Finished: 2026-12-18 00:43:52</span>
+<span>Started: 2026-12-19 00:27:04</span>
+<span>Finished: 2026-12-19 00:27:04</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>write snmp.enable = 1 via web</td></tr><tr><th>Got</th><td>written</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> [TEARDOWN 1.1] SNMP agent on<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Command: write snmp.enable = 1 via web<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.enable = 1<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.1 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> [TEARDOWN 1.1] SNMP agent on<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Command: write snmp.enable = 1 via web<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.enable = 1<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Got: written<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.1 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2518,22 +2673,22 @@ Run:
 <span class='step-got-expected'>Got: 2 written</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:52</span>
+<span class='step-time'>00:27:04</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:52</span>
-<span>Finished: 2026-12-18 00:43:52</span>
+<span>Started: 2026-12-19 00:27:04</span>
+<span>Finished: 2026-12-19 00:27:04</span>
 </div>
 <div class='step-summary'><table><tr><th>Command</th><td>snmp.* settings</td></tr><tr><th>Got</th><td>2 written</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> [TEARDOWN 1.2] Restore the communities<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Command: snmp.* settings<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.community_ro=***, snmp.community_rw=***<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Got: 2 written<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.2 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> [TEARDOWN 1.2] Restore the communities<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Command: snmp.* settings<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [PDU web] write snmp.community_ro=***, snmp.community_rw=***<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Got: 2 written<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.2 completed successfully<br>
 </div>
 </div>
 </details>
@@ -2544,31 +2699,129 @@ Run:
 <span class='step-got-expected'>Got: disconnected</span>
 </div>
 <div class='step-right'>
-<span class='step-time'>00:43:52</span>
+<span class='step-time'>00:27:04</span>
 <span class='badge pass'>PASS</span>
 </div></div>
 </summary>
 <div class='step-content'>
 <div class='step-meta'>
-<span>Started: 2026-12-18 00:43:52</span>
-<span>Finished: 2026-12-18 00:43:52</span>
+<span>Started: 2026-12-19 00:27:04</span>
+<span>Finished: 2026-12-19 00:27:04</span>
 </div>
-<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 192.168.0.24</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
+<div class='step-summary'><table><tr><th>Command</th><td>PDNode disconnect 10.10.10.24</td></tr><tr><th>Got</th><td>disconnected</td></tr></table></div>
 <div class='log-output'>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> [TEARDOWN 1.3] Disconnect PDNode<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect 192.168.0.24<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected 192.168.0.24<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
-<span class='log-ts'>[2026-12-18 00:43:52]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.3 completed successfully<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> [TEARDOWN 1.3] Disconnect PDNode<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Command: PDNode disconnect 10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [PDU] Disconnected 10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Got: disconnected<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.3 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.4 Save the configuration before the supply goes off</span>
+<span class='step-got-expected'>Got: 0 &nbsp;&bull;&nbsp; Expected: 0</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:27:04</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:27:04</span>
+<span>Finished: 2026-12-19 00:27:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>sys.save = 1; wait sys.unsaved == 0</td></tr><tr><th>Expected</th><td>0</td></tr><tr><th>Got</th><td>0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> [TEARDOWN 1.4] Save the configuration before the supply goes off<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Command: sys.save = 1; wait sys.unsaved == 0<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [META] Expected: 0<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> <br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> [PDU] CONNECT PDNode-Mini<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   Resource:  10.10.10.24<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   Interface: web<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.vendor=DMT-Hardware, sys.name=PDNode-Mini, sys.serial=SN968768, sys.fw_version=1.0.2, sys.hw_version=1.0.0, sys.label=<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   IDN:       DMT-Hardware,PDNode-Mini,SN968768,1.0.2<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   HW:        1.0.0<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [OK] Connected<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span> ================================================================================<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [PDU web] write sys.save = 1<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.unsaved -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:27:04]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.unsaved -&gt; 1<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-info'>[INFO]</span>   [PDU web] read sys.unsaved -&gt; 0<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-info'>[INFO]</span> [META] Got: 0<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.4 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.5 PSU at the nominal supply voltage</span>
+<span class='step-got-expected'>Got: 18.0 V</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:27:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:27:05</span>
+<span>Finished: 2026-12-19 00:27:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>VOLTage = 18.0 V</td></tr><tr><th>Got</th><td>18.0 V</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> [TEARDOWN 1.5] PSU at the nominal supply voltage<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-info'>[INFO]</span> [META] Command: VOLTage = 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-info'>[INFO]</span>   TX -&gt; VOLTage 18.000<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-info'>[INFO]</span> [META] Got: 18.0 V<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.5 completed successfully<br>
+</div>
+</div>
+</details>
+<details class='step-card'>
+<summary>
+<div class='step-header'><div class='step-name'>
+<span class='step-title'>TEARDOWN 1.6 Disconnect PSU</span>
+</div>
+<div class='step-right'>
+<span class='step-time'>00:27:05</span>
+<span class='badge pass'>PASS</span>
+</div></div>
+</summary>
+<div class='step-content'>
+<div class='step-meta'>
+<span>Started: 2026-12-19 00:27:05</span>
+<span>Finished: 2026-12-19 00:27:05</span>
+</div>
+<div class='step-summary'><table><tr><th>Command</th><td>Serial disconnect &lt;- /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td></tr></table></div>
+<div class='log-output'>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> [TEARDOWN 1.6] Disconnect PSU<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-info'>[INFO]</span> [META] Command: Serial disconnect &lt;- /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-info'>[INFO]</span>   TX -&gt; OUTPut OFF<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-info'>[INFO]</span>   TX -&gt; VOLTage 0.000<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-info'>[INFO]</span> [PSU] Disconnected<br>
+<span class='log-ts'>[2026-12-19 00:27:05]</span> <span class='log-pass'>[PASS]</span> TEARDOWN 1.6 completed successfully<br>
 <br>
 --- TEST RUN SUMMARY -------------------------------------------------<br>
   Test:     tc_snmp<br>
-  Duration: 45s<br>
-  Steps:    69 total, 69 passed, 0 accepted, 0 failed, 0 aborted, 0 skipped<br>
+  Duration: 50s<br>
+  Steps:    77 total, 77 passed, 0 accepted, 0 failed, 0 aborted, 0 skipped<br>
 <br>
-  [PASS    ]  [PRE-STEP 1.1] Connect PDNode web API and SNMP<br>
-  [PASS    ]  [PRE-STEP 1.2] SNMP agent on<br>
-  [PASS    ]  [PRE-STEP 1.3] Identify over SNMP<br>
+  [PASS    ]  [PRE-STEP 1.1] Connect PSU<br>
+  [PASS    ]  [PRE-STEP 1.2] PSU at the nominal supply voltage<br>
+  [PASS    ]  [PRE-STEP 1.3] PSU current limit<br>
+  [PASS    ]  [PRE-STEP 1.4] PSU output on<br>
+  [PASS    ]  [PRE-STEP 1.5] PDNode ready after power-on<br>
+  [PASS    ]  [PRE-STEP 1.6] Connect PDNode web API and SNMP<br>
+  [PASS    ]  [PRE-STEP 1.7] SNMP agent on<br>
+  [PASS    ]  [PRE-STEP 1.8] Identify over SNMP<br>
   [PASS    ]  [STEP 1.1.1] IT-S01: v1 sysDescr names the product<br>
   [PASS    ]  [STEP 1.1.2] IT-S01: v1 sysObjectID is the enterprise root<br>
   [PASS    ]  [STEP 1.1.3] IT-S01: v1 sysUpTime in hundredths of a second<br>
@@ -2635,6 +2888,9 @@ Run:
   [PASS    ]  [TEARDOWN 1.1] SNMP agent on<br>
   [PASS    ]  [TEARDOWN 1.2] Restore the communities<br>
   [PASS    ]  [TEARDOWN 1.3] Disconnect PDNode<br>
+  [PASS    ]  [TEARDOWN 1.4] Save the configuration before the supply goes off<br>
+  [PASS    ]  [TEARDOWN 1.5] PSU at the nominal supply voltage<br>
+  [PASS    ]  [TEARDOWN 1.6] Disconnect PSU<br>
 ----------------------------------------------------------------------<br>
 <br>
 ===== tc_snmp: RESULT: PASS =====<br>
@@ -2654,11 +2910,11 @@ Run:
 <table class='device-table'>
 <thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
 <tr><td>Test Result</td><td><span class='result-badge result-pass'>PASS</span></td></tr>
-<tr><td>Test Duration</td><td>45s</td></tr>
-<tr><td>Started</td><td>2026-12-18 00:43:07</td></tr>
-<tr><td>Finished</td><td>2026-12-18 00:43:52</td></tr>
+<tr><td>Test Duration</td><td>50s</td></tr>
+<tr><td>Started</td><td>2026-12-19 00:26:15</td></tr>
+<tr><td>Finished</td><td>2026-12-19 00:27:05</td></tr>
 <tr><td>Steps</td><td>13 total, 13 passed, 0 failed, 0 accepted, 0 aborted, 0 skipped</td></tr>
-<tr><td>Session ID</td><td>c350dcca</td></tr>
+<tr><td>Session ID</td><td>ba9000ae</td></tr>
 </tbody></table>
 </div>
 <div class='trace-section'>
@@ -2666,7 +2922,7 @@ Run:
 <table class='device-table'>
 <thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
 <tr><td>Command Line</td><td>tc_snmp.py --hwcfg ..</td></tr>
-<tr><td>Hardware Config</td><td>..\hardware_config.py</td></tr>
+<tr><td>Hardware Config</td><td>../hardware_config.py</td></tr>
 <tr><td>ATS Setup</td><td>DEV</td></tr>
 <tr><td>Log Format</td><td>[%Y-%m-%d %H:%M:%S] [LEVEL] message</td></tr>
 <tr><td>UTFW Version</td><td>4.27.3</td></tr>
@@ -2677,17 +2933,25 @@ Run:
 <table class='device-table'>
 <thead><tr><th>Role</th><th>Manufacturer</th><th>Model</th><th>Serial Number</th><th>Firmware</th><th>Address</th></tr></thead><tbody>
 <tr>
+<td>PSU</td>
+<td>multicomp pro</td>
+<td>MP711130</td>
+<td>25240899</td>
+<td>V5.3.0</td>
+<td>/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</td>
+</tr>
+<tr>
 <td>PDU</td>
 <td>DMT-Hardware</td>
 <td>PDNode-Mini</td>
 <td>SN968768</td>
 <td>1.0.2</td>
-<td>192.168.0.24</td>
+<td>10.10.10.24</td>
 </tr>
 </tbody></table>
 </div>
 </section>
-<div class='report-footer'>Generated by UTFW Report Engine &mdash; 2026-12-18 00:43:52</div>
+<div class='report-footer'>Generated by UTFW Report Engine &mdash; 2026-12-19 00:27:05</div>
 </main>
 <script>
 function toggleTheme(){

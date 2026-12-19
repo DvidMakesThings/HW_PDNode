@@ -147,19 +147,6 @@ class tc_board_system_outputs:
     def pre(self):
         return [
             STE(
-                PDU.connect(
-                    name="Connect PDNode web API",
-                    visa_resource=_hw.PDNODE_IP,
-                    snmp_community_ro=_hw.SNMP_COMMUNITY_RO,
-                    snmp_community_rw=_hw.SNMP_COMMUNITY_RW,
-                    password=_hw.WEB_PASSWORD_CURRENT,
-                    stop_on_failure=_hw.STOP_ON_FAILURE,
-                ),
-                PDU.disable_all_outputs(
-                    name="All outputs off",
-                    visa_resource=_hw.PDNODE_IP,
-                    stop_on_failure=_hw.STOP_ON_FAILURE,
-                ),
                 PSU1.connect(
                     name="Connect PSU",
                     visa_resource=_hw.PSU_VISA_RESOURCE,
@@ -181,6 +168,53 @@ class tc_board_system_outputs:
                         "The board is not supplied by the controllable bench "
                         "power supply."
                     ),
+                ),
+                PSU1.set_current(
+                    name="PSU current limit",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    current=_hw.SUPPLY_CURRENT_LIMIT_A,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.enable_output(
+                    name="PSU output on",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PDU.wait_ready(
+                    name="PDNode ready after power-on",
+                    visa_resource=_hw.PDNODE_IP,
+                    timeout_s=_hw.BOOT_WAIT_S,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PDU.connect(
+                    name="Connect PDNode web API",
+                    visa_resource=_hw.PDNODE_IP,
+                    snmp_community_ro=_hw.SNMP_COMMUNITY_RO,
+                    snmp_community_rw=_hw.SNMP_COMMUNITY_RW,
+                    password=_hw.WEB_PASSWORD_CURRENT,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                ),
+                PDU.disable_all_outputs(
+                    name="All outputs off",
+                    visa_resource=_hw.PDNODE_IP,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 DMM.connect(
                     name="Connect DMM",
@@ -475,7 +509,7 @@ class tc_board_system_outputs:
                     name="IT-B04: static IPv4 address after factory reset",
                     visa_resource=_hw.PDNODE_CAN_FACTORY,
                     param="net.active_ip",
-                    expected=_hw.PDNODE_IP,
+                    expected=_hw.PDNODE_FACTORY_IP,
                     stop_on_failure=_hw.REQ_STOP,
                 ),
                 PDU.read_param(
@@ -568,7 +602,7 @@ class tc_board_system_outputs:
                     channel=_hw.PSU_CHANNEL,
                     voltage=v,
                 ),
-                Act(NOP.NOP, name="IT-B05: settle {v} V", duration_ms=_hw.MEAS_SETTLE_MS),
+                Act(NOP.NOP, name="IT-B05: settle {v} V", duration_ms=_hw.SUPPLY_SETTLE_MS),
                 Act(
                     PDU.measure_voltage,
                     name="IT-B05: in.voltage at {v} V",
@@ -638,7 +672,7 @@ class tc_board_system_outputs:
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                     **requires_psu,
                 ),
-                NOP.NOP(name="IT-B05: settle below the range", duration_ms=_hw.MEAS_SETTLE_MS, **requires_psu),
+                NOP.NOP(name="IT-B05: settle below the range", duration_ms=_hw.SUPPLY_SETTLE_MS, **requires_psu),
                 PDU.read_health(
                     name="IT-B05: health flag vin_under",
                     visa_resource=_hw.PDNODE_IP,
@@ -654,7 +688,7 @@ class tc_board_system_outputs:
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                     **requires_psu,
                 ),
-                NOP.NOP(name="IT-B05: settle above the range", duration_ms=_hw.MEAS_SETTLE_MS, **requires_psu),
+                NOP.NOP(name="IT-B05: settle above the range", duration_ms=_hw.SUPPLY_SETTLE_MS, **requires_psu),
                 PDU.read_health(
                     name="IT-B05: health flag vin_over",
                     visa_resource=_hw.PDNODE_IP,
@@ -670,7 +704,7 @@ class tc_board_system_outputs:
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                     **requires_psu,
                 ),
-                NOP.NOP(name="IT-B05: settle at nominal", duration_ms=_hw.MEAS_SETTLE_MS, **requires_psu),
+                NOP.NOP(name="IT-B05: settle at nominal", duration_ms=_hw.SUPPLY_SETTLE_MS, **requires_psu),
                 PDU.read_health(
                     name="IT-B05: input flags cleared at nominal",
                     visa_resource=_hw.PDNODE_IP,
@@ -972,7 +1006,7 @@ class tc_board_system_outputs:
                     stop_on_failure=_hw.REQ_STOP,
                 ),
                 name="IT-B08: physical output against the DMM",
-                run_if=_hw.FIXTURE_DMM,
+                run_if=_hw.FIXTURE_DMM_USBA,
                 skip_reason=(
                     "No multimeter is connected to check the USB-A output "
                     "voltage independently."
@@ -1000,7 +1034,11 @@ class tc_board_system_outputs:
                 ),
                 UI.wait_for_key(
                     name="IT-B09: sink attached",
-                    instructions=_hw.PD_SINK_ATTACH_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Set the PD sink to a fixed {_hw.PD_SINK_FIXED_V:g} V request.
+                        2. Connect it to PD port {_hw.PD_SINK_PORT}.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_pd_contract(
@@ -1064,7 +1102,12 @@ class tc_board_system_outputs:
                 ),
                 UI.wait_for_key(
                     name="IT-B09: plug turned",
-                    instructions=_hw.PD_SINK_FLIP_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Unplug the PD sink from PD port {_hw.PD_SINK_PORT}.
+                        2. Turn the USB-C plug upside down.
+                        3. Plug it into PD port {_hw.PD_SINK_PORT} again.
+                        4. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_pd_contract(
@@ -1084,7 +1127,10 @@ class tc_board_system_outputs:
                 ),
                 UI.wait_for_key(
                     name="IT-B09: sink requests PPS",
-                    instructions=_hw.PD_SINK_PPS_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Set the PD sink to a PPS request of {_hw.PD_SINK_PPS_MAX_V:g} V or less.
+                        2. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -1112,7 +1158,10 @@ class tc_board_system_outputs:
                 ),
                 UI.wait_for_key(
                     name="IT-B09: sink detached",
-                    instructions=_hw.PD_SINK_DETACH_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Unplug the PD sink from PD port {_hw.PD_SINK_PORT}.
+                        2. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -1201,6 +1250,11 @@ class tc_board_system_outputs:
                     visa_resource=_hw.PDNODE_IP,
                     param="sys.label",
                     value=_hw.BOARD_LABEL,
+                ),
+                PDU.save_config(
+                    name="Save the configuration before the supply goes off",
+                    visa_resource=_hw.PDNODE_IP,
+                    stop_on_failure=False,
                 ),
                 PSU1.set_voltage(
                     name="PSU at the nominal supply voltage",

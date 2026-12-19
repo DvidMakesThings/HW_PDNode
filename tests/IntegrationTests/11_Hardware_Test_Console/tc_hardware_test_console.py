@@ -9,9 +9,16 @@ from UTFW.core import (
     Act,
     run_test_with_teardown,
     get_hwconfig,
+    TestAction,
+    build_step_meta,
+    set_step_got,
 )
+from UTFW.modules import nop as NOP
 from UTFW.modules import userInput as UI
 from UTFW.instr.PDU_PDNode import pdnode_mini as PDU
+from UTFW.instr.PSU_MP711130 import mp711130 as PSU1
+from UTFW.instr.PDU_PDNode.console_access import _console
+from UTFW.instr.PDU_PDNode.commands.console import ConsoleError
 
 _hw = get_hwconfig()
 
@@ -33,6 +40,28 @@ TESTS_T11 = ["cdc"]
 TESTS_T12 = ["gpio"]
 HELP_TOKENS = ["info", "auth <password>", "test <name>|all", "meas", "exit", "tests:", "tca", "wdg"]
 TEST_ALL_TIMEOUT_S = 180
+
+def _exit_test_firmware(name, console, reset_wait_s, **kwargs):
+    """Ask the console which firmware runs; send exit only to the test firmware."""
+    meta = build_step_meta(command="console test: info, exit if firmware=test")
+
+    def execute():
+        con = _console(console)
+        try:
+            info = con.command("info", "\r\n", "test", 3.0)["text"]
+        except ConsoleError:
+            info = ""
+        if "firmware=test" not in info:
+            set_step_got(meta, "application running, no exit")
+            return "application"
+        answer = con.command("exit", "\r\n", "test", 5.0, True, reset_wait_s)["text"]
+        if "OK restarting the application" not in answer:
+            raise RuntimeError(f"exit not confirmed: {answer!r}")
+        set_step_got(meta, "test firmware exited")
+        return "exited"
+
+    return TestAction(name, execute, metadata=meta, **kwargs)
+
 
 GPIO_LED = 1  # BSP_SIG_PHY_LINK_LED, harmless output
 GPIO_INVALID = 9  # first input signal, not drivable
@@ -117,6 +146,62 @@ class tc_hardware_test_console:
     def pre(self):
         return [
             STE(
+                PSU1.connect(
+                    name="Connect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_current(
+                    name="PSU current limit",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    current=_hw.SUPPLY_CURRENT_LIMIT_A,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.enable_output(
+                    name="PSU output on",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PDU.wait_ready(
+                    name="PDNode ready after power-on",
+                    visa_resource=_hw.PDNODE_IP,
+                    timeout_s=_hw.BOOT_WAIT_S,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
                 PDU.connect(
                     name="Connect PDNode web API",
                     visa_resource=_hw.PDNODE_IP,
@@ -235,6 +320,10 @@ class tc_hardware_test_console:
                     mode="test",
                     expected_contains="RESULT xspi-write ERROR not authorised",
                     stop_on_failure=_hw.REQ_STOP,
+                ),
+                NOP.NOP(
+                    name="IT-T02: password attempts blocked for 2000 ms after the wrong one",
+                    duration_ms=2500,
                 ),
                 PDU.console_command(
                     name="IT-T02: correct password authorises",
@@ -476,7 +565,11 @@ class tc_hardware_test_console:
                 ),
                 UI.wait_for_key(
                     name="IT-T12: heartbeat brightness steps seen",
-                    instructions=_hw.HB_LED_INSTRUCTIONS,
+                    instructions="""
+                        1. Watch the heartbeat LED now.
+                        2. Expected: off, half bright, full bright (1 second each), then off.
+                        3. Press Y if it did that, N if not.
+                    """,
                     key="y",
                     abort_key="n",
                     stop_on_failure=_hw.REQ_STOP,
@@ -487,7 +580,13 @@ class tc_hardware_test_console:
                 ),
                 UI.wait_for_key(
                     name="IT-T11: stick mounted, management USB back",
-                    instructions=_hw.MSC_INSTRUCTIONS,
+                    instructions="""
+                        1. Unplug the USB-C cable from the PDNode management port.
+                        2. Insert the FAT USB stick into the front USB-A port.
+                        3. Wait 5 seconds.
+                        4. Plug the USB-C cable into the management port again.
+                        5. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.console_wait_ready(
@@ -830,6 +929,13 @@ class tc_hardware_test_console:
     def teardown(self):
         return [
             STE(
+                _exit_test_firmware(
+                    name="Exit the test firmware if it runs",
+                    console=CON,
+                    reset_wait_s=_hw.BOOT_WAIT_S,
+                    stop_on_failure=False,
+                ),
+                NOP.NOP(name="Application start", duration_ms=5000),
                 PDU.console_close(
                     name="Close console",
                     visa_resource=CON,
@@ -841,6 +947,31 @@ class tc_hardware_test_console:
                 PDU.disconnect_pdu(
                     name="Disconnect PDNode",
                     visa_resource=_hw.PDNODE_IP,
+                ),
+                PDU.save_config(
+                    name="Save the configuration before the supply goes off",
+                    visa_resource=_hw.PDNODE_IP,
+                    stop_on_failure=False,
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.disconnect_psu(
+                    name="Disconnect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
                 ),
                 name="Testend, Teardown",
             ),

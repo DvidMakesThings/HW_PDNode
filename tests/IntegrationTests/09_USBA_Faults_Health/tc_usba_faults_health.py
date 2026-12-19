@@ -11,6 +11,7 @@ from UTFW.core import (
 from UTFW.modules import nop as NOP
 from UTFW.modules import userInput as UI
 from UTFW.instr.PDU_PDNode import pdnode_mini as PDU
+from UTFW.instr.PSU_MP711130 import mp711130 as PSU1
 from UTFW.instr.LOAD_Owon_OEL1515 import owon_oel1515 as ELOAD
 
 _hw = get_hwconfig()
@@ -112,6 +113,62 @@ class tc_usba_faults_health:
     def pre(self):
         return [
             STE(
+                PSU1.connect(
+                    name="Connect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.set_current(
+                    name="PSU current limit",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    current=_hw.SUPPLY_CURRENT_LIMIT_A,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.enable_output(
+                    name="PSU output on",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PDU.wait_ready(
+                    name="PDNode ready after power-on",
+                    visa_resource=_hw.PDNODE_IP,
+                    timeout_s=_hw.BOOT_WAIT_S,
+                    stop_on_failure=_hw.STOP_ON_FAILURE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
                 PDU.connect(
                     name="Connect PDNode web API",
                     visa_resource=_hw.PDNODE_IP,
@@ -639,7 +696,11 @@ class tc_usba_faults_health:
                 ),
                 UI.wait_for_key(
                     name="IT-B20: PD short applied and removed",
-                    instructions=_hw.PD_FAULT_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Short PD port {_hw.PD_SINK_PORT} with the fault fixture for 1 second.
+                        2. Remove the short.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.read_param(
@@ -690,7 +751,11 @@ class tc_usba_faults_health:
                 ),
                 UI.wait_for_key(
                     name="IT-B20: USB-A short applied and removed",
-                    instructions=_hw.USBA_FAULT_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Short rear USB-A port {_hw.ELOAD_USBA_PORT[-1]} with the fault fixture for 1 second.
+                        2. Remove the short.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.read_param(
@@ -753,7 +818,11 @@ class tc_usba_faults_health:
                 ),
                 UI.wait_for_key(
                     name="IT-B21: PD short applied and removed",
-                    instructions=_hw.PD_FAULT_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Short PD port {_hw.PD_SINK_PORT} with the fault fixture for 1 second.
+                        2. Remove the short.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -801,7 +870,11 @@ class tc_usba_faults_health:
                 ),
                 UI.wait_for_key(
                     name="IT-B21: USB-A short applied and removed",
-                    instructions=_hw.USBA_FAULT_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Short rear USB-A port {_hw.ELOAD_USBA_PORT[-1]} with the fault fixture for 1 second.
+                        2. Remove the short.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -868,7 +941,11 @@ class tc_usba_faults_health:
                 ),
                 UI.wait_for_key(
                     name="IT-B22: first PD short applied and removed",
-                    instructions=_hw.PD_FAULT_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Short PD port {_hw.PD_SINK_PORT} with the fault fixture for 1 second.
+                        2. Remove the short.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -896,7 +973,11 @@ class tc_usba_faults_health:
                 ),
                 UI.wait_for_key(
                     name="IT-B22: second PD short applied and removed",
-                    instructions=_hw.PD_FAULT_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Short PD port {_hw.PD_SINK_PORT} with the fault fixture for 1 second.
+                        2. Remove the short.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -909,7 +990,11 @@ class tc_usba_faults_health:
                 ),
                 UI.wait_for_key(
                     name="IT-B22: third PD short applied and removed",
-                    instructions=_hw.PD_FAULT_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Short PD port {_hw.PD_SINK_PORT} with the fault fixture for 1 second.
+                        2. Remove the short.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                 ),
                 PDU.wait_param(
@@ -936,7 +1021,11 @@ class tc_usba_faults_health:
                 ),
                 UI.wait_for_key(
                     name="IT-B22: PD short for the 60 s reset",
-                    instructions=_hw.PD_FAULT_INSTRUCTIONS,
+                    instructions=f"""
+                        1. Short PD port {_hw.PD_SINK_PORT} with the fault fixture for 1 second.
+                        2. Remove the short.
+                        3. Press Enter.
+                    """,
                     stop_on_failure=_hw.STOP_ON_FAILURE,
                     run_if=_hw.LONG_TESTS,
                     skip_reason=(
@@ -1084,6 +1173,31 @@ class tc_usba_faults_health:
                 PDU.disconnect_pdu(
                     name="Disconnect PDNode",
                     visa_resource=_hw.PDNODE_IP,
+                ),
+                PDU.save_config(
+                    name="Save the configuration before the supply goes off",
+                    visa_resource=_hw.PDNODE_IP,
+                    stop_on_failure=False,
+                ),
+                PSU1.set_voltage(
+                    name="PSU at the nominal supply voltage",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    channel=_hw.PSU_CHANNEL,
+                    voltage=_hw.SUPPLY_NOMINAL_V,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
+                ),
+                PSU1.disconnect_psu(
+                    name="Disconnect PSU",
+                    visa_resource=_hw.PSU_VISA_RESOURCE,
+                    run_if=_hw.FIXTURE_PSU,
+                    skip_reason=(
+                        "The board is not supplied by the controllable bench "
+                        "power supply."
+                    ),
                 ),
                 name="Testend, Teardown",
             ),

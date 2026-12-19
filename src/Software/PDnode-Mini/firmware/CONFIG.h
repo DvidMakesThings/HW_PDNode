@@ -142,10 +142,10 @@
  */
 #define CFG_NET_HOSTNAME_DEFAULT        "pdnode-mini"       /**< Hostname; also the mDNS name (<name>.local). */
 #define CFG_NET_DHCP_DEFAULT            0U                  /**< 1 = obtain the address by DHCP, 0 = static (192.168.0.24). */
-#define CFG_NET_STATIC_IP_DEFAULT       { 192U, 168U, 0U, 24U }  /**< Static IPv4 address. */
+#define CFG_NET_STATIC_IP_DEFAULT       { 10U, 10U, 00U, 26U }  /**< Static IPv4 address. */
 #define CFG_NET_STATIC_MASK_DEFAULT     { 255U, 255U, 255U, 0U }  /**< Static IPv4 netmask. */
-#define CFG_NET_STATIC_GW_DEFAULT       { 192U, 168U, 0U, 1U }    /**< Static IPv4 gateway. */
-#define CFG_NET_STATIC_DNS_DEFAULT      { 192U, 168U, 0U, 1U }    /**< Static DNS server. */
+#define CFG_NET_STATIC_GW_DEFAULT       { 10U, 10U, 0U, 1U }    /**< Static IPv4 gateway. */
+#define CFG_NET_STATIC_DNS_DEFAULT      { 10U, 10U, 0U, 1U }    /**< Static DNS server. */
 
 #define CFG_HTTP_PORT                   80U                 /**< TCP port of the web UI and JSON API. */
 #define CFG_SNMP_PORT                   161U                /**< UDP port of the SNMP agent. */
@@ -301,6 +301,9 @@
 #define CFG_SENSE_OVERSAMPLE            1024U
 #define CFG_ADC_SAMPLING_TIME           HAL_ADC_SAMPLING_TIME_289CYCLES  /**< Sampling time of every ADC3 channel. */
 #define CFG_CAN_TX_TIMEOUT_MS           50U                 /**< Maximum wait for a free CAN transmit slot. */
+/** The CAN controller is restarted when its transmit FIFO stays full for this
+ *  time while other devices are sending: they would acknowledge our frames. */
+#define CFG_CAN_TX_STALL_MS             1000U
 /** A CAN device counts as detected while frames from the bus were received
  *  within this time (drives the indicator of the CAN connector). */
 #define CFG_CAN_PEER_TIMEOUT_MS         3000U

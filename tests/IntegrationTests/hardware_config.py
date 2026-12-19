@@ -4,7 +4,7 @@ requirements PDNode_DMT-HW-PDNM-RQIT-V100.
 
 Used by all tests in this folder.  Run a test from its subfolder with
 
-    py -3.13 tc_x.py --hwcfg ..
+    python3 tc_x.py --hwcfg ..
 
 or the whole suite from this folder with
 
@@ -16,6 +16,18 @@ Bench, see requirements section "Test setup and acceptance":
     Isolated CAN bus: PCAN-USB FD / PU2CANFD adapter of the test PC and the
     PDNode as the only nodes, 120 Ohm at the adapter end, the PDNode
     termination on.  The adapter acknowledges the frames of the PDNode.
+    On Linux, bring up SocketCAN before testing. For a stopped adapter:
+        sudo ip link set can0 down
+        sudo ip link set can0 type can tq 25 prop-seg 31 phase-seg1 32 phase-seg2 16 sjw 16 \
+            dtq 25 dprop-seg 7 dphase-seg1 7 dphase-seg2 5 dsjw 5 fd on
+        sudo ip link set can0 up
+    (500 kbit/s / 2 Mbit/s, sample points 80 % / 75 %, the PCAN timing of
+    Windows; 'bitrate 500000' alone gives the kernel's 87.5 %.)  The PDNode
+    driver sets this timing itself when it opens can0 with sudo rights.
+    IT-C08 (dedicated test board) switches can0 to other bit rates with
+    'sudo -n ip link'; run as root or allow it without a password, e.g. in
+    /etc/sudoers.d/utfw-can:
+        <user> ALL=(root) NOPASSWD: /usr/sbin/ip link set can0 *
     Management USB-C of the PDNode to the test PC: serial console
     PDNODE_CONSOLE.
     All loads off and the CAN connector supply off before the start.
@@ -40,6 +52,11 @@ Secrets:
     writes them to no report: secret parameters are logged as ***, the
     console shows passwd / testmode commands without their arguments.
 """
+
+import sys
+from pathlib import Path
+
+_TEST_DIR = Path(__file__).resolve().parent
 
 # =====================================================================
 # SETUP LABEL
@@ -72,8 +89,9 @@ CONSOLE_CONNECTED = True  # management USB-C to the test PC
 CAN_FD_CAPABLE = True  # adapter and bus support CAN FD
 HW_TEST_FIRMWARE = True  # hardware-test image programmed, enables testmode in 06 and 11
 
-FIXTURE_PSU = False  # controlled PDNode supply PSU1, IT-B05
-FIXTURE_DMM = False  # independent voltage check of the USB-A outputs, IT-B08
+FIXTURE_PSU = True  # MP711130 supplies the PDNode, switched on at every test start, IT-B05
+FIXTURE_DMM = True  # DM858E in series in the PDNode supply (3 A input): supply current, IT-B05
+FIXTURE_DMM_USBA = False  # DMM voltage check of the USB-A output, IT-B08. The DMM is wired for supply current.
 FIXTURE_ELOAD = False  # electronic load on rear USB-A port ELOAD_USBA_PORT, IT-B18, IT-B19, IT-L01
 FIXTURE_PD_SINK = False  # USB PD sink on PD_SINK_PORT, IT-B09, IT-B17
 FIXTURE_CAN_SUPPLY = False  # load on the CAN connector supply, IT-C09
@@ -84,19 +102,26 @@ FIXTURE_RECOVERY = False  # interrupted installation, IT-F10
 # =====================================================================
 # PDNODE ADDRESSES
 # =====================================================================
-PDNODE_IP = "192.168.0.24"
+PDNODE_IP = "10.10.10.24"
 PDNODE_HOSTNAME = "pdnode-mini"  # net.hostname, mDNS name <hostname>.local
 PDNODE_MAC = None  # e.g. "02:00:00:12:34:56"; None = not checked
 NET_DHCP = 0  # This bench uses the static PDNODE_IP, including after factory reset.
 NET_MASK = "255.255.255.0"
-NET_GATEWAY = "192.168.0.1"
-NET_DNS = "192.168.0.1"
+NET_GATEWAY = "10.10.10.1"
+NET_DNS = "10.10.10.1"
 NET_SPEED_MBPS = 100  # negotiated link speed with the switch of the bench
-PDNODE_CAN_CHANNEL = "PCAN_USBBUS1"
 CAN_NODE_ID = 20
-PDNODE_CAN = "CAN::PCAN_USBBUS1::20"  # Classic CAN resource of the driver
-PDNODE_CANFD = "CANFD::PCAN_USBBUS1::20"  # CAN FD resource, same adapter
-PDNODE_CONSOLE = "COM44"  # serial port of the management USB-C
+if sys.platform == "linux":
+    PDNODE_CAN_CHANNEL = "can0"
+    _CAN_BACKEND = "socketcan"
+    PDNODE_CONSOLE = "/dev/serial/by-id/usb-DMT-Hardware_PDNode-Mini_000000000001-if00"
+else:
+    PDNODE_CAN_CHANNEL = "PCAN_USBBUS1"
+    _CAN_BACKEND = "pcan"
+    PDNODE_CONSOLE = "COM44"
+
+PDNODE_CAN = f"CAN::{PDNODE_CAN_CHANNEL}::{CAN_NODE_ID}::{_CAN_BACKEND}"
+PDNODE_CANFD = f"CANFD::{PDNODE_CAN_CHANNEL}::{CAN_NODE_ID}::{_CAN_BACKEND}"
 
 CAN_NOMINAL_BITRATE = 500000
 CAN_DATA_BITRATE = 2000000
@@ -107,10 +132,13 @@ CAN_NODE_ID_TEST = 21  # temporary node id of IT-C06
 CAN_OTHER_NODE_REQUEST_ID = 0x100 + 22  # request id of a node that does not exist
 CAN_TEST_NOMINAL_BITRATE = 250000  # IT-C08, restored to CAN_NOMINAL_BITRATE
 CAN_TEST_DATA_BITRATE = 1000000
+CAN_SAMPLE_POINT = 0.80  # adapter timing on SocketCAN, as the PCAN timing on Windows
+CAN_DATA_SAMPLE_POINT = 0.75
 
 # Factory settings use CAN node 1 and static IPv4. Verify the defaults
 # over CAN before restoring the board configuration and restarting.
-PDNODE_CAN_FACTORY = "CAN::PCAN_USBBUS1::1"
+PDNODE_CAN_FACTORY = f"CAN::{PDNODE_CAN_CHANNEL}::1::{_CAN_BACKEND}"
+PDNODE_FACTORY_IP = "10.10.0.26"  # CFG_NET_STATIC_IP_DEFAULT of the firmware
 
 # =====================================================================
 # CREDENTIALS (redacted in the reports)
@@ -185,7 +213,8 @@ SUPPLY_NOMINAL_V = 18.0
 SUPPLY_MIN_V = 16.0  # health flag vin_under below
 SUPPLY_MAX_V = 21.0  # health flag vin_over above
 SUPPLY_TOLERANCE_V = 0.3  # in.voltage against the PSU setting
-SUPPLY_CURRENT_LIMIT_A = 3.0
+SUPPLY_CURRENT_LIMIT_A = 1.0
+SUPPLY_SETTLE_MS = 3600  # after a PSU voltage change: step down takes 2..3 s, then two measurement cycles
 PSU_CHANNEL = 1
 USBA_NOMINAL_V = 5.0
 USBA_TOLERANCE_V = 0.25
@@ -209,114 +238,26 @@ CAN_SUPPLY_MIN_A = 0.01  # current of the CAN supply fixture
 # =====================================================================
 # INSTRUMENTS
 # =====================================================================
-PSU_VISA_RESOURCE = "TCPIP::192.168.0.21::INSTR"  # TODO: COM port of the MP711130, e.g. "COM15"
-DMM_VISA_RESOURCE = "TCPIP::192.168.0.22::INSTR"
-ELOAD_VISA_RESOURCE = "TCPIP::192.168.0.23::INSTR"  # TODO: COM port of the OWON OEL1515, e.g. "COM7"
+if sys.platform == "linux":
+    PSU_VISA_RESOURCE = "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0"  # MP711130
+    ELOAD_VISA_RESOURCE = None  # ls /dev/serial/by-id/ name of the OWON OEL1515, not connected yet
+else:
+    PSU_VISA_RESOURCE = "TCPIP::10.10.10.21::INSTR"
+    ELOAD_VISA_RESOURCE = "TCPIP::10.10.10.23::INSTR"
+DMM_VISA_RESOURCE = "TCPIP::10.10.10.51::INSTR"
 
 # =====================================================================
 # FIRMWARE IMAGES, IT-F01 to IT-F10
-#   FW_IMAGE_NEW  image of a newer version, made by tools/mkimage.py
+#   FW_IMAGE_NEW  image of another version, made by tools/mkimage.py
 #   FW_IMAGE_OLD  image of the version on the board, for the return
 # =====================================================================
-FW_IMAGE_NEW = r"G:\_GitHub\HW_PDNode\tests\IntegrationTests\images\PDNMINI_Firmware_v101.bin"
+FW_IMAGE_NEW = str(_TEST_DIR / "images" / "PDNMINI_Firmware_v101.bin")
 FW_VERSION_NEW = "1.0.1"
-FW_IMAGE_OLD = r"G:\_GitHub\HW_PDNode\tests\IntegrationTests\images\PDNMINI_Firmware_v100.bin"
-FACTORY_FW_VERSION = None  # version in the factory slot 3, None = not checked
+FW_IMAGE_OLD = str(_TEST_DIR / "images" / "PDNMINI_Firmware_v102.bin")
 FW_UPLOAD_TIMEOUT_S = 300
 FW_INSTALL_WAIT_S = 180
 
 # =====================================================================
 # OUTPUT
 # =====================================================================
-RESULTS_DIR = r"G:\_GitHub\HW_PDNode\tests\IntegrationTests\results"
-
-# =====================================================================
-# OPERATOR INSTRUCTIONS
-# =====================================================================
-ETHERNET_UNPLUG_INSTRUCTIONS = """
-    IT-H02: unplug the Ethernet cable of the PDNode-Mini.
-    Watch the link LED of the PDNode and of the switch: both go off.
-    Press Enter when the cable is unplugged.
-"""
-ETHERNET_REPLUG_INSTRUCTIONS = """
-    IT-H02: plug the Ethernet cable of the PDNode-Mini in again.
-    Press Enter when the link LED is on.
-"""
-CAN_PEER_STOP_INSTRUCTIONS = """
-    IT-C10: stop all traffic of other CAN nodes, the test PC stays silent.
-    Press Enter, the test then waits longer than the 3000 ms peer timeout.
-"""
-CAN_PEER_START_INSTRUCTIONS = """
-    IT-C10: start cyclic traffic of a peer node, e.g. PCAN-View with any
-    11-bit id that is not 0x100 to 0x27F, one frame every 100 ms.
-    Press Enter when the traffic runs.
-"""
-CAN_BUS_OFF_INSTRUCTIONS = """
-    IT-C10: short CANH to CANL at the bus connector while the peer traffic
-    runs.  The PDNode goes error passive and bus-off.
-    Press Enter when the short is in place.
-"""
-CAN_BUS_OFF_REMOVE_INSTRUCTIONS = """
-    IT-C10: remove the CANH to CANL short.  Keep the peer traffic running.
-    Press Enter when the short is removed.
-"""
-CAN_TERMINATION_INSTRUCTIONS = """
-    IT-C09: the PDNode termination is off.  Measure CANH to CANL at the
-    unpowered bus connector: about 120 Ohm with the adapter termination
-    only.  Press Y if the reading matches, N if not.
-"""
-PD_SINK_ATTACH_INSTRUCTIONS = f"""
-    IT-B09: connect the PD sink to PD port {PD_SINK_PORT}, requesting the
-    fixed {PD_SINK_FIXED_V} V contract.  Press Enter when it is connected.
-"""
-PD_SINK_FLIP_INSTRUCTIONS = """
-    IT-B09: unplug the PD sink, turn the USB-C plug by 180 degrees and
-    plug it in again.  Press Enter when it is connected.
-"""
-PD_SINK_PPS_INSTRUCTIONS = """
-    IT-B09: switch the sink to a PPS request inside the PPS object of the
-    port.  Press Enter when the sink requests PPS.
-"""
-PD_SINK_DETACH_INSTRUCTIONS = """
-    IT-B09: unplug the PD sink.  Press Enter when it is unplugged.
-"""
-PD_FAULT_INSTRUCTIONS = f"""
-    IT-B20: apply the short of the fault fixture to PD port {PD_SINK_PORT}
-    for about one second, then remove it.  Press Enter when it is removed.
-"""
-USBA_FAULT_INSTRUCTIONS = f"""
-    IT-B20: apply the short of the fault fixture to the rear USB-A port
-    {ELOAD_USBA_PORT} for about one second, then remove it.
-    Press Enter when it is removed.
-"""
-USB_HOST_REMOVE_INSTRUCTIONS = """
-    Management USB: unplug the USB-C cable from the test PC, then insert
-    the FAT memory stick into the front USB-A connector.
-    Press Enter when the stick is inserted.
-"""
-USB_HOST_REATTACH_INSTRUCTIONS = """
-    Management USB: remove the memory stick and plug the management USB-C
-    cable into the test PC again.  Press Enter when it is plugged in.
-"""
-USB_STICK_UPDATE_INSTRUCTIONS = f"""
-    IT-F06: copy {FW_IMAGE_NEW} as PDNMINI_Firmware_v101.bin into the root
-    folder of the FAT stick.  Unplug the management USB-C cable, insert the
-    stick into the front USB-A connector.  The PDNode installs the image
-    and restarts.  Remove the stick, plug the management USB-C cable in
-    again and press Enter.
-"""
-INTERRUPTED_INSTALL_INSTRUCTIONS = f"""
-    IT-F10: the installation of {FW_IMAGE_NEW} has started.  Cut the supply
-    of the PDNode within two seconds, wait five seconds, switch it on
-    again.  Press Enter when the supply is on.
-"""
-HB_LED_INSTRUCTIONS = """
-    IT-T12: watch the heartbeat LED during test tim2: off, half and full
-    brightness for one second each, then off.
-    Press Y if it behaved so, N if not.
-"""
-MSC_INSTRUCTIONS = """
-    IT-T11: unplug the management USB-C cable, insert the FAT stick into
-    the front USB-A connector, wait five seconds, plug the management
-    USB-C cable in again.  Press Enter when it is plugged in.
-"""
+RESULTS_DIR = str(_TEST_DIR / "results")
