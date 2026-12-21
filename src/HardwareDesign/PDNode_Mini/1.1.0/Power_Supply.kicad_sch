@@ -3531,7 +3531,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "DS_Opto:Green 0805 Basic"
+		(symbol "DS_Opto:Yellow 0805 Basic"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -3548,7 +3548,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "Green"
+			(property "Value" "Yellow"
 				(at -1.27 2.794 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3583,7 +3583,7 @@
 					(justify left)
 				)
 			)
-			(property "Description" "430mcd 513nm~528nm 525nm 5mA Discrete Diode Emerald Green Water Clear 0805 LED Indication - Discrete"
+			(property "Description" "175mcd 40mW 584nm~594nm 596nm Discrete Diode Water Clear Yellow 0805 LED Indication - Discrete ROHS"
 				(at -1.016 -11.43 0)
 				(show_name yes)
 				(do_not_autoplace no)
@@ -3595,7 +3595,7 @@
 					(justify left)
 				)
 			)
-			(property "MPN" "KT-0805G"
+			(property "MPN" "KT-0805Y"
 				(at -1.016 -5.588 0)
 				(show_name yes)
 				(do_not_autoplace no)
@@ -3619,7 +3619,7 @@
 					(justify left)
 				)
 			)
-			(property "LCSC_PART" "C2297"
+			(property "LCSC_PART" "C2296"
 				(at -1.016 -15.494 0)
 				(show_name yes)
 				(do_not_autoplace no)
@@ -3654,7 +3654,7 @@
 					(justify left)
 				)
 			)
-			(symbol "Green 0805 Basic_0_1"
+			(symbol "Yellow 0805 Basic_0_1"
 				(polyline
 					(pts
 						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
@@ -3701,11 +3701,11 @@
 					)
 					(fill
 						(type color)
-						(color 71 211 0 1)
+						(color 255 177 2 1)
 					)
 				)
 			)
-			(symbol "Green 0805 Basic_1_1"
+			(symbol "Yellow 0805 Basic_1_1"
 				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
@@ -22742,148 +22742,6 @@
 		)
 	)
 	(symbol
-		(lib_id "DS_Opto:Green 0805 Basic")
-		(at 233.68 252.73 0)
-		(mirror y)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "9cfa5e4b-29d1-43fe-b241-fe405c42f9b3")
-		(property "Reference" "D17"
-			(at 235.2675 243.84 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "Green"
-			(at 235.2675 246.38 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "DS_Opto:LED_0805_2012Metric"
-			(at 234.696 270.256 0)
-			(hide yes)
-			(show_name yes)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Datasheet" ""
-			(at 234.696 260.35 0)
-			(hide yes)
-			(show_name yes)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Description" "430mcd 513nm~528nm 525nm 5mA Discrete Diode Emerald Green Water Clear 0805 LED Indication - Discrete"
-			(at 234.696 264.16 0)
-			(hide yes)
-			(show_name yes)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "KT-0805G"
-			(at 234.696 258.318 0)
-			(hide yes)
-			(show_name yes)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MFR" "Hubei KENTO Elec"
-			(at 234.696 262.382 0)
-			(hide yes)
-			(show_name yes)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "LCSC_PART" "C2297"
-			(at 234.696 268.224 0)
-			(hide yes)
-			(show_name yes)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "ROHS" "YES"
-			(at 234.696 266.192 0)
-			(hide yes)
-			(show_name yes)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Size" "0805"
-			(at 235.2675 248.92 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4947ec64-b823-456a-add9-e3340d239cb4")
-		)
-		(pin "2"
-			(uuid "d21fb2c8-e148-41cf-8d13-2a80d640068f")
-		)
-		(instances
-			(project "PDNode-Mini_110"
-				(path "/f9e05184-c88b-4a88-ae9c-ab2bdb32be7c/c5103ceb-5325-4a84-a025-9638a412984e/c9beb4a8-082f-4387-92a5-588c04813eb9"
-					(reference "D17")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "DS_Peripherals:INA190A1IDCK")
 		(at 283.21 63.5 0)
 		(unit 1)
@@ -23543,6 +23401,147 @@
 			(project "PDNode-Mini_110"
 				(path "/f9e05184-c88b-4a88-ae9c-ab2bdb32be7c/c5103ceb-5325-4a84-a025-9638a412984e/c9beb4a8-082f-4387-92a5-588c04813eb9"
 					(reference "TP1307")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DS_Opto:Yellow 0805 Basic")
+		(at 233.68 252.73 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a6d04847-b7d6-49fd-9b6d-84b1bd49ba7f")
+		(property "Reference" "D17"
+			(at 235.2675 242.57 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Yellow"
+			(at 235.2675 245.11 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "DS_Opto:LED_0805_2012Metric"
+			(at 234.696 235.204 0)
+			(hide yes)
+			(show_name yes)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 234.696 245.11 0)
+			(hide yes)
+			(show_name yes)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "175mcd 40mW 584nm~594nm 596nm Discrete Diode Water Clear Yellow 0805 LED Indication - Discrete ROHS"
+			(at 234.696 241.3 0)
+			(hide yes)
+			(show_name yes)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "KT-0805Y"
+			(at 234.696 247.142 0)
+			(hide yes)
+			(show_name yes)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MFR" "Hubei KENTO Elec"
+			(at 234.696 243.078 0)
+			(hide yes)
+			(show_name yes)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC_PART" "C2296"
+			(at 234.696 237.236 0)
+			(hide yes)
+			(show_name yes)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "ROHS" "YES"
+			(at 234.696 239.268 0)
+			(hide yes)
+			(show_name yes)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Size" "0805"
+			(at 235.2675 247.65 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "3ce63886-d8f6-41ad-be95-60aecf3f4e95")
+		)
+		(pin "1"
+			(uuid "6ea99e74-424a-474a-8fcd-6f67db3831c5")
+		)
+		(instances
+			(project "PDNode-Mini_110"
+				(path "/f9e05184-c88b-4a88-ae9c-ab2bdb32be7c/c5103ceb-5325-4a84-a025-9638a412984e/c9beb4a8-082f-4387-92a5-588c04813eb9"
+					(reference "D17")
 					(unit 1)
 				)
 			)
