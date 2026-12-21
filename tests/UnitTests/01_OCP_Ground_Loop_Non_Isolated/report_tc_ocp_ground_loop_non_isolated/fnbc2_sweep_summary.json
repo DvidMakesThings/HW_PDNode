@@ -1,0 +1,82 @@
+{
+  "name": "FNB-C2 continuous recording, load sweep",
+  "instrument": "FNIRSI FNB-C2",
+  "quantity": "current",
+  "unit": "A",
+  "stats": {
+    "n": 571,
+    "min": 0.0,
+    "max": 3.01686,
+    "mean": 1.7148599163261335,
+    "median": 1.7659033333333334,
+    "stdev": 0.8013128985364284,
+    "rms": 1.8925438889121307,
+    "p2p": 3.01686
+  },
+  "chart_stats": {
+    "current": {
+      "n": 571,
+      "min": 0.0,
+      "max": 3.01686,
+      "mean": 1.7148599163261335,
+      "median": 1.7659033333333334,
+      "stdev": 0.8013128985364284,
+      "rms": 1.8925438889121307,
+      "p2p": 3.01686
+    },
+    "voltage": {
+      "n": 571,
+      "min": 0.0,
+      "max": 11.93975,
+      "mean": 11.329083012724823,
+      "median": 11.67112,
+      "stdev": 1.957449992620237,
+      "rms": 11.496652644649528,
+      "p2p": 11.93975
+    },
+    "power": {
+      "n": 571,
+      "min": 0.0,
+      "max": 34.700694887100006,
+      "mean": 19.90342153973042,
+      "median": 20.361919387500002,
+      "stdev": 9.214877088362629,
+      "rms": 21.929693061669706,
+      "p2p": 34.700694887100006
+    }
+  },
+  "limits": {
+    "lower": null,
+    "upper": null,
+    "stat_limits": {}
+  },
+  "passed": true,
+  "sample_violations": 0,
+  "first_violation_t": null,
+  "worst_value": null,
+  "stat_violations": [],
+  "energy_wh": 0.3156715195997811,
+  "charge_ah": 0.02719796499173582,
+  "interval_s": 0.1,
+  "duration_s": 57.014196157455444,
+  "samples_raw": 5144,
+  "samples_resampled": 571,
+  "start_time": 1797777741.090444,
+  "output_dir": null,
+  "files": {
+    "csv": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_fnbc2.csv",
+    "csv_resampled": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_fnbc2_resampled.csv",
+    "chart_current": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_current_chart.json",
+    "chart_voltage": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_voltage_chart.json",
+    "chart_power": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_power_chart.json",
+    "png_current": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_current.png",
+    "png_voltage": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_voltage.png",
+    "png_power": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_power.png",
+    "summary": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_summary.json"
+  },
+  "plots": {
+    "fnbc2_sweep_current": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_current.png",
+    "fnbc2_sweep_voltage": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_voltage.png",
+    "fnbc2_sweep_power": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/01_OCP_Ground_Loop_Non_Isolated/report_tc_ocp_ground_loop_non_isolated/fnbc2_sweep_power.png"
+  }
+}

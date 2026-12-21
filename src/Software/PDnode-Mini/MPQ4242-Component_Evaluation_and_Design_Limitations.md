@@ -120,7 +120,17 @@ Direct control of the converter output voltage and current limit also depends on
 
 When `I2C_CTL_VOUT_EN` is disabled, the internal PD engine controls the converter rather than the host-programmed voltage and current setpoints.
 
+The datasheet describes no adjustment of the constant-current limit by the PD engine. With `I2C_CTL_VOUT_EN` disabled, the CC limit is the `IOUT_LIM` value of the OTP configuration (default `0x48`, 3.6A) for every contract. A CC limit that matches the negotiated PDO therefore requires host control of both voltage and current limit.
+
 PDNode-Mini implements runtime PDO configuration to avoid relying exclusively on the factory-programmed 45W profile.
+
+PDNode-Mini also takes host control of the output (`CFG_PD_OUTPUT_I2C_CONTROL`). From the first contract with another PDO than PDO1 on, the firmware keeps `I2C_CTL_VOUT_EN` set and writes the voltage and effective advertised current of the selected fixed PDO to `VOUT_L`/`VOUT_H` and `IOUT_LIM`, applied with `GO_BIT`, whenever the contract changes. `IOUT_LIM` is scaled for RSENS = 10 mOhm; with the 12 mOhm shunts of the reworked hardware it is written as the current x 12/10 (3 A: `0x48`). The PD engine still negotiates, checks the cable and reduces power.
+
+This mode has three consequences:
+
+- With PDO1 (5 V) as the first contract of a sink, the controller does not complete `GO_BIT` (observed on the board). Until another PDO is selected, the PD engine controls the output and the firmware does not set the current limit.
+- The device does not report the voltage a sink requests inside a PPS range. PPS objects are therefore not advertised while the host controls the output.
+- The host polls the controller. Voltage and current limit follow a new contract at the next poll, not within the PD transition itself.
 
 The ability to configure a 100W PDO does not verify continuous 100W operation. The manufacturer specifies 100W as peak output power. Operation above the factory-configured 45W rating requires additional electrical and thermal validation.
 

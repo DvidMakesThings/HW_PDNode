@@ -52,8 +52,8 @@ const HEALTH_INFO = [
   'The power monitor of the USB-A ports does not answer. USB-A values are not available.',
   'A measurement of the analog inputs failed. Supply and output values are not available.',
   'An internal task stopped responding. The unit restarts through its watchdog.',
-  'A power profile or protection settings could not be written to a PD port controller. Use Save and apply ' +
-    'again, or restart the port.',
+  'A power profile, protection settings or the output voltage and current limit could not be written to a PD ' +
+    'port controller. Use Save and apply again, or restart the port.',
   'The settings memory does not answer.',
   'The Ethernet interface chip does not answer.',
   'A measured value of a USB-A port is outside the warning limits set on the Port setup page. The port is not ' +
@@ -351,7 +351,8 @@ function bitNames(value, texts) {
  *         boolean, volts, amperes and watts for mV, mA and mW, otherwise the value followed by its unit.
  * @param  name   Parameter name without a port number.
  * @param  index  Index of the element of a per-port parameter, starting at 0; ignored for a single value.
- * @param  bits   Texts of the bits when the value is a bit mask; may be omitted.
+ * @param  bits   Texts of the bits when the value is a bit mask, or a function that converts the value to text;
+ *                may be omitted.
  * @return Text of the value, or NOT_AVAILABLE when the device reports it as null or does not know the parameter.
  */
 function paramText(name, index, bits) {
@@ -362,6 +363,9 @@ function paramText(name, index, bits) {
   }
   if (!item || value === null || value === undefined) {
     return NOT_AVAILABLE;
+  }
+  if (typeof bits == 'function') {
+    return bits(value);
   }
   if (bits) {
     return bitNames(value, bits);

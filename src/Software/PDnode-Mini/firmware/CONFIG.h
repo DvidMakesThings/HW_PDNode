@@ -89,6 +89,17 @@
  *  its factory (OTP) configuration, which is 45 W on the MPQ4242-0001;
  *  1 = the stored profile is written to the controller. */
 #define CFG_PD_PROFILE_MODE_DEFAULT     0U
+/** Control of the output of every USB-PD port.
+ *  1 = the MCU controls output voltage and constant-current limit of the
+ *      MPQ4242 over I2C (CTL_SYS2.I2C_CTL_VOUT_EN = 1, VOUT_H/VOUT_L,
+ *      IOUT_LIM, GO_BIT): VOUT follows the selected fixed PDO and the current
+ *      limit its advertised current. While PDO1 is the first contract of a
+ *      sink, the PD engine keeps control until another PDO is selected. APDOs (PPS) are not advertised in either
+ *      profile mode, because the sink-requested PPS voltage is not reported.
+ *  0 = the USB PD engine of the MPQ4242 controls VOUT; the current limit is
+ *      the IOUT_LIM value of the controller; APDOs are advertised as
+ *      configured. */
+#define CFG_PD_OUTPUT_I2C_CONTROL       1U
 /** Stored profile of a port before the user changes it. It only takes effect
  *  when a port is switched to mode 1. Seven power data objects, each
  *  { type, voltage mV, minimum voltage mV, current mA } with type 0 = not
@@ -322,6 +333,9 @@
  *  firmware write the profile again. */
 #define CFG_PD_PROFILE_CHECK_MS         2000U
 #define CFG_PD_PROFILE_RETRY_MS         5000U               /**< Pause before retrying a failed profile write. */
+/** Pause before an output setting (CFG_PD_OUTPUT_I2C_CONTROL) that could not
+ *  be applied is tried again. A different setting is applied at once. */
+#define CFG_PD_OUTPUT_RETRY_MS          1000U
 /** While a device is attached without a contract, the controller is made to
  *  send its source capabilities again every CFG_PD_CAPS_RESEND_PERIOD_MS (at
  *  most once per poll), from CFG_PD_CAPS_RESEND_START_MS after attachment
@@ -342,7 +356,9 @@
  *  fault event. The controller protects itself (current limit with hard
  *  reset and hiccup, shutdown when hot); a larger value lets a single event
  *  pass and only switches off a fault that is read again in the next polls.
- *  Every event is logged and recorded in pd.fault_* in any case. */
+ *  Not for an over-current (FAULT with STATUS1.CC_CV): that disables the port
+ *  (pd.enable = 0, no fault recovery) at the first poll that reads it. Every
+ *  event is logged and recorded in pd.fault_* in any case. */
 #define CFG_PD_FAULT_CONFIRM_POLLS      10U
 /** Low time of the enable input when a controller is restarted. Longer than
  *  the 650 ms USB PD allows a source to bring VBUS to 0 V (tSafe0V). */
@@ -502,6 +518,10 @@
  *  set in OTP). With CFG_PD_SHUNT_UOHM above it, the converter limits at
  *  setting x CFG_MPQ4242_RSENS_UOHM / CFG_PD_SHUNT_UOHM. */
 #define CFG_MPQ4242_RSENS_UOHM          10000U
+/** Longest wait for the MPQ4242 to clear CTL_SYS0.GO_BIT after VOUT and
+ *  IOUT_LIM were written. The slowest VOUT slew rate is 0.08 mV/us at VREF,
+ *  1 V/ms at VOUT: 3.3 V to 22.5 V takes 19.2 ms. IOUT_LIM ramps at 1 mA/us. */
+#define CFG_MPQ4242_GO_TIMEOUT_MS       50U
 /** Voltage of PDO1 written with a stored profile (CTL_SYS17.VBUS_VOLTAGE):
  *  0 = 5.00 V, 1 = 5.05 V, 2 = 5.10 V, 3 = 5.15 V. 3 is the value the
  *  MPQ4242-0001 starts with, so a stored profile behaves like the factory
@@ -630,6 +650,9 @@
 #define CFG_PD_PORT_MAX                 8U                  /**< Ports addressable by TCA9548A and MCP23017 port B. */
 #define CFG_FWSTORE_SLOT_COUNT          (CFG_FWSTORE_SIZE / CFG_FWSTORE_SLOT_SIZE)
 
+#if (CFG_PD_OUTPUT_I2C_CONTROL != 0U) && (CFG_PD_OUTPUT_I2C_CONTROL != 1U)
+#error "CFG_PD_OUTPUT_I2C_CONTROL must be 0 or 1"
+#endif
 #if (CFG_PD_PORT_COUNT < 1U) || (CFG_PD_PORT_COUNT > CFG_PD_PORT_MAX)
 #error "CFG_PD_PORT_COUNT must be 1..8"
 #endif

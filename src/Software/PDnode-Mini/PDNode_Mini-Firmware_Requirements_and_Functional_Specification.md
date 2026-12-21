@@ -1414,6 +1414,30 @@ USB-C PD output measurements:
   with their outputs connected to the unused analog multiplexer inputs
   I8 to I11.
 
+USB-C PD output voltage and current limit:
+
+- In USB-PD mode the MPQ4242 changes neither the constant-current limit
+  IOUT_LIM (OTP default 3.6A) nor its VOUT registers per contract. IOUT_LIM
+  takes effect only while CTL_SYS2.I2C_CTL_VOUT_EN is set, and then VOUT also
+  follows the I2C registers.
+- The firmware therefore controls output voltage and constant-current limit
+  of every controller through I2C (`CFG_PD_OUTPUT_I2C_CONTROL` = 1) and keeps
+  I2C_CTL_VOUT_EN set once it has taken control. For the selected fixed PDO,
+  VOUT is its voltage and the current limit its effective advertised current
+  after cable rating and power derating (contract power / PDO voltage, at most
+  the PDO current), applied with GO_BIT. IOUT_LIM is scaled for RSENS =
+  10 mOhm (OTP); with the 12 mOhm shunts it is written as limit x 12/10. Without a contract (no sink, or a sink
+  that has not negotiated yet) nothing is written; control is taken at the
+  first contract with another PDO than PDO1.
+- While PDO1 (5 V) is the first contract of a sink, the PD engine controls
+  VOUT (I2C_CTL_VOUT_EN = 0): the controller does not complete GO_BIT in that
+  state.
+- The settings follow a contract change at the next status poll (250 ms).
+- The controller does not report the voltage a sink requests inside a PPS
+  range. PPS/APDO objects are therefore not advertised while the firmware
+  controls VOUT, in the factory configuration and in stored profiles.
+  Stored PPS objects are kept for a later revision.
+
 CAN bit rates:
 
 - A changed bit rate takes effect after a restart of the device.

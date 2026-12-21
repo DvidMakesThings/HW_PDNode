@@ -28,7 +28,8 @@ def main():
         "in.voltage": 18020, "in.current": 2345, "in.power": 42257, "in.pgood": 1,
         "net.link": 1, "net.active_ip": "192.168.0.24", "net.speed": 100,
         "can.supply": 0, "can.termination": 1, "can.peer": 1, "usb.role": 1, "usb.stick": 0,
-        "usb.front_fault": 0, "usba.monitor_ok": 1, "pd.current_source": 0, "sys.meas_clearing": 0,
+        "usb.front_fault": 0, "usba.monitor_ok": 1, "pd.current_source": 0, "pd.output_control": 1,
+        "sys.meas_clearing": 0,
     }
     for kind, count in [("pd", 4), ("usba", 2)]:
         for field in ["enable", "present", "comm_ok", "attached", "state"]:
@@ -40,6 +41,7 @@ def main():
                    "pd.measured_current": [None] * 4, "pd.measured_power": [None] * 4,
                    "pd.contract_voltage": [9000, 15000, 20000, 5000], "pd.contract_current": [3000] * 4,
                    "pd.contract_power": [27000, 45000, 60000, 15000],
+                   "pd.output_state": [1] * 4, "pd.iout_limit": [3000] * 4,
                    "usba.voltage": [5010, 5020], "usba.current": [250, 125], "usba.power": [1252, 627]})
     records = []
     for channel in range(7):

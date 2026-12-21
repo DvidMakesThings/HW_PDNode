@@ -63,7 +63,7 @@ A layer only calls the layers below it:
 | `fault_recovery` | Recovery after a port fault: manual or automatic with retry limit and delay; used by `pd_ports` and `usba_ports` |
 | `diag` | Register read-out of the PD controllers, the PAC1720 and the Ethernet PHY for the diagnostics of the web interface and the command line |
 | `syslog` | Event log in RAM |
-| `pd_ports` | USB-C PD ports: enable outputs, start-up state, MPQ4242 status and advertised objects, stored power profiles and protection settings and their upkeep, fault recovery, VBUS measurement |
+| `pd_ports` | USB-C PD ports: enable outputs, start-up state, MPQ4242 status and advertised objects, stored power profiles and protection settings and their upkeep, output voltage and constant-current limit of the selected object (`CFG_PD_OUTPUT_I2C_CONTROL`), fault recovery, VBUS measurement |
 | `usba_ports` | Rear USB-A ports: enable, start-up state, fault and fault recovery, PAC1720 configuration, measurement and limits |
 | `power_mon` | Supply voltage and current, CAN supply current, management VBUS, analog multiplexer |
 | `measurement_log` | Once per second, a copy of the cached measurements of the power task into a queue; a separate task writes the queue into seven flash rings; history pages and CSV conversion for the web server |
@@ -128,9 +128,9 @@ The MCP23017 keeps its outputs while the MCU restarts, so PD ports that were on 
 
 The power task starts the measurement logger after the other application tasks. After each measurement cycle of the power task, `measurement_log_capture()` copies the cached measured values once a second has passed since the last copy. It does not access the flash or the hardware. Logging does not depend on a connected management interface. See [Measurement logging](19-measurement-logging.md) for scheduling, power-loss recovery and memory accounting.
 
-Defaults of a new or factory-reset unit: PD ports enabled with the factory configuration of the controllers (45 W), USB-A outputs off, CAN supply off, CAN termination on, DHCP on.
+Defaults of a new or factory-reset unit: PD ports enabled with the factory configuration of the controllers (45 W; without PPS objects while `CFG_PD_OUTPUT_I2C_CONTROL` = 1), USB-A outputs off, CAN supply off, CAN termination on, DHCP on.
 
-The state of a port after a start follows `pd.startup` / `usba.startup` (off, on, or the state it had when it was last switched). For a port in the mode "stored profile", the power task writes the power profile again after every start of its controller.
+The state of a port after a start follows `pd.startup` / `usba.startup` (off, on, or the state it had when it was last switched). For a port in the mode "stored profile", the power task writes the power profile again after every start of its controller. With `CFG_PD_OUTPUT_I2C_CONTROL` = 1 (default) the power task also sets output voltage and constant-current limit of every controller to the selected fixed object in every poll in which they differ, and keeps PPS objects from being advertised (see [Hardware drivers](03-hardware-drivers.md), section 1, "Output control").
 
 The power task writes the connection and the contract of every PD port to the event log when they change:
 
@@ -138,6 +138,8 @@ The power task writes the connection and the contract of every PD port to the ev
 - "PD port 2: contract PDO2 fixed 9.00 V 3.00 A 27.00 W". For a PPS object the message has no voltage, because the controller does not report it.
 - "PD port 2: contract ended", when the device stays connected without a contract
 - "PD port 2: device removed"
+- "PD port 2: first contract PDO1, VOUT left to the controller", when a sink starts with 5 V; the firmware sets the output from the first other object on
+- "PD port 2: output 9000 mV / 3000 mA (PDO2)", when the firmware set output voltage and current limit; ", VOUT control taken over" the first time after a start of the controller. "PD port 2: output 9000 mV / 3000 mA failed: GO_BIT stuck, CTL_SYS0 01h" when it failed, with the step that failed (I2C read or write, GO_BIT not cleared within `CFG_MPQ4242_GO_TIMEOUT_MS`, or a register that read back a different value) and the register value
 
 The values are the contract the controller reports, not measurements.
 

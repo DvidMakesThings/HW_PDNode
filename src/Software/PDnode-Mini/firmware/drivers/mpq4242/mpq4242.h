@@ -48,8 +48,10 @@ extern "C" {
 #define MPQ4242_REG_VOUT_L      0x1AU  /**< VOUT[2:0]. */
 #define MPQ4242_REG_VOUT_H      0x1BU  /**< VOUT[10:3]. */
 #define MPQ4242_REG_IOUT_LIM    0x1CU  /**< Output current limit threshold. */
+#define MPQ4242_REG_CTL_SYS0    0x1DU  /**< D0 = GO_BIT: apply VOUT_H/VOUT_L and IOUT_LIM; cleared by the controller. */
 #define MPQ4242_REG_CTL_SYS1    0x1EU  /**< D7 = SEND_SRC_CAP; D3..D0 = I2C address bits. */
-#define MPQ4242_REG_CTL_SYS5    0x22U  /**< D5..D4 = CC_BLANK_TIMER. */
+#define MPQ4242_REG_CTL_SYS2    0x1FU  /**< D1 = I2C_CTL_VOUT_EN: VOUT and IOUT_LIM follow the I2C registers. */
+#define MPQ4242_REG_CTL_SYS5    0x22U  /**< D6 = PPS_3A_5A; D5..D4 = CC_BLANK_TIMER. */
 #define MPQ4242_REG_CTL_SYS6    0x23U  /**< VBATT_LOW1_PDP, 0.5 W per LSB. */
 #define MPQ4242_REG_CTL_SYS8    0x25U  /**< VBATT_LOW2_PDP, 0.5 W per LSB. */
 #define MPQ4242_REG_CTL_SYS10   0x27U  /**< OTW1_PDP, 0.5 W per LSB. */
@@ -88,6 +90,16 @@ extern "C" {
 #define MPQ4242_CURRENT_MAX_MA       5000U   /**< Output current rating of the device: 5 A. */
 #define MPQ4242_POWER_MAX_MW         100000UL /**< Recommended operating conditions: output "5A or 100W peak". */
 #define MPQ4242_CABLE_3A_LIMIT_MA    3000U   /**< Above 3 A the device needs a cable rated for 5 A. */
+#define MPQ4242_FIXED_5A_MIN_MV      20000U  /**< Fixed PDOs below this voltage are limited to 3 A. */
+/** @} */
+
+/** @name Output setting over I2C (VOUT_H/VOUT_L, IOUT_LIM)
+ *  @{ */
+#define MPQ4242_VOUT_OFFSET_MV       2500U   /**< VOUT = code x 10 mV + 2.5 V (datasheet equation 2). */
+#define MPQ4242_VOUT_STEP_MV         10U     /**< Unit of VOUT[10:0]. */
+#define MPQ4242_IOUT_LIM_STEP_MA     50U     /**< Unit of IOUT_LIM. */
+#define MPQ4242_IOUT_LIM_MIN_MA      1000U   /**< Lowest current limit. */
+#define MPQ4242_IOUT_LIM_MAX_MA      6350U   /**< Highest current limit. */
 /** @} */
 
 /** Type of a power data object. */
@@ -132,6 +144,7 @@ typedef struct
   uint32_t max_request_ma;  /**< MAX_REQ_CUR in mA: current the sink asked for with the mismatch bit. */
   uint32_t vout_register_mv; /**< Content of VOUT_H/VOUT_L converted to mV. A setting, not a measurement. */
   uint32_t iout_limit_ma;   /**< IOUT_LIM in mA: constant-current limit of the converter in effect. A setting. */
+  bool     vout_i2c_control; /**< CTL_SYS2.I2C_CTL_VOUT_EN: VOUT and IOUT_LIM follow the I2C registers. */
   uint8_t  raw[4];          /**< STATUS1, STATUS2, STATUS3, FW_REV as read. */
 } mpq4242_status_t;
 
@@ -145,6 +158,14 @@ typedef struct
   uint32_t current_ma;     /**< Contract power divided by the PDO voltage (PPS: by the maximum voltage). */
   uint32_t power_mw;       /**< Contract power as reported by STATUS3. */
 } mpq4242_contract_t;
+
+/** Output voltage and constant-current limit of the active contract, see
+ *  mpq4242_output_target() and mpq4242_set_output(). */
+typedef struct
+{
+  uint32_t vout_mv;   /**< Output voltage in mV. */
+  uint32_t limit_ma;  /**< Constant-current limit in mA, a multiple of MPQ4242_IOUT_LIM_STEP_MA. */
+} mpq4242_output_t;
 
 /* -- Bus access ------------------------------------------------------------- */
 
@@ -235,6 +256,54 @@ bool mpq4242_send_source_capabilities(void);
 bool mpq4242_send_hard_reset(void);
 
 /**
+ * @brief  Set or clear CTL_SYS5.PPS_3A_5A of the reachable controller: the
+ *         maximum APDO current after power sharing, low input voltage, OTW or
+ *         NTC power reduction (0 = 3 A, 1 = 5 A with a 5 A cable). The other
+ *         bits of the register are kept.
+ * @param  enable   true = 5 A.
+ * @param  written  Set to true when the register was written.
+ * @return true when the controller holds the requested value.
+ */
+bool mpq4242_set_pps_5a(bool enable, bool *written);
+
+/**
+ * @brief  Set output voltage and constant-current limit of the reachable
+ *         controller over I2C and leave CTL_SYS2.I2C_CTL_VOUT_EN set.
+ *
+ * Sequence: write VOUT_L, VOUT_H and IOUT_LIM; set I2C_CTL_VOUT_EN when it is
+ * not set yet (the registers already hold the new values when the controller
+ * takes over VOUT); set CTL_SYS0.GO_BIT; wait up to CFG_MPQ4242_GO_TIMEOUT_MS
+ * until the controller has completed the change and cleared GO_BIT; read
+ * VOUT_H/VOUT_L, IOUT_LIM and CTL_SYS2 back. Reserved bits and the other bits
+ * of the registers are kept. When GO_BIT is not cleared in time, GO_BIT and
+ * I2C_CTL_VOUT_EN are cleared: the PD engine controls VOUT again.
+ *
+ * @param  output  Voltage, MPQ4242_VOUT_OFFSET_MV..MPQ4242_VOLTAGE_MAX_MV, and
+ *                 current limit, MPQ4242_IOUT_LIM_MIN_MA..MPQ4242_IOUT_LIM_MAX_MA.
+ *                 Both are rounded down to the register resolution.
+ * @return true when GO_BIT was cleared and the registers read back with the
+ *         requested values and I2C_CTL_VOUT_EN set.
+ */
+bool mpq4242_set_output(const mpq4242_output_t *output);
+
+/**
+ * @brief  Give the control of VOUT back to the PD engine of the reachable
+ *         controller: clear CTL_SYS2.I2C_CTL_VOUT_EN. The other bits of the
+ *         register are kept.
+ * @param  None
+ * @return true when I2C_CTL_VOUT_EN reads back as 0.
+ */
+bool mpq4242_release_output(void);
+
+/**
+ * @brief  Step at which the last mpq4242_set_output() failed, for the event log.
+ * @param  value  Receives the register value read at that step; may be NULL.
+ * @param  valid  Receives whether *value is meaningful; may be NULL.
+ * @return Description of the step, "" after a success.
+ */
+const char *mpq4242_output_error(uint8_t *value, bool *valid);
+
+/**
  * @brief  Read the voltage of PDO1 of the reachable controller
  *         (CTL_SYS17.VBUS_VOLTAGE).
  * @param  code  Receives the field: 0 = 5.00 V, 1 = 5.05 V, 2 = 5.10 V, 3 = 5.15 V.
@@ -305,6 +374,52 @@ uint32_t mpq4242_pdo_image_max_power_mw(const uint8_t *image);
  * @return None
  */
 void mpq4242_contract(const mpq4242_status_t *status, const uint8_t *image, mpq4242_contract_t *contract);
+
+/**
+ * @brief  Tell whether a PDO image needs CTL_SYS5.PPS_3A_5A: an enabled APDO
+ *         advertises more than 3 A.
+ * @param  image  MPQ4242_PDO_IMAGE_BYTES bytes.
+ * @return true when 5 A PPS capability is required.
+ */
+bool mpq4242_pps_5a_required(const uint8_t *image);
+
+/**
+ * @brief  Tell whether a PDO image advertises an APDO (PPS).
+ * @param  image  MPQ4242_PDO_IMAGE_BYTES bytes.
+ * @return true when an enabled object is a PPS object.
+ */
+bool mpq4242_pdo_image_has_pps(const uint8_t *image);
+
+/**
+ * @brief  Switch off every APDO (PPS) of a PDO image: their enable bits in
+ *         PDO_SET1 are cleared, their values are kept.
+ * @param  image  MPQ4242_PDO_IMAGE_BYTES bytes, updated in place.
+ * @return None
+ */
+void mpq4242_pdo_image_disable_pps(uint8_t *image);
+
+/**
+ * @brief  Output voltage and constant-current limit for the active fixed
+ *         contract of a controller.
+ *
+ * Voltage: the voltage of the selected fixed PDO; for PDO1 5.00 V +
+ * pdo1_code x 50 mV. Current limit: the effective advertised current, that
+ * is the contract power (STATUS3: voltage x maximum current) divided by the
+ * PDO voltage, which covers power reduction; at most the current of the PDO,
+ * at most 3 A for a PDO below 20 V and at most 3 A without a 5 A cable. The
+ * limit is rounded down to MPQ4242_IOUT_LIM_STEP_MA and kept within
+ * MPQ4242_IOUT_LIM_MIN_MA..MPQ4242_IOUT_LIM_MAX_MA. Without a contract (no
+ * sink, or a sink that has not negotiated yet) there is no setting.
+ *
+ * @param  status     Status read with mpq4242_read_status().
+ * @param  image      PDO image read from the same device.
+ * @param  pdo1_code  CTL_SYS17.VBUS_VOLTAGE, see mpq4242_get_pdo1_voltage().
+ * @param  output     Receives voltage and current limit.
+ * @return false without a contract, for a PPS contract, without an image, or when the selected
+ *         PDO is not an enabled fixed PDO of the image.
+ */
+bool mpq4242_output_target(const mpq4242_status_t *status, const uint8_t *image, uint8_t pdo1_code,
+                           mpq4242_output_t *output);
 
 /** Protection settings of the controller that can be written over I2C. The
  *  value of a setting is the code of its register field. */

@@ -137,6 +137,128 @@ static void test_pdo(void)
 }
 
 /**
+ * @brief  Output setting of the active contract.
+ * @param  status     Status with the contract.
+ * @param  image      PDO image.
+ * @param  pdo1_code  CTL_SYS17.VBUS_VOLTAGE.
+ * @param  vout_mv    Expected voltage.
+ * @param  limit_ma   Expected current limit.
+ * @return true when the target matches.
+ */
+static bool target_is(const mpq4242_status_t *status, const uint8_t *image, uint8_t pdo1_code, uint32_t vout_mv,
+                      uint32_t limit_ma)
+{
+  mpq4242_output_t output = { 0, 0 };
+
+  return mpq4242_output_target(status, image, pdo1_code, &output) && output.vout_mv == vout_mv &&
+         output.limit_ma == limit_ma;
+}
+
+/**
+ * @brief  Set the contract part of a status.
+ * @param  status  Status, cleared and marked attached.
+ * @param  index   Selected PDO, 0 = no contract.
+ * @param  pps     Selected PDO is an APDO.
+ * @param  mw      Contract power (STATUS3) in mW.
+ * @param  cable   5 A cable.
+ * @return None
+ */
+static void contract_set(mpq4242_status_t *status, uint8_t index, bool pps, uint32_t mw, bool cable)
+{
+  memset(status, 0, sizeof *status);
+  status->attached = true;
+  status->pdo_index = index;
+  status->pdo_is_pps = pps;
+  status->contract_mw = mw;
+  status->cable_5a = cable;
+}
+
+/**
+ * @brief  Checks of the output setting that follows the fixed contract and
+ *         of switching off the APDOs of an image.
+ * @param  None
+ * @return None
+ */
+static void test_output_target(void)
+{
+  uint8_t image[MPQ4242_PDO_IMAGE_BYTES];
+  uint8_t copy[MPQ4242_PDO_IMAGE_BYTES];
+  mpq4242_output_t output;
+  mpq4242_status_t status;
+
+  memset(image, 0, sizeof image);
+  CHECK("output: profile 5/9/12 V 3 A, 20 V 3 A, 20 V 5 A, pps 5 A",
+        put(image, 1, MPQ4242_PDO_FIXED, 5000, 0, 3000) && put(image, 2, MPQ4242_PDO_FIXED, 9000, 0, 3000) &&
+        put(image, 3, MPQ4242_PDO_FIXED, 12000, 0, 3000) && put(image, 4, MPQ4242_PDO_FIXED, 20000, 0, 3000) &&
+        put(image, 5, MPQ4242_PDO_FIXED, 20000, 0, 5000) && put(image, 6, MPQ4242_PDO_PPS, 20000, 3300, 5000));
+
+  contract_set(&status, 1, false, 15000, false);
+  CHECK("output: PDO1 5 V / 3 A -> 5.15 V (code 3), 3.00 A", target_is(&status, image, 3, 5150, 3000));
+  contract_set(&status, 2, false, 27000, false);
+  CHECK("output: 9 V / 3 A -> 9 V, 3.00 A", target_is(&status, image, 3, 9000, 3000));
+  contract_set(&status, 3, false, 36000, false);
+  CHECK("output: 12 V / 3 A -> 12 V, 3.00 A", target_is(&status, image, 3, 12000, 3000));
+  contract_set(&status, 4, false, 60000, false);
+  CHECK("output: 20 V / 3 A -> 20 V, 3.00 A", target_is(&status, image, 3, 20000, 3000));
+  contract_set(&status, 5, false, 100000, true);
+  CHECK("output: 20 V / 5 A, 5 A cable -> 20 V, 5.00 A", target_is(&status, image, 3, 20000, 5000));
+  contract_set(&status, 5, false, 100000, false);
+  CHECK("output: 20 V / 5 A, 3 A cable -> 3.00 A", target_is(&status, image, 3, 20000, 3000));
+  contract_set(&status, 5, false, 45000, true);
+  CHECK("output: 20 V / 5 A reduced to 45 W -> 2.25 A, not the configured 5 A",
+        target_is(&status, image, 3, 20000, 2250));
+  contract_set(&status, 2, false, 19500, false);
+  CHECK("output: rounded down to 50 mA (19.5 W / 9 V -> 2.15 A)", target_is(&status, image, 3, 9000, 2150));
+  contract_set(&status, 2, false, 4500, false);
+  CHECK("output: below 1 A -> lowest setting 1.00 A", target_is(&status, image, 3, 9000, 1000));
+  image[0x06] = 200;  /* 9 V 4 A written directly: the controller sends 3 A. */
+  contract_set(&status, 2, false, 36000, true);
+  CHECK("output: fixed below 20 V at most 3 A", target_is(&status, image, 3, 9000, 3000));
+  image[0x06] = 150;
+
+  contract_set(&status, 0, false, 15000, false);
+  CHECK("output: no contract, sink attached -> no setting", !mpq4242_output_target(&status, image, 3, &output));
+  contract_set(&status, 0, false, 7500, false);
+  status.attached = false;
+  CHECK("output: no sink -> no setting", !mpq4242_output_target(&status, image, 3, &output));
+  contract_set(&status, 6, true, 100000, true);
+  CHECK("output: no setting for a PPS contract", !mpq4242_output_target(&status, image, 3, &output));
+  contract_set(&status, 6, false, 100000, true);
+  CHECK("output: selected PDO is no fixed PDO in the image -> none", !mpq4242_output_target(&status, image, 3, &output));
+  contract_set(&status, 7, false, 45000, true);
+  CHECK("output: selected PDO switched off in the image -> none", !mpq4242_output_target(&status, image, 3, &output));
+  CHECK("output: no image -> none", !mpq4242_output_target(&status, NULL, 3, &output));
+
+  CHECK("image with an APDO", mpq4242_pdo_image_has_pps(image));
+  memcpy(copy, image, sizeof copy);
+  mpq4242_pdo_image_disable_pps(copy);
+  CHECK("APDOs switched off, values and fixed PDOs kept",
+        !mpq4242_pdo_image_has_pps(copy) && (copy[0x00] & 0x3F) == 0x0F && copy[0x01] == image[0x01] &&
+        memcmp(&copy[0x02], &image[0x02], sizeof copy - 2U) == 0);
+  CHECK("switched-off APDO is no APDO", !mpq4242_pdo_image_has_pps(copy));
+}
+
+/**
+ * @brief  Checks of the PPS_3A_5A requirement of a PDO image.
+ * @param  None
+ * @return None
+ */
+static void test_pps_5a(void)
+{
+  uint8_t image[MPQ4242_PDO_IMAGE_BYTES];
+
+  memset(image, 0, sizeof image);
+  CHECK("pps 5 A: profile with 20 V 5 A and pps 3.3-20 V 5 A",
+        put(image, 1, MPQ4242_PDO_FIXED, 5000, 0, 3000) && put(image, 2, MPQ4242_PDO_FIXED, 20000, 0, 5000) &&
+        put(image, 3, MPQ4242_PDO_PPS, 20000, 3300, 5000));
+  CHECK("pps 5 A required: pps object above 3 A", mpq4242_pps_5a_required(image));
+  put(image, 3, MPQ4242_PDO_OFF, 20000, 3300, 5000);
+  CHECK("pps 5 A not required: that object switched off", !mpq4242_pps_5a_required(image));
+  put(image, 3, MPQ4242_PDO_PPS, 20000, 3300, 3000);
+  CHECK("pps 5 A not required: pps at 3 A, fixed 20 V at 5 A", !mpq4242_pps_5a_required(image));
+}
+
+/**
  * @brief  Checks of the PAC1720 conversions: results, limits and the check of
  *         a channel configuration. The shunt is the one of the board.
  * @param  None
@@ -358,6 +480,8 @@ static void test_fault_recovery(void)
 int main(void)
 {
   test_pdo();
+  test_pps_5a();
+  test_output_target();
   test_pac();
   test_can_timing();
   test_fault_recovery();

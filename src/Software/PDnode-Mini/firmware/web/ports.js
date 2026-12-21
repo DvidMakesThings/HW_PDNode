@@ -4,7 +4,9 @@
  *         port. Profiles: power profiles that are defined once, stored on the device and assigned to any number
  *         of PD ports. PD port: name, behaviour at power-up and after a fault, and the voltages the port offers
  *         (factory profile, a library profile or a table of its own). USB-A port: name, behaviour and warning
- *         limits. Protection and measurement settings are on the Advanced options page.
+ *         limits. Protection and measurement settings are on the Advanced options page. While the firmware sets
+ *         output voltage and current limit (pd.output_control 1) PPS cannot be selected and a stored PPS object
+ *         is not offered.
  */
 'use strict';
 
@@ -26,6 +28,9 @@ const FACTORY_POWER_MW = 45000;
 /** Objects of the factory profile of the MPQ4242-0001 (45 W: 5 V, 9 V and 15 V at 3 A, 20 V at 2.25 A), shown
  *  while the controller cannot be read. Same values as CFG_PD_PROFILE_DEFAULT. */
 const FACTORY_PDOS = [[1, 5, 3], [1, 9, 3], [1, 15, 3], [1, 20, 2.25], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
+/** Note above a profile table while the firmware sets output voltage and current limit (pd.output_control 1). */
+const PPS_OFF_NOTE = 'Fixed voltages only: the device sets the output voltage and current limit of each port. ' +
+  'PPS cannot be selected; a stored PPS object is not offered.';
 /** Texts of usba.alert_enable. */
 const ALERTS = ['Nothing', 'Voltage', 'Current', 'Voltage and current'];
 /** Texts of the fault recovery state. */
@@ -49,7 +54,18 @@ function shortNumber(value) {
 }
 
 /**
- * @brief  Describe an object of a profile: "20 V  5 A  100 W", for PPS "3.3-21 V  3 A  63 W".
+ * @brief  Tell whether PPS objects are not offered: the firmware sets output voltage and current limit of the
+ *         PD ports (pd.output_control 1).
+ * @param  None
+ * @return true when PPS objects are not offered.
+ */
+function ppsOff() {
+  return params['pd.output_control'] === 1;
+}
+
+/**
+ * @brief  Describe an object of a profile: "20 V  5 A  100 W", for PPS "3.3-21 V  3 A  63 W" ("... not offered"
+ *         while ppsOff()).
  * @param  values  Object as returned by pdoLineValues().
  * @return Text, "-" for an object that is off.
  */
@@ -59,7 +75,7 @@ function offerText(values) {
   }
   const range = values.type == 2 ? shortNumber(values.min) + '-' : '';
   return range + shortNumber(values.voltage) + ' V  ' + shortNumber(values.current) + ' A  ' +
-    shortNumber(values.voltage * values.current) + ' W';
+    shortNumber(values.voltage * values.current) + ' W' + (values.type == 2 && ppsOff() ? '  not offered' : '');
 }
 
 /**
@@ -137,7 +153,8 @@ function pdoTableHtml(prefix, withNow) {
       '<td><input type="number" data-f="current" min="0" max="' + ampMax + '" step="0.05"></td>' +
       '<td class="mono" data-offer="1">-</td>' + (withNow ? '<td class="mono" data-now="1">-</td>' : '') + '</tr>';
   }
-  return '<div class="scroll"><table class="pdo"><thead><tr><th>No.</th><th>Type</th><th>Voltage [V]</th>' +
+  return '<div class="hint" data-ppsnote="1" style="margin:6px 0" hidden>' + PPS_OFF_NOTE + '</div>' +
+    '<div class="scroll"><table class="pdo"><thead><tr><th>No.</th><th>Type</th><th>Voltage [V]</th>' +
     '<th>Max current [A]</th><th>Offers</th>' + (withNow ? '<th>Offered now</th>' : '') + '</tr></thead><tbody>' +
     lines + '</tbody></table></div>';
 }
@@ -169,11 +186,16 @@ function pdoLineUpdate(line, editable) {
   for (const field of line.querySelectorAll('[data-f]')) {
     field.disabled = !editable || (field.dataset.f != 'type' && values.type == 0);
   }
+  const pps = line.querySelector('[data-f=type] option[value="2"]');
+  if (pps) {
+    pps.disabled = ppsOff();
+  }
   line.querySelector('[data-offer]').textContent = offerText(values);
 }
 
 /**
- * @brief  Fill the rows of a profile table with the stored values. A row that is being edited keeps its content.
+ * @brief  Fill the rows of a profile table with the stored values and show the note on PPS objects while they
+ *         are not offered. A row that is being edited keeps its content.
  * @param  table     Element that holds the table.
  * @param  prefix    'pd' or 'pdlib'.
  * @param  index     Port or profile index, starting at 0.
@@ -181,6 +203,7 @@ function pdoLineUpdate(line, editable) {
  * @return None
  */
 function pdoFill(table, prefix, index, editable) {
+  table.querySelector('[data-ppsnote]').hidden = !ppsOff();
   for (const line of table.querySelectorAll('tr[data-pdo]')) {
     const object = line.dataset.pdo;
     if (!line.dataset.dirty && !line.contains(document.activeElement)) {
@@ -237,6 +260,8 @@ async function pdoSave(table, prefix, number) {
       problem = shortNumber(values.voltage * values.current) + ' W is above the ' + limit + ' W the port can deliver';
     } else if (values.type == 1 && values.voltage < 5) {
       problem = 'a fixed voltage needs 5 V or more';
+    } else if (values.type == 2 && ppsOff()) {
+      problem = 'PPS is not offered while the device sets the output voltage; choose Fixed or Off';
     } else if (values.type == 2 && values.voltage <= PPS_MIN_V) {
       problem = 'a PPS range needs a voltage above ' + PPS_MIN_V + ' V';
     }
@@ -794,10 +819,10 @@ function portsRender() {
 function portsNeeds() {
   const general = 'name,startup,fault_recovery,fault_retry_delay,fault_retry_limit,fault_state,fault_retries';
   if (portsSelected.kind == 'lib') {
-    return ['pdlib.*', 'pd.name,profile_source,profile_mode'];
+    return ['pdlib.*', 'pd.name,profile_source,profile_mode', 'pd.output_control'];
   }
   return portsSelected.kind == 'pd' ? ['pd.' + general + ',profile_mode,profile_source,profile_state,' +
-    'profile_modified,profile_max_power,advertised*,pdo*', 'pdlib.count,name'] :
+    'profile_modified,profile_max_power,advertised*,pdo*', 'pd.output_control', 'pdlib.count,name'] :
     ['usba.' + general + ',alert_enable,voltage_high,voltage_low,current_high,current_low'];
 }
 

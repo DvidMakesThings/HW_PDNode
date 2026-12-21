@@ -220,6 +220,9 @@ const param_desc_t g_param_table[] = {
   { PARAM_ID(PG_PD, 93U),  "pd.fault_setpoint",   "",    T_S,  R,   PD_N, 0, 0 },
   { PARAM_ID(PG_PD, 94U),  "pd.hard_reset",       "",    T_B,  ACT, PD_N, 0, 1 },
   { PARAM_ID(PG_PD, 95U),  "pd.current_source",   "",    T_U,  R,   0U,   0, 0 },
+  { PARAM_ID(PG_PD, 96U),  "pd.output_control",   "",    T_U,  R,   0U,   0, 0 },
+  { PARAM_ID(PG_PD, 97U),  "pd.output_state",     "",    T_U,  R,   PD_N, 0, 0 },
+  { PARAM_ID(PG_PD, 98U),  "pd.iout_limit",       "mA",  T_U,  R,   PD_N, 0, 0 },
   { PARAM_ID(PG_PD, 100U), "pd.prot_otp_threshold", "", T_U, RW, PD_N, 0, 3 },
   { PARAM_ID(PG_PD, 101U), "pd.prot_otw1_threshold", "", T_U, RW, PD_N, 0, 7 },
   { PARAM_ID(PG_PD, 102U), "pd.prot_otw2_threshold", "", T_U, RW, PD_N, 0, 7 },
@@ -721,6 +724,11 @@ static param_status_t read_pd(uint8_t item, uint8_t instance, param_value_t *val
     value->u32 = CFG_PD_CURRENT_SOURCE;
     return PARAM_OK;
   }
+  if (item == 96U)
+  {
+    value->u32 = CFG_PD_OUTPUT_I2C_CONTROL;
+    return PARAM_OK;
+  }
   if ((item == 15U) || (item == 17U) || (item == 27U) || (item == 35U) || (item == 40U) ||
       (item == PD_ITEM_SOURCE) || ((item >= 80U) && (item <= 82U)) || (item == 90U) ||
       ((item >= PD_ITEM_PROT) && (item < (PD_ITEM_PROT + MPQ4242_PROTECTION_COUNT))) ||
@@ -761,6 +769,7 @@ static param_status_t read_pd(uint8_t item, uint8_t instance, param_value_t *val
     case 93U:
       return read_pd_fault(item, &port.last_fault, value);
     case 91U: value->u32 = port.protection_state; return PARAM_OK;
+    case 97U: value->u32 = port.output_state; return PARAM_OK;
     case 92U: value->u32 = 0U; return PARAM_OK;
     case 13U: value->u32 = port.comm_ok ? 1U : 0U; return PARAM_OK;
     case 16U:
@@ -840,6 +849,7 @@ static param_status_t read_pd(uint8_t item, uint8_t instance, param_value_t *val
       value->u32 = port.status.max_request_ma;
       break;
     case 12U: value->u32 = port.status.vout_register_mv; break;
+    case 98U: value->u32 = pd_ports_limit_in_effect_ma(port.status.iout_limit_ma); break;
     case 14U: value->u32 = port.status.current_limit ? 1U : 0U; break;
     case 18U:
       /* For a PPS contract the controller does not report the voltage the

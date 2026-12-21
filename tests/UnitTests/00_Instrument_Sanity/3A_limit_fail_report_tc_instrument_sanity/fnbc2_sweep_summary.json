@@ -1,0 +1,82 @@
+{
+  "name": "FNB-C2 continuous recording, load off to 3300 mA",
+  "instrument": "FNIRSI FNB-C2",
+  "quantity": "current",
+  "unit": "A",
+  "stats": {
+    "n": 1712,
+    "min": 0.00851,
+    "max": 3.3170200000000003,
+    "mean": 2.265198745542668,
+    "median": 2.69492,
+    "stdev": 0.9874570737343592,
+    "rms": 2.470956753604233,
+    "p2p": 3.3085100000000005
+  },
+  "chart_stats": {
+    "current": {
+      "n": 1712,
+      "min": 0.00851,
+      "max": 3.3170200000000003,
+      "mean": 2.265198745542668,
+      "median": 2.69492,
+      "stdev": 0.9874570737343592,
+      "rms": 2.470956753604233,
+      "p2p": 3.3085100000000005
+    },
+    "voltage": {
+      "n": 1712,
+      "min": 11.45362,
+      "max": 11.940620000000001,
+      "mean": 11.610008055907876,
+      "median": 11.54758,
+      "stdev": 0.14494138081596813,
+      "rms": 11.610912229066601,
+      "p2p": 0.4870000000000001
+    },
+    "power": {
+      "n": 1712,
+      "min": 0.1016061662,
+      "max": 37.9948599938,
+      "mean": 26.155920719854063,
+      "median": 31.119772138400002,
+      "stdev": 11.273099855796424,
+      "rms": 28.480532622583524,
+      "p2p": 37.8932538276
+    }
+  },
+  "limits": {
+    "lower": null,
+    "upper": null,
+    "stat_limits": {}
+  },
+  "passed": true,
+  "sample_violations": 0,
+  "first_violation_t": null,
+  "worst_value": null,
+  "stat_violations": [],
+  "energy_wh": 1.243157930795904,
+  "charge_ah": 0.10766166006094954,
+  "interval_s": 0.1,
+  "duration_s": 171.13393306732178,
+  "samples_raw": 10404,
+  "samples_resampled": 1712,
+  "start_time": 1797692553.1338859,
+  "output_dir": null,
+  "files": {
+    "csv": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_fnbc2.csv",
+    "csv_resampled": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_fnbc2_resampled.csv",
+    "chart_current": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_current_chart.json",
+    "chart_voltage": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_voltage_chart.json",
+    "chart_power": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_power_chart.json",
+    "png_current": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_current.png",
+    "png_voltage": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_voltage.png",
+    "png_power": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_power.png",
+    "summary": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_summary.json"
+  },
+  "plots": {
+    "fnbc2_sweep_current": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_current.png",
+    "fnbc2_sweep_voltage": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_voltage.png",
+    "fnbc2_sweep_power": "/home/tpc/_GitHub/HW_PDNode/tests/UnitTests/00_Instrument_Sanity/report_tc_instrument_sanity/fnbc2_sweep_power.png"
+  }
+}

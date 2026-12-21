@@ -240,7 +240,7 @@ CAN_SUPPLY_MIN_A = 0.01  # current of the CAN supply fixture
 # =====================================================================
 if sys.platform == "linux":
     PSU_VISA_RESOURCE = "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0"  # MP711130
-    ELOAD_VISA_RESOURCE = None  # ls /dev/serial/by-id/ name of the OWON OEL1515, not connected yet
+    ELOAD_VISA_RESOURCE = "/dev/serial/by-path/pci-0000:04:00.0-usb-0:1:1.0-port0"
 else:
     PSU_VISA_RESOURCE = "TCPIP::10.10.10.21::INSTR"
     ELOAD_VISA_RESOURCE = "TCPIP::10.10.10.23::INSTR"

@@ -105,5 +105,6 @@ Manufacturing data (serial number, hardware revision, factory calibration) is wr
 ## 6. Limits of the current implementation
 
 - A measured output current and output power per USB-C PD port do not exist on hardware 1.0.0.
-- The voltage a sink requested inside a PPS range is not reported by the MPQ4242.
+- The voltage a sink requested inside a PPS range is not reported by the MPQ4242. While the firmware controls output voltage and current limit (`CFG_PD_OUTPUT_I2C_CONTROL` = 1, `pd.output_control`), PPS objects are therefore not advertised.
+- Output voltage and current limit follow a new contract at the next status poll (250 ms), not with the contract itself.
 - CAN bit rates and the network address settings take effect after a restart.

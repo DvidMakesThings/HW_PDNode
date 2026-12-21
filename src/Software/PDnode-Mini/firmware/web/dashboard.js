@@ -4,19 +4,22 @@
  *         the CAN and USB interfaces at the bottom. The supply input, the faults and the network are shown in the
  *         side menu by the core. Measured values and the values of a negotiated contract are shown apart; a value
  *         that is not available is shown as "--" and never as 0. A port whose output is off reports its measured
- *         values as 0 and is not logged. Currents are shown as magnitudes.
+ *         values as 0 and is not logged. Currents are shown as magnitudes. The state line of a PD port also shows
+ *         the constant-current limit of its converter (pd.iout_limit), a setting and not a measurement.
  */
 'use strict';
 
 /** Parameters the page shows. */
 const DASH_LISTS = [
   'pd.name,enable,present,comm_ok,attached,state,pdo,pps,measured_*,contract_*,current_limit,mismatch,temp_warning,' +
-  'profile_state,fault,fault_state', 'pd.current_source',
+  'profile_state,fault,fault_state,output_state,iout_limit', 'pd.current_source,output_control',
   'usba.name,enable,state,voltage,current,power,fault,fault_state,limit_status,monitor_ok',
   'can.supply,termination,bus_off,error_passive,error_warning,peer', 'usb.role,stick,front_fault'];
 /** Value of pd.current_source (CFG_PD_CURRENT_SOURCE in CONFIG.h) for which a PD port that is on shows the total
  *  supply input current of the unit instead of its own current. */
 const DASH_PD_CURRENT_TOTAL = 0;
+/** Value of pd.output_state when writing or applying the output setting failed. */
+const DASH_PD_OUTPUT_FAILED = 3;
 /** Texts of the USB roles in usb.role. */
 const DASH_USB_ROLES = ['inactive', 'management port', 'front port'];
 
@@ -164,7 +167,8 @@ function dashRenderCard(kind, number, values, state, tags, dot) {
 
 /**
  * @brief  Show one PD port: measured voltage, current and power, the negotiated contract (object number, type,
- *         voltage, current and power as the controller reports them), the state and the status labels.
+ *         voltage, current and power as the controller reports them), the state with the current limit setting of
+ *         the converter, and the status labels.
  * @param  number  Port number, starting at 1.
  * @return None
  */
@@ -194,6 +198,9 @@ function dashRenderPd(number) {
   if (agreed && value('pps')) {
     state += '; a PPS device sets its own voltage, the controller does not report it';
   }
+  if (value('enable') && value('comm_ok') && value('iout_limit') != null) {
+    state += '; current limit ' + formatNumber(value('iout_limit'), 2) + ' A';
+  }
   const tags = [];
   if (value('current_limit')) {
     tags.push(['current limit', 'warn']);
@@ -206,6 +213,9 @@ function dashRenderPd(number) {
   }
   if (value('profile_state') == 3) {
     tags.push(['profile not applied', 'bad']);
+  }
+  if (value('output_state') == DASH_PD_OUTPUT_FAILED) {
+    tags.push(['output not set', 'bad']);
   }
   if (value('fault')) {
     tags.push(['fault', 'bad']);

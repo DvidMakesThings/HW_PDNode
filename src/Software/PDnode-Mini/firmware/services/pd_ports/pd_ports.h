@@ -34,6 +34,22 @@
  * Mode and profile are edited in the settings and take effect at start-up and
  * when pd_ports_profile_apply() is called, so that a profile is changed in
  * one step and an attached device renegotiates once.
+ *
+ * Output control (CFG_PD_OUTPUT_I2C_CONTROL = 1). The MCU sets output voltage
+ * and constant-current limit of every controller over I2C: VOUT is the voltage
+ * of the selected fixed PDO, IOUT_LIM its effective advertised current (after
+ * cable rating and power reduction). Nothing is written while there is no
+ * contract (no sink, or a sink that has not negotiated yet). Control is taken
+ * at the first contract with another object than PDO1, and
+ * CTL_SYS2.I2C_CTL_VOUT_EN stays set from then on; while PDO1 is the first
+ * contract, the PD engine controls VOUT (I2C_CTL_VOUT_EN = 0). The registers
+ * are compared in every poll and written with GO_BIT when the selected PDO or
+ * its current changes. The sink-requested
+ * PPS voltage is not reported, so APDOs are switched off in both profile
+ * modes, and CTL_SYS5.PPS_3A_5A is not touched. With
+ * CFG_PD_OUTPUT_I2C_CONTROL = 0, PPS_3A_5A is set when an advertised APDO
+ * exceeds 3 A.
+ *
  * pd_ports_read_reg() returns STATUS1 and STATUS2 from the last poll, because
  * the device clears them when they are read.
  */
@@ -67,6 +83,17 @@ typedef enum
   PD_PROFILE_STATE_PENDING = 2, /**< Custom mode, controller not reachable yet. */
   PD_PROFILE_STATE_FAILED = 3   /**< Writing or reading back the profile failed. */
 } pd_profile_state_t;
+
+/** Control of the output voltage and current limit of a port. */
+typedef enum
+{
+  PD_OUTPUT_STATE_ENGINE = 0,   /**< The PD engine of the controller controls VOUT: CFG_PD_OUTPUT_I2C_CONTROL = 0, or
+                                     PDO1 is the first contract of the sink. */
+  PD_OUTPUT_STATE_APPLIED = 1,  /**< The controller holds VOUT and IOUT_LIM of the selected PDO, set by the MCU. */
+  PD_OUTPUT_STATE_PENDING = 2,  /**< MCU control, but not applied yet: controller not reachable, PPS objects still
+                                     advertised, or the selected PDO is not known yet. */
+  PD_OUTPUT_STATE_FAILED = 3    /**< Writing or applying the output setting failed. */
+} pd_output_state_t;
 
 /** Phase of the connection in which a controller reported a fault. */
 typedef enum
@@ -121,6 +148,7 @@ typedef struct
   uint8_t            fault_state;      /**< ::fault_recovery_state_t. */
   uint8_t            fault_retries;    /**< Automatic retries since the counter was cleared. */
   uint8_t            protection_state; /**< State of the protection settings, ::pd_profile_state_t. */
+  uint8_t            output_state;     /**< Control of VOUT and IOUT_LIM, ::pd_output_state_t. */
   uint8_t            otp_suffix;       /**< ID1 of the controller: 0 = -0000, 1 = -0001. */
   uint8_t            otp_revision;     /**< ID2 of the controller. */
   bool               advertised_valid; /**< advertised holds registers read from the controller. */
@@ -272,6 +300,15 @@ bool pd_ports_profile_copy(uint8_t port);
  * @return true on success.
  */
 bool pd_ports_read_reg(uint8_t port, uint8_t reg, uint8_t *value);
+
+/**
+ * @brief  Current limit in effect for an IOUT_LIM setting: the setting is
+ *         scaled for RSENS (CFG_MPQ4242_RSENS_UOHM, OTP), the board has
+ *         CFG_PD_SHUNT_UOHM.
+ * @param  iout_lim_ma  IOUT_LIM in mA as the register states it.
+ * @return Current limit in effect in mA.
+ */
+uint32_t pd_ports_limit_in_effect_ma(uint32_t iout_lim_ma);
 
 /**
  * @brief  State of the port expander and the I2C switch.

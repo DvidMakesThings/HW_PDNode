@@ -293,6 +293,124 @@ void mpq4242_contract(const mpq4242_status_t *status, const uint8_t *image, mpq4
   }
 }
 
+/**
+ * @brief  Tell whether a PDO image needs CTL_SYS5.PPS_3A_5A: an enabled APDO
+ *         advertises more than 3 A.
+ * @param  image  MPQ4242_PDO_IMAGE_BYTES bytes.
+ * @return true when 5 A PPS capability is required.
+ */
+bool mpq4242_pps_5a_required(const uint8_t *image)
+{
+  for (uint8_t index = 2U; index <= MPQ4242_PDO_COUNT; index++)
+  {
+    mpq4242_pdo_t pdo;
+
+    if (mpq4242_pdo_decode(image, index, &pdo) && (pdo.type == (uint8_t)MPQ4242_PDO_PPS) &&
+        (pdo.current_ma > MPQ4242_CABLE_3A_LIMIT_MA))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * @brief  Tell whether a PDO image advertises an APDO (PPS).
+ * @param  image  MPQ4242_PDO_IMAGE_BYTES bytes.
+ * @return true when an enabled object is a PPS object.
+ */
+bool mpq4242_pdo_image_has_pps(const uint8_t *image)
+{
+  return (image != NULL) &&
+         ((image[MPQ4242_REG_PDO_SET1] & image[MPQ4242_REG_PDO_SET2] & PDO_SET_MASK) != 0U);
+}
+
+/**
+ * @brief  Switch off every APDO (PPS) of a PDO image: their enable bits in
+ *         PDO_SET1 are cleared, their values are kept.
+ * @param  image  MPQ4242_PDO_IMAGE_BYTES bytes, updated in place.
+ * @return None
+ */
+void mpq4242_pdo_image_disable_pps(uint8_t *image)
+{
+  if (image != NULL)
+  {
+    image[MPQ4242_REG_PDO_SET1] &= (uint8_t)~(image[MPQ4242_REG_PDO_SET2] & PDO_SET_MASK);
+  }
+}
+
+/**
+ * @brief  Output voltage and constant-current limit for the active fixed
+ *         contract of a controller.
+ *
+ * Voltage: the voltage of the selected fixed PDO; for PDO1 5.00 V +
+ * pdo1_code x 50 mV. Current limit: the effective advertised current, that
+ * is the contract power (STATUS3: voltage x maximum current) divided by the
+ * PDO voltage, which covers power reduction; at most the current of the PDO,
+ * at most 3 A for a PDO below 20 V and at most 3 A without a 5 A cable. The
+ * limit is rounded down to MPQ4242_IOUT_LIM_STEP_MA and kept within
+ * MPQ4242_IOUT_LIM_MIN_MA..MPQ4242_IOUT_LIM_MAX_MA. Without a contract (no
+ * sink, or a sink that has not negotiated yet) there is no setting.
+ *
+ * @param  status     Status read with mpq4242_read_status().
+ * @param  image      PDO image read from the same device.
+ * @param  pdo1_code  CTL_SYS17.VBUS_VOLTAGE, see mpq4242_get_pdo1_voltage().
+ * @param  output     Receives voltage and current limit.
+ * @return false without a contract, for a PPS contract, without an image, or when the selected
+ *         PDO is not an enabled fixed PDO of the image.
+ */
+bool mpq4242_output_target(const mpq4242_status_t *status, const uint8_t *image, uint8_t pdo1_code,
+                           mpq4242_output_t *output)
+{
+  mpq4242_pdo_t pdo;
+  uint32_t pdo1_mv;
+  uint32_t current_ma;
+  uint32_t cap_ma;
+  uint32_t voltage_mv;
+
+  if ((status == NULL) || (image == NULL) || (output == NULL) || status->pdo_is_pps || (status->pdo_index == 0U))
+  {
+    return false;
+  }
+  pdo1_mv = MPQ4242_PDO1_VOLTAGE_MV + (50U * (uint32_t)(pdo1_code & 0x03U));
+
+  if (!mpq4242_pdo_decode(image, status->pdo_index, &pdo) || (pdo.type != (uint8_t)MPQ4242_PDO_FIXED) ||
+      (pdo.voltage_mv == 0U))
+  {
+    /* The image does not describe the selected PDO, for example right
+       after a new profile was written and before the sink renegotiated. */
+    return false;
+  }
+  output->vout_mv = (status->pdo_index == 1U) ? pdo1_mv : pdo.voltage_mv;
+  voltage_mv = pdo.voltage_mv;
+  cap_ma = pdo.current_ma;
+  if ((pdo.voltage_mv < MPQ4242_FIXED_5A_MIN_MV) && (cap_ma > MPQ4242_CABLE_3A_LIMIT_MA))
+  {
+    cap_ma = MPQ4242_CABLE_3A_LIMIT_MA;
+  }
+  if (!status->cable_5a && (cap_ma > MPQ4242_CABLE_3A_LIMIT_MA))
+  {
+    cap_ma = MPQ4242_CABLE_3A_LIMIT_MA;
+  }
+
+  current_ma = (uint32_t)(((uint64_t)status->contract_mw * 1000U) / voltage_mv);
+  if (current_ma > cap_ma)
+  {
+    current_ma = cap_ma;
+  }
+  current_ma -= current_ma % MPQ4242_IOUT_LIM_STEP_MA;
+  if (current_ma < MPQ4242_IOUT_LIM_MIN_MA)
+  {
+    current_ma = MPQ4242_IOUT_LIM_MIN_MA;
+  }
+  if (current_ma > MPQ4242_IOUT_LIM_MAX_MA)
+  {
+    current_ma = MPQ4242_IOUT_LIM_MAX_MA;
+  }
+  output->limit_ma = current_ma;
+  return true;
+}
+
 /** Place and code range of a protection setting. */
 typedef struct
 {

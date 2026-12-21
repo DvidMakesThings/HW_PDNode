@@ -103,7 +103,15 @@ DESCRIPTIONS = {
     "pd.fault_events": "Number of polls in which the controller reported a fault, since the start.",
     "pd.sink_max_current": "Current the sink asked for together with the capability mismatch bit, reported by the "
                            "controller. Not available without a mismatch. Not a measurement.",
-    "pd.vout_register": "Content of the output voltage register of the controller. A setting, not a measurement.",
+    "pd.vout_register": "Content of the output voltage register of the controller (VOUT_H/VOUT_L). While "
+                        "pd.output_state is 1 it is the voltage of the selected fixed object. "
+                        "A setting, not a measurement.",
+    "pd.iout_limit": "Constant-current limit of the converter in effect, from IOUT_LIM read in the last poll: the "
+                     "register is scaled for RSENS = 10 mOhm (OTP), the board has 12 mOhm shunts, so the limit is "
+                     "IOUT_LIM x 10/12 (CFG_MPQ4242_RSENS_UOHM / CFG_PD_SHUNT_UOHM). While pd.output_control is 1 "
+                     "the firmware sets IOUT_LIM so that this limit is the current the selected fixed object "
+                     "advertises, after cable rating and power reduction (IOUT_LIM = current x 12/10, rounded down "
+                     "to 50 mA); without a contract it is not written. A setting, not a measurement.",
     "pd.comm_ok": "1 = the controller answered in the last poll. While 0, the values the controller reports are "
                   "not available.",
     "pd.current_limit": "1 = the controller reported constant-current limiting.",
@@ -194,6 +202,17 @@ DESCRIPTIONS = {
                          "with CFG_PD_CURRENT_SOURCE. 0: the logged total supply input current of the unit as an "
                          "extra line (hardware 1.0.0 has no current measurement per port). 1: the measured current "
                          "of the port (pd.measured_current).",
+    "pd.output_control": "Control of output voltage and current limit of every PD port; set at build time with "
+                         "CFG_PD_OUTPUT_I2C_CONTROL. 1: the firmware sets VOUT and the constant-current limit of "
+                         "the controller over I2C (I2C_CTL_VOUT_EN = 1) to the selected fixed object; PPS objects "
+                         "are not advertised, in the factory profile as well as in a stored profile. 0: the USB PD "
+                         "engine of the controller sets VOUT, the current limit is the controller's IOUT_LIM, PPS "
+                         "objects are advertised as configured.",
+    "pd.output_state": "0 the USB PD engine of the controller sets VOUT (pd.output_control 0, or object 1 is "
+                       "the first contract of the sink; the firmware takes over when another object is selected), 1 VOUT and current "
+                       "limit of the selected object set by the firmware and read back, 2 waiting (no contract, controller "
+                       "not reachable, PPS objects not switched off yet, or the selected object not known yet), "
+                       "3 writing or applying the setting failed.",
     "pd.short_to_supply": "1 = the controller reports a connector pin shorted to the supply.",
     "pd.pdo1_current": "Current of object 1 (fixed 5 V) in the stored profile. Stored.",
     "pd.ntc_event": "1 = the controller reports an NTC event.",
@@ -355,7 +374,7 @@ COUNTER_ENDINGS = ("_frames", "_events", "fault_count", "_writes", "recoveries",
 PDO_FIELDS = {
     "type": "Kind of object {k} in the stored profile: 0 not advertised, 1 fixed, 2 PPS. The firmware checks the "
             "object as a whole when it is written; to change the kind write 0, then the values, then the kind. "
-            "Stored.",
+            "A PPS object is kept in the profile but not advertised while pd.output_control is 1. Stored.",
     "voltage": "Voltage of object {k} in the stored profile (PPS: highest voltage). Stored.",
     "min_voltage": "Lowest voltage of object {k} in the stored profile when it is a PPS object, otherwise 0. "
                    "Stored.",

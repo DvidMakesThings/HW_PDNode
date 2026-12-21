@@ -35,6 +35,13 @@ The firmware is programmed through SWD unless --via can is given.
 
 The build uses the CMake presets of the STM32CubeMX2 export
 (PDnode-Mini_cmake/CMakePresets.json). cmake and ninja are taken from PATH.
+
+The script runs in the Python virtual environment of the project, by default
+~/.venvs/pdnode (another one with PDNODE_VENV). When it is started with another
+Python, it starts itself again with the Python of that environment, with the
+environment activated (VIRTUAL_ENV set, its bin or Scripts directory first in
+PATH), so ninja, pyOCD and python-can installed there are found. When the
+environment does not exist, the script runs with the Python that started it.
 arm-none-eabi-gcc is taken from the STM32Cube bundle directory
 (CUBE_BUNDLE_PATH, otherwise %LOCALAPPDATA%/stm32cube/bundles) in the version
 the preset names; when that is not installed, from PATH.
@@ -975,5 +982,31 @@ def main() -> int:
     return 0
 
 
+def activate_venv() -> None:
+    """!
+    @brief  Activate the virtual environment of the project (PDNODE_VENV,
+            default ~/.venvs/pdnode): VIRTUAL_ENV set, its bin (Windows:
+            Scripts) directory first in PATH, PYTHONHOME removed. When the
+            script runs with another Python, it is started again with the
+            Python of the environment and this process ends with its exit
+            code. Nothing happens when the environment does not exist.
+    @param  None
+    @return None
+    """
+    venv = Path(os.environ.get("PDNODE_VENV", str(Path.home() / ".venvs" / "pdnode"))).expanduser()
+    bindir = venv / ("Scripts" if os.name == "nt" else "bin")
+    python = bindir / ("python.exe" if os.name == "nt" else "python")
+    if not python.is_file():
+        return
+    os.environ["VIRTUAL_ENV"] = str(venv)
+    os.environ.pop("PYTHONHOME", None)
+    paths = [path for path in os.environ.get("PATH", "").split(os.pathsep) if path and Path(path) != bindir]
+    os.environ["PATH"] = os.pathsep.join([str(bindir)] + paths)
+    if Path(sys.prefix).resolve() != venv.resolve():
+        sys.exit(subprocess.run([str(python), str(Path(__file__).resolve())] + sys.argv[1:],
+                                check=False).returncode)
+
+
 if __name__ == "__main__":
+    activate_venv()
     sys.exit(main())

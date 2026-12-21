@@ -52,6 +52,8 @@ typedef struct
   uint8_t  protection_state; /**< State of the protection settings, ::pd_profile_state_t. */
   uint32_t protection_ms;   /**< bsp_millis() of the last check of the protection settings. */
   fault_recovery_t recovery; /**< Fault recovery of the port. */
+  bool     ocp_off;         /**< The port was disabled by an over-current and not enabled since: keeps the
+                                 pd_fault health flag set. */
   const char *fault_cause;  /**< Cause of the last fault the controller reported, NULL = none yet. */
   bool     attached;        /**< The sink was attached at the last successful poll. */
   uint32_t attach_ms;       /**< bsp_millis() when the sink attached. */
@@ -62,6 +64,14 @@ typedef struct
   uint32_t change_ms;       /**< bsp_millis() of the last change of the selected object. */
   uint8_t  fault_polls;     /**< Successful polls in a row that read the fault bit. */
   uint8_t  logged_pdo;      /**< Selected object last written to the event log, 0 = none. */
+  bool     pps_failed;      /**< The last attempt to set CTL_SYS5.PPS_3A_5A failed and was logged. */
+  bool     output_failed;   /**< The last output setting could not be applied; logged once. */
+  uint32_t output_failed_ms; /**< bsp_millis() of the last failed output setting. */
+  mpq4242_output_t output_failed_target; /**< Output setting that failed last. */
+  bool     output_applied;  /**< output_applied_target was applied with GO_BIT since the controller answers. */
+  mpq4242_output_t output_applied_target; /**< Output setting last applied with GO_BIT. */
+  bool     output_taken;    /**< An output setting was applied since the first contract of the attached sink. */
+  bool     output_engine;   /**< VOUT is left to the PD engine: PDO1 is the first contract (logged). */
   uint32_t logged_mw;       /**< Contract power last written to the event log. */
 } port_work_t;
 
@@ -428,6 +438,12 @@ static void caps_resend_step(uint8_t index, const mpq4242_status_t *status, uint
  * requested, followed by the command to send the source capabilities again.
  * After a failed attempt the next one waits CFG_PD_PROFILE_RETRY_MS.
  *
+ * With CFG_PD_OUTPUT_I2C_CONTROL the MCU sets VOUT and cannot follow a PPS
+ * voltage: APDOs are switched off in both modes. In custom mode they are
+ * left out of the profile that is written; in factory mode the enable bits
+ * of the APDOs the controller advertises are cleared and the other objects
+ * are kept.
+ *
  * The first write after the controller started is different when a sink is
  * attached. The controller starts with its factory objects (45 W), and a
  * sink that is already plugged in negotiates with those within a few hundred
@@ -465,11 +481,30 @@ static uint8_t profile_step(uint8_t index, uint32_t now, bool attached, uint8_t 
 
   if (!custom)
   {
-    work->write_failed = false;
-    work->fresh_start = false;
-    return (uint8_t)PD_PROFILE_STATE_FACTORY;
+    if ((CFG_PD_OUTPUT_I2C_CONTROL == 0U) || !mpq4242_pdo_image_has_pps(advertised))
+    {
+      work->write_failed = false;
+      work->fresh_start = false;
+      return (uint8_t)PD_PROFILE_STATE_FACTORY;
+    }
+    /* Factory objects without the APDOs. */
+    (void)memcpy(profile, advertised, sizeof(profile));
+    mpq4242_pdo_image_disable_pps(profile);
+    requested = false;
   }
-  if (!mpq4242_get_pdo1_voltage(&pdo1_code))
+  else if (CFG_PD_OUTPUT_I2C_CONTROL != 0U)
+  {
+    mpq4242_pdo_image_disable_pps(profile);
+  }
+  else
+  {
+    /* The profile is written as stored. */
+  }
+  if (!custom)
+  {
+    pdo1_code = CFG_PD_PDO1_VOLTAGE_CODE;
+  }
+  else if (!mpq4242_get_pdo1_voltage(&pdo1_code))
   {
     pdo1_code = UINT8_MAX;
   }
@@ -487,9 +522,11 @@ static uint8_t profile_step(uint8_t index, uint32_t now, bool attached, uint8_t 
     return (uint8_t)PD_PROFILE_STATE_FAILED;
   }
 
+  /* Without a sink only the objects are written: the controller offers them
+     when a sink attaches. */
   renegotiate = work->fresh_start && attached;
-  if (mpq4242_write_pdo_image(profile) && mpq4242_set_pdo1_voltage(CFG_PD_PDO1_VOLTAGE_CODE) &&
-      (renegotiate ? mpq4242_send_hard_reset() : mpq4242_send_source_capabilities()) &&
+  if (mpq4242_write_pdo_image(profile) && (!custom || mpq4242_set_pdo1_voltage(CFG_PD_PDO1_VOLTAGE_CODE)) &&
+      (!attached || (renegotiate ? mpq4242_send_hard_reset() : mpq4242_send_source_capabilities())) &&
       mpq4242_read_pdo_image(advertised))
   {
     (*writes)++;
@@ -499,11 +536,17 @@ static uint8_t profile_step(uint8_t index, uint32_t now, bool attached, uint8_t 
     {
       work->negotiate_ms = now;
     }
-    syslog_write(SYSLOG_INFO, "PD port %u: power profile written (%lu mW max, PDO1 %lu mV)%s", (unsigned)(index + 1U),
-                 (unsigned long)mpq4242_pdo_image_max_power_mw(profile),
-                 (unsigned long)(5000U + (50U * CFG_PD_PDO1_VOLTAGE_CODE)),
+    if (custom)
+    {
+      syslog_write(SYSLOG_INFO, "PD port %u: power profile written (%lu mW max, PDO1 %lu mV)%s",
+                   (unsigned)(index + 1U), (unsigned long)mpq4242_pdo_image_max_power_mw(profile),
+                   (unsigned long)(5000U + (50U * CFG_PD_PDO1_VOLTAGE_CODE)),
+                   renegotiate ? ", hard reset: the device negotiates again" : "");
+      return (uint8_t)PD_PROFILE_STATE_APPLIED;
+    }
+    syslog_write(SYSLOG_INFO, "PD port %u: PPS objects of the factory profile switched off%s", (unsigned)(index + 1U),
                  renegotiate ? ", hard reset: the device negotiates again" : "");
-    return (uint8_t)PD_PROFILE_STATE_APPLIED;
+    return (uint8_t)PD_PROFILE_STATE_FACTORY;
   }
   work->failed_write_ms = now;
   if (!work->write_failed)
@@ -512,6 +555,215 @@ static uint8_t profile_step(uint8_t index, uint32_t now, bool attached, uint8_t 
     syslog_write(SYSLOG_ERROR, "PD port %u: power profile could not be written", (unsigned)(index + 1U));
   }
   return (uint8_t)PD_PROFILE_STATE_FAILED;
+}
+
+/**
+ * @brief  Keep CTL_SYS5.PPS_3A_5A of a controller in line with the objects it
+ *         advertises: set when an enabled APDO exceeds 3 A, so that the
+ *         controller keeps up to 5 A for PPS after power reduction (with a
+ *         5 A cable). Checked whenever the PDO registers were read or written.
+ *         The register is volatile. The bus must be open on the port. Not
+ *         touched while the firmware sets the output (CFG_PD_OUTPUT_I2C_CONTROL
+ *         = 1): no APDO is advertised then.
+ * @param  index       Port index.
+ * @param  advertised  Registers 00h..15h of the controller.
+ * @param  image_read  advertised was read or written in this poll.
+ * @return false while PPS_3A_5A could not be set.
+ */
+static bool pps_step(uint8_t index, const uint8_t *advertised, bool image_read)
+{
+  port_work_t *work = &s_work[index];
+  unsigned port = (unsigned)index + 1U;
+  bool pps_5a;
+  bool written = false;
+
+  if (CFG_PD_OUTPUT_I2C_CONTROL != 0U)
+  {
+    return true;
+  }
+  if (!image_read)
+  {
+    return !work->pps_failed;
+  }
+  pps_5a = mpq4242_pps_5a_required(advertised);
+  if (!mpq4242_set_pps_5a(pps_5a, &written))
+  {
+    if (!work->pps_failed)
+    {
+      work->pps_failed = true;
+      syslog_write(SYSLOG_ERROR, "PD port %u: PPS_3A_5A could not be set", port);
+    }
+    return false;
+  }
+  work->pps_failed = false;
+  if (written)
+  {
+    syslog_write(SYSLOG_INFO, "PD port %u: PPS current after power reduction up to %s", port, pps_5a ? "5 A" : "3 A");
+  }
+  return true;
+}
+
+/**
+ * @brief  Current limit in effect for an IOUT_LIM setting: the setting is
+ *         scaled for RSENS (CFG_MPQ4242_RSENS_UOHM, OTP), the board has
+ *         CFG_PD_SHUNT_UOHM.
+ * @param  iout_lim_ma  IOUT_LIM in mA as the register states it.
+ * @return Current limit in effect in mA.
+ */
+uint32_t pd_ports_limit_in_effect_ma(uint32_t iout_lim_ma)
+{
+  return (uint32_t)(((uint64_t)iout_lim_ma * CFG_MPQ4242_RSENS_UOHM) / CFG_PD_SHUNT_UOHM);
+}
+
+/**
+ * @brief  Keep output voltage and constant-current limit of a controller at
+ *         the selected fixed PDO (CFG_PD_OUTPUT_I2C_CONTROL). The bus must be
+ *         open on the port.
+ *
+ * The target follows mpq4242_output_target(): voltage of the selected PDO and
+ * its effective advertised current (after cable rating and power reduction).
+ * Without a contract (no sink, or a sink that has not negotiated yet) nothing
+ * is written.
+ *
+ * Control is taken at the first contract with another object than PDO1. When
+ * PDO1 is the first contract, the controller does not complete a GO_BIT
+ * (observed on the board: GO_BIT stays set at 5150 mV and at every setting
+ * after it until the sink is removed), and with I2C_CTL_VOUT_EN set the PD
+ * engine does not change VOUT either: the output stays at 5.1 V. VOUT is
+ * therefore left to the PD engine, I2C_CTL_VOUT_EN is cleared when it is
+ * still set from an earlier sink, and the engine makes the first change of
+ * the voltage. Once a setting was applied, PDO1 is set like any other object.
+ *
+ * VOUT_H/VOUT_L, IOUT_LIM and CTL_SYS2 are read with every status poll; when
+ * the target is not the setting last applied with GO_BIT, or the registers differ from it,
+ * or I2C_CTL_VOUT_EN is not set, mpq4242_set_output() writes them, applies
+ * them with GO_BIT and leaves I2C_CTL_VOUT_EN set. Registers that hold the
+ * target are not taken as applied: the controller changes VOUT_H/VOUT_L and
+ * IOUT_LIM itself during a negotiation, and only GO_BIT changes the output. A setting
+ * that could not be applied is tried again after CFG_PD_OUTPUT_RETRY_MS, a
+ * different one at once.
+ *
+ * Control is taken only while the controller advertises no APDO, so that no
+ * PPS contract can exist (see profile_step()). A PPS contract leaves the
+ * output as it is.
+ *
+ * @param  index       Port index.
+ * @param  now         bsp_millis().
+ * @param  status      Status read in this poll.
+ * @param  advertised  Registers 00h..15h of the controller, NULL when not known.
+ * @return ::pd_output_state_t of the port.
+ */
+static uint8_t output_step(uint8_t index, uint32_t now, const mpq4242_status_t *status, const uint8_t *advertised)
+{
+  port_work_t *work = &s_work[index];
+  unsigned port = (unsigned)index + 1U;
+  mpq4242_output_t target;
+  uint8_t pdo1_code = 0U;
+  uint32_t limit_ma;
+
+  if (CFG_PD_OUTPUT_I2C_CONTROL == 0U)
+  {
+    return (uint8_t)PD_OUTPUT_STATE_ENGINE;
+  }
+  if (status->pdo_index == 0U)
+  {
+    /* No contract: nothing to set. The next contract is applied with GO_BIT
+       even when the registers already hold it. */
+    work->output_applied = false;
+    work->output_failed = false;
+    work->output_taken = false;
+    work->output_engine = false;
+    return (uint8_t)PD_OUTPUT_STATE_PENDING;
+  }
+  if ((status->pdo_index == 1U) && !work->output_taken)
+  {
+    /* PDO1 is the first contract: the PD engine keeps VOUT. */
+    if (status->vout_i2c_control && !mpq4242_release_output())
+    {
+      return (uint8_t)PD_OUTPUT_STATE_FAILED;
+    }
+    work->output_failed = false;
+    if (!work->output_engine)
+    {
+      work->output_engine = true;
+      syslog_write(SYSLOG_INFO, "PD port %u: first contract PDO1, VOUT left to the controller", port);
+    }
+    return (uint8_t)PD_OUTPUT_STATE_ENGINE;
+  }
+  if ((advertised == NULL) || mpq4242_pdo_image_has_pps(advertised) ||
+      ((status->pdo_index == 1U) && !mpq4242_get_pdo1_voltage(&pdo1_code)) ||
+      !mpq4242_output_target(status, advertised, pdo1_code, &target))
+  {
+    /* PPS objects not switched off yet, PPS contract, or the registers do not
+       describe the selected PDO yet. */
+    return (uint8_t)(work->output_failed ? PD_OUTPUT_STATE_FAILED : PD_OUTPUT_STATE_PENDING);
+  }
+  target.vout_mv -= (target.vout_mv - MPQ4242_VOUT_OFFSET_MV) % MPQ4242_VOUT_STEP_MV;
+  /* IOUT_LIM is scaled for RSENS (OTP); with the shunt of the board the
+     converter limits at IOUT_LIM x RSENS / shunt. The register therefore gets
+     the limit x shunt / RSENS, rounded down so that the limit in effect does
+     not exceed the advertised current. */
+  target.limit_ma = (uint32_t)(((uint64_t)target.limit_ma * CFG_PD_SHUNT_UOHM) / CFG_MPQ4242_RSENS_UOHM);
+  target.limit_ma -= target.limit_ma % MPQ4242_IOUT_LIM_STEP_MA;
+  if (target.limit_ma < MPQ4242_IOUT_LIM_MIN_MA)
+  {
+    target.limit_ma = MPQ4242_IOUT_LIM_MIN_MA;
+  }
+  if (target.limit_ma > MPQ4242_IOUT_LIM_MAX_MA)
+  {
+    target.limit_ma = MPQ4242_IOUT_LIM_MAX_MA;
+  }
+  limit_ma = pd_ports_limit_in_effect_ma(target.limit_ma);
+  if (work->output_applied && (work->output_applied_target.vout_mv == target.vout_mv) &&
+      (work->output_applied_target.limit_ma == target.limit_ma) && status->vout_i2c_control &&
+      (status->vout_register_mv == target.vout_mv) && (status->iout_limit_ma == target.limit_ma))
+  {
+    work->output_failed = false;
+    return (uint8_t)PD_OUTPUT_STATE_APPLIED;
+  }
+  if (work->output_failed && (work->output_failed_target.vout_mv == target.vout_mv) &&
+      (work->output_failed_target.limit_ma == target.limit_ma) &&
+      ((now - work->output_failed_ms) < CFG_PD_OUTPUT_RETRY_MS))
+  {
+    return (uint8_t)PD_OUTPUT_STATE_FAILED;
+  }
+
+  work->output_applied = false;
+  if (!mpq4242_set_output(&target))
+  {
+    /* Logged once per setting; a retry of the same setting is not logged. */
+    if (!work->output_failed || (work->output_failed_target.vout_mv != target.vout_mv) ||
+        (work->output_failed_target.limit_ma != target.limit_ma))
+    {
+      uint8_t value = 0U;
+      bool valid = false;
+      const char *step = mpq4242_output_error(&value, &valid);
+
+      if (valid)
+      {
+        syslog_write(SYSLOG_ERROR, "PD port %u: output %lu mV / %lu mA failed: %s %02Xh", port,
+                     (unsigned long)target.vout_mv, (unsigned long)limit_ma, step, (unsigned)value);
+      }
+      else
+      {
+        syslog_write(SYSLOG_ERROR, "PD port %u: output %lu mV / %lu mA failed: %s", port,
+                     (unsigned long)target.vout_mv, (unsigned long)limit_ma, step);
+      }
+    }
+    work->output_failed = true;
+    work->output_failed_ms = now;
+    work->output_failed_target = target;
+    return (uint8_t)PD_OUTPUT_STATE_FAILED;
+  }
+  work->output_failed = false;
+  work->output_applied = true;
+  work->output_taken = true;
+  work->output_engine = false;
+  work->output_applied_target = target;
+  syslog_write(SYSLOG_INFO, "PD port %u: output %lu mV / %lu mA (PDO%u)%s", port, (unsigned long)target.vout_mv,
+               (unsigned long)limit_ma, (unsigned)status->pdo_index,
+               status->vout_i2c_control ? "" : ", VOUT control taken over");
+  return (uint8_t)PD_OUTPUT_STATE_APPLIED;
 }
 
 /**
@@ -631,6 +883,32 @@ static const char *fault_cause(const mpq4242_status_t *status)
     return "FAULT, CC limit seen";
   }
   return "FAULT, no cause bit";
+}
+
+/**
+ * @brief  Decide whether a poll read an over-current: STATUS1.FAULT with
+ *         STATUS1.CC_CV, the converter was in its current limit. The port is
+ *         then disabled at this poll, so that the sink does not get the
+ *         supply back after the hard reset of the controller.
+ * @param  status  Status read in this poll.
+ * @return true for an over-current.
+ */
+static bool over_current(const mpq4242_status_t *status)
+{
+  return status->fault && status->current_limit;
+}
+
+/**
+ * @brief  Decide whether a fault other than an over-current switches the
+ *         output of a port off through the fault recovery: after
+ *         CFG_PD_FAULT_CONFIRM_POLLS polls in a row.
+ * @param  status  Status read in this poll.
+ * @param  polls   Polls in a row that read STATUS1.FAULT, this one included.
+ * @return true when the output is to be switched off.
+ */
+static bool fault_trip(const mpq4242_status_t *status, uint8_t polls)
+{
+  return status->fault && !status->current_limit && (polls >= CFG_PD_FAULT_CONFIRM_POLLS);
 }
 
 /**
@@ -830,6 +1108,8 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
   uint32_t vbus_mv = 0U;
   bool vbus_ok = false;
   bool captured = false;
+  bool image_read = false;
+  bool pps_ok = true;
   bool was_attached;
   fault_recovery_config_t recovery;
   uint8_t recovery_before;
@@ -880,10 +1160,18 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
         work->image_ms = now;
         port.advertised_valid = mpq4242_read_pdo_image(port.advertised);
         comm_ok = port.advertised_valid;
+        image_read = comm_ok;
       }
       if (comm_ok && port.advertised_valid)
       {
+        uint32_t writes = port.profile_writes;
+
         port.profile_state = profile_step(index, now, status.attached, port.advertised, &port.profile_writes);
+        pps_ok = pps_step(index, port.advertised, image_read || (port.profile_writes != writes));
+      }
+      if (comm_ok)
+      {
+        port.output_state = output_step(index, now, &status, port.advertised_valid ? port.advertised : NULL);
       }
       if (comm_ok)
       {
@@ -916,6 +1204,11 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
       work->protection_state = port.protection_state;
     }
     port.advertised_valid = false;
+    work->output_applied = false;
+    work->output_taken = false;
+    work->output_engine = false;
+    port.output_state = (uint8_t)((CFG_PD_OUTPUT_I2C_CONTROL != 0U) ? PD_OUTPUT_STATE_PENDING
+                                                                   : PD_OUTPUT_STATE_ENGINE);
     port.contract.valid = false;
     port.contract.voltage_valid = false;
     if (port.profile_state != (uint8_t)PD_PROFILE_STATE_FAILED)
@@ -982,12 +1275,15 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
     }
   }
   if ((port.profile_state == (uint8_t)PD_PROFILE_STATE_FAILED) ||
-      (port.protection_state == (uint8_t)PD_PROFILE_STATE_FAILED))
+      (port.protection_state == (uint8_t)PD_PROFILE_STATE_FAILED) || !pps_ok ||
+      (port.output_state == (uint8_t)PD_OUTPUT_STATE_FAILED))
   {
     summary->profile_fault = true;
     detail_append(summary->profile_text, index,
-                  (port.profile_state == (uint8_t)PD_PROFILE_STATE_FAILED) ? "profile not written"
-                                                                           : "protection not written");
+                  (port.profile_state == (uint8_t)PD_PROFILE_STATE_FAILED)      ? "profile not written"
+                  : (port.protection_state == (uint8_t)PD_PROFILE_STATE_FAILED) ? "protection not written"
+                  : (port.output_state == (uint8_t)PD_OUTPUT_STATE_FAILED)      ? "output not set"
+                                                                                : "PPS_3A_5A not set");
   }
 
   if (s_vbus_mux_channel[index] <= 15U)
@@ -1007,9 +1303,22 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
     fault_log(index, &port.last_fault, work->fault_cause);
   }
 
-  /* Fault recovery: a fault switches the output off once it was read in
-     CFG_PD_FAULT_CONFIRM_POLLS polls in a row; the stored settings decide
-     when it is switched on again. */
+  /* An over-current disables the port, as if it was switched off by the user:
+     no fault recovery, no latch; the port stays off until it is enabled
+     again. Only if that fails it goes through the fault recovery. */
+  if (port.enabled && over_current(&status))
+  {
+    syslog_write(SYSLOG_ERROR, "PD port %u: over-current, port disabled", (unsigned)(index + 1U));
+    if (pd_ports_set_enable((uint8_t)(index + 1U), false))
+    {
+      port.enabled = false;
+      work->ocp_off = true;
+    }
+  }
+
+  /* Fault recovery for the other faults, once read in
+     CFG_PD_FAULT_CONFIRM_POLLS polls in a row (see fault_trip()); the stored
+     settings decide when the output is switched on again. */
   settings = settings_lock();
   recovery.mode = settings->pd_fault_recovery[index];
   recovery.retry_limit = settings->pd_fault_retry_limit[index];
@@ -1017,7 +1326,8 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
   settings_unlock(false);
   recovery_before = work->recovery.state;
   on = fault_recovery_step(&work->recovery, &recovery,
-                           port.enabled && status.fault && (work->fault_polls >= CFG_PD_FAULT_CONFIRM_POLLS), now);
+                           port.enabled && (over_current(&status) || fault_trip(&status, work->fault_polls)),
+                           now);
   (void)xSemaphoreTake(s_mutex, portMAX_DELAY);
   on = on && s_ports[index].enabled;
   (void)xSemaphoreGive(s_mutex);
@@ -1026,10 +1336,16 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
     (void)output_write(index, on, now);
   }
   recovery_log(index, recovery_before, recovery.retry_delay_s);
-  if (status.fault || (work->recovery.state != (uint8_t)FAULT_RECOVERY_IDLE))
+  /* The flag stays set while the port is off after a fault: held off by the
+     fault recovery, or disabled by an over-current until it is enabled again. */
+  if (status.fault || work->ocp_off || (work->recovery.state != (uint8_t)FAULT_RECOVERY_IDLE))
   {
     summary->fault = true;
-    if (status.fault || (work->fault_cause != NULL))
+    if (work->ocp_off && !status.fault)
+    {
+      detail_append(summary->fault_text, index, "over-current, port disabled");
+    }
+    else if (status.fault || (work->fault_cause != NULL))
     {
       detail_append(summary->fault_text, index, work->fault_cause);
     }
@@ -1123,6 +1439,8 @@ bool pd_ports_start(void)
     s_ports[i].enabled = ((enable_mask >> i) & 1U) != 0U;
     s_work[i].output_on = s_ports[i].enabled;
     s_work[i].on_since_ms = now;
+    s_ports[i].output_state = (uint8_t)((CFG_PD_OUTPUT_I2C_CONTROL != 0U) ? PD_OUTPUT_STATE_PENDING
+                                                                         : PD_OUTPUT_STATE_ENGINE);
   }
   (void)xSemaphoreGive(s_mutex);
 
@@ -1253,6 +1571,11 @@ bool pd_ports_set_enable(uint8_t port, bool enable)
   (void)xSemaphoreTake(s_mutex, portMAX_DELAY);
   s_ports[index].enabled = enable;
   s_work[index].clear_request = true;
+  if (enable)
+  {
+    /* Clears the pd_fault flag of an over-current that disabled the port. */
+    s_work[index].ocp_off = false;
+  }
   if (!restart_active)
   {
     if (enable && !s_work[index].output_on)

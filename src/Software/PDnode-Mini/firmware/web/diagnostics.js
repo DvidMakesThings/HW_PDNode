@@ -15,16 +15,21 @@ const RESET_CAUSES = ['power-on', 'reset pin', 'software', 'watchdog', 'low-powe
 const TEMP_WARNINGS = ['warning 1', 'warning 2'];
 /** Texts of the bits in pd.input_low. */
 const INPUT_LOW = ['below threshold 1', 'below threshold 2'];
+/** Texts of pd.output_state. */
+const OUTPUT_STATES = ['controller (PD engine)', 'device, applied', 'device, waiting', 'device, failed'];
 /** Rows of the System card on the Diagnostics page: [label, parameter name, texts of the bits]. */
 const DIAG_SYS = [['Reset cause', 'sys.reset_cause', RESET_CAUSES], ['Watchdog enabled', 'sys.watchdog'],
   ['I2C errors', 'sys.i2c_errors'], ['SMBus errors', 'sys.smbus_errors']];
-/** Rows of the USB-C PD table on the Diagnostics page: [label, parameter name, texts of the bits]. */
+/** Rows of the USB-C PD table on the Diagnostics page: [label, parameter name, texts of the bits or a function
+ *  that converts the value to text]. */
 const DIAG_PD = [['Controller', 'pd.controller'], ['Controller answers', 'pd.comm_ok'],
   ['Enable output on (read back)', 'pd.state'], ['Device attached', 'pd.attached'],
   ['Selected object', 'pd.pdo'], ['PPS contract', 'pd.pps'], ['Contract voltage', 'pd.contract_voltage'],
   ['Contract current', 'pd.contract_current'], ['Contract power', 'pd.contract_power'],
   ['Current requested with capability mismatch', 'pd.sink_max_current'],
-  ['Output voltage register (setting)', 'pd.vout_register'], ['Measured voltage', 'pd.measured_voltage'],
+  ['Output voltage and current limit set by', 'pd.output_state', value => regPick(OUTPUT_STATES, value)],
+  ['Output voltage register (setting)', 'pd.vout_register'],
+  ['Current limit in effect (setting)', 'pd.iout_limit'], ['Measured voltage', 'pd.measured_voltage'],
   ['Measured current', 'pd.measured_current'], ['Measured power', 'pd.measured_power'],
   ['Age of the measurement', 'pd.measured_age'], ['Current limit active', 'pd.current_limit'],
   ['Fault', 'pd.fault'], ['Fault events', 'pd.fault_events'], ['Last fault: registers', 'pd.fault_registers'],

@@ -59,6 +59,7 @@ TESTS = {
     "phy":   ("test_phy.c",   [], []),
     "eth_buffers": ("test_eth_buffers.c", [], []),
     "pd_profile": ("test_pd_profile.c", ["drivers/mpq4242/mpq4242_pdo.c"], []),
+    "mpq4242": ("test_mpq4242.c", ["drivers/mpq4242/mpq4242.c", "drivers/mpq4242/mpq4242_pdo.c"], []),
 }
 
 
