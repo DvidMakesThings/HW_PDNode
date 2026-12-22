@@ -34,6 +34,9 @@ static unsigned output_writes;
 static unsigned caps_sent;
 static bool output_ok = true;
 static unsigned releases;
+static uint8_t line_drop = 0U;
+static unsigned line_drop_calls;
+static bool line_drop_accept = true;
 static bool release_ok = true;
 static mpq4242_output_t output_last;
 
@@ -151,6 +154,24 @@ bool mpq4242_release_output(void)
 {
   releases++;
   return release_ok;
+}
+
+/**
+ * @brief  Line drop compensation of the simulated controller.
+ * @param  code     Requested code.
+ * @param  written  Set when the code changes.
+ * @return line_drop_accept
+ */
+bool mpq4242_set_line_drop(uint8_t code, bool *written)
+{
+  line_drop_calls++;
+  if (!line_drop_accept)
+  {
+    return false;
+  }
+  *written = line_drop != code;
+  line_drop = code;
+  return true;
 }
 
 /**
@@ -316,9 +337,19 @@ int main(void)
         output_writes == 4 && output_last.vout_mv == 9000U);
   status.pdo_index = 0U;
   status.attached = false;
-  CHECK("output: detach -> nothing written",
+  release_ok = false;
+  CHECK("output: detach, VOUT not given back -> failed",
+        output_step(1, now + CFG_PD_OUTPUT_RETRY_MS + 4U, &status, image) == PD_OUTPUT_STATE_FAILED &&
+        output_writes == 4 && releases == 1);
+  release_ok = true;
+  CHECK("output: detach -> no setting written, VOUT given back to the controller",
         output_step(1, now + CFG_PD_OUTPUT_RETRY_MS + 4U, &status, image) == PD_OUTPUT_STATE_PENDING &&
-        output_writes == 4);
+        output_writes == 4 && releases == 2);
+  status.vout_i2c_control = false;
+  status.attached = true;
+  CHECK("output: sink without a contract, for example QC or FCP -> controller keeps VOUT, no write",
+        output_step(1, now + CFG_PD_OUTPUT_RETRY_MS + 4U, &status, image) == PD_OUTPUT_STATE_PENDING &&
+        output_writes == 4 && releases == 2);
   status.attached = true;
   status.pdo_index = 2U;
   CHECK("output: same contract after a new attach -> applied with GO_BIT again",
@@ -330,6 +361,8 @@ int main(void)
   now += CFG_PD_OUTPUT_RETRY_MS + 6U;
   status.pdo_index = 0U;
   (void)output_step(1, now, &status, image);
+  releases = 0U;
+  status.vout_i2c_control = true; /* still set by an earlier firmware run, for example. */
   status.pdo_index = 1U;
   status.contract_mw = 15000U;
   release_ok = false;
@@ -352,7 +385,50 @@ int main(void)
   status.contract_mw = 15000U;
   CHECK("output: back to PDO1 after a setting -> set like any other object",
         output_step(1, now + 4U, &status, image) == PD_OUTPUT_STATE_APPLIED && output_writes == 7 &&
-        output_last.vout_mv == 5150U && releases == 2);
+        output_last.vout_mv == 5000U + (50U * CFG_PD_PDO1_VOLTAGE_CODE) && releases == 2);
+
+  /* The sink restarts with PDO1 between two polls: no poll reads "no contract". */
+  status.pdo_index = 3U;
+  status.contract_mw = 36000U;
+  (void)output_step(1, now + 5U, &status, image);
+  status.pdo_index = 1U;
+  status.contract_mw = 15000U;
+  before = errors;
+  output_ok = false;
+  s_ports[1].vbus_valid = true;
+  s_ports[1].vbus_mv = 11900U; /* Measured before the restart. */
+  CHECK("output: PDO1 cannot be set -> VBUS decides at the next poll, nothing reported yet",
+        output_step(1, now + 6U, &status, image) == PD_OUTPUT_STATE_PENDING && output_writes == 9 && errors == before);
+  s_ports[1].vbus_mv = 5050U;
+  status.vout_i2c_control = false; /* Cleared by the driver after the time-out. */
+  CHECK("output: VBUS at 5 V -> sink restarted, VOUT left to the PD engine, no error",
+        output_step(1, now + 7U, &status, image) == PD_OUTPUT_STATE_ENGINE && output_writes == 9 && errors == before);
+  output_ok = true;
+  status.pdo_index = 3U;
+  status.contract_mw = 36000U;
+  CHECK("output: next object after the restart -> control taken",
+        output_step(1, now + 8U, &status, image) == PD_OUTPUT_STATE_APPLIED && output_writes == 10);
+  status.pdo_index = 1U;
+  status.contract_mw = 15000U;
+  output_ok = false;
+  (void)output_step(1, now + 9U, &status, image);
+  s_ports[1].vbus_mv = 11900U;
+  CHECK("output: PDO1 cannot be set and VBUS stays high -> failure reported",
+        output_step(1, now + 10U, &status, image) == PD_OUTPUT_STATE_FAILED && errors == before + 1U);
+  output_ok = true;
+
+  /* Line drop compensation: checked when the PDO registers were read. */
+  before = errors;
+  CHECK("line drop: nothing done between two checks", line_drop_step(1, false) && line_drop_calls == 0U);
+  CHECK("line drop: set to CFG_PD_LINE_DROP_COMP", line_drop_step(1, true) && line_drop == CFG_PD_LINE_DROP_COMP);
+  line_drop = 0U;
+  CHECK("line drop: written again after a controller start", line_drop_step(1, true) &&
+        line_drop == CFG_PD_LINE_DROP_COMP);
+  line_drop_accept = false;
+  CHECK("line drop: failure reported and logged once, kept until the next check",
+        !line_drop_step(1, true) && !line_drop_step(1, true) && !line_drop_step(1, false) && errors == before + 1U);
+  line_drop_accept = true;
+  CHECK("line drop: failure cleared", line_drop_step(1, true) && line_drop_step(1, false));
 
   /* Over-current disables the port at the first poll, without the fault
      recovery; another fault goes through the fault recovery after

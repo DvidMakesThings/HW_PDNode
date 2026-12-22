@@ -36,7 +36,7 @@ Recorded causes (at most 47 characters; ports are named PD-Port1.., USBA-Port1..
 | `vin_under`, `vin_over` | Supply voltage and the limit, for example "input 15.42 V, limit 16.00 V" |
 | `pd_comm` | Ports whose controller does not answer: "PD-Port2 no answer" |
 | `pd_fault` | Per port, from the bits read with STATUS1.FAULT: "pin shorted to supply" (SHORT_VBATT), "FAULT while hot" (NTC event or warning 2), "FAULT, CC limit seen" (CC_CV), otherwise "FAULT, no cause bit"; "over-current, port disabled" while the port is disabled after an over-current; "off after a fault" while the output is held off without a cause read. FAULT itself does not tell over-current from over-temperature or a short; the registers and the phase are in `pd.fault_registers` and `pd.fault_phase` |
-| `pd_profile` | Per port: "profile not written", "protection not written", "output not set" (output voltage and current limit, `CFG_PD_OUTPUT_I2C_CONTROL`) or "PPS_3A_5A not set" (only with `CFG_PD_OUTPUT_I2C_CONTROL` = 0) |
+| `pd_profile` | Per port: "profile not written", "protection not written", "output not set" (output voltage and current limit, `CFG_PD_OUTPUT_I2C_CONTROL`), "line drop comp. not set" (`CFG_PD_LINE_DROP_COMP`) or "PPS_3A_5A not set" (only with `CFG_PD_OUTPUT_I2C_CONTROL` = 0) |
 | `usba_fault` | Per port: "overload, power switch fault", or "off after a fault" while the output is held off |
 | `usba_limit` | Per port: the first violated limit, for example "USBA-Port1 current above limit" |
 | `settings` | "no valid settings stored, defaults in use" or "settings could not be written to the EEPROM" |
@@ -66,7 +66,7 @@ Further counters: `pd.fault_events.<n>`, `usba.fault_events.<n>`, `usba.limit_ev
 | 13 | 0x02000 | `power_monitor` | PAC1720 does not answer (three polls in a row) | usba_ports | every 250 ms; contact is tried again every 5 s | - |
 | 14 | 0x04000 | `adc` | An ADC conversion failed | power_mon | every 250 ms | - |
 | 15 | 0x08000 | `task_stalled` | A supervised task stopped reporting progress | supervisor | every 20 ms | - |
-| 16 | 0x10000 | `pd_profile` | The stored power profile of a port in the mode "stored profile", its protection settings, CTL_SYS5.PPS_3A_5A, or its output voltage and current limit (`CFG_PD_OUTPUT_I2C_CONTROL` = 1) could not be written to its controller | pd_ports | every 250 ms; a profile write is repeated every 5 s, an output setting every 1 s | fault |
+| 16 | 0x10000 | `pd_profile` | The stored power profile of a port in the mode "stored profile", its protection settings, CTL_SYS5.PPS_3A_5A, the line drop compensation, or its output voltage and current limit (`CFG_PD_OUTPUT_I2C_CONTROL` = 1) could not be written to its controller | pd_ports | every 250 ms; a profile write is repeated every 5 s, an output setting every 1 s | fault |
 | 17 | 0x20000 | `eeprom` | AT24C256C does not answer in two checks in a row | power task | every 10 s | - |
 | 18 | 0x40000 | `phy` | The Ethernet PHY does not answer on the management interface (MDIO) | port/mx_phy1 | at start-up and whenever the link state is read | - |
 | 19 | 0x80000 | `usba_limit` | A warning limit of a rear USB-A port that has been on for 1 s (`CFG_USBA_LIMIT_SETTLE_MS`) is violated: reported voltage or current magnitude outside the limits of the kinds enabled in `usba.alert_enable` | usba_ports | every 250 ms | fault |

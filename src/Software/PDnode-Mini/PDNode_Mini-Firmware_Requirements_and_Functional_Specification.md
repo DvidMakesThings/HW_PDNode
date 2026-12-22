@@ -1427,7 +1427,8 @@ USB-C PD output voltage and current limit:
   after cable rating and power derating (contract power / PDO voltage, at most
   the PDO current), applied with GO_BIT. IOUT_LIM is scaled for RSENS =
   10 mOhm (OTP); with the 12 mOhm shunts it is written as limit x 12/10. Without a contract (no sink, or a sink
-  that has not negotiated yet) nothing is written; control is taken at the
+  that has not negotiated yet) no setting is written and I2C_CTL_VOUT_EN is
+  cleared, so that QC and FCP can change VBUS; control is taken at the
   first contract with another PDO than PDO1.
 - While PDO1 (5 V) is the first contract of a sink, the PD engine controls
   VOUT (I2C_CTL_VOUT_EN = 0): the controller does not complete GO_BIT in that

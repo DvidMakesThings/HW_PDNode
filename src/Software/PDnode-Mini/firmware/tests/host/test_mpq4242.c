@@ -300,6 +300,28 @@ static void test_release(void)
 }
 
 /**
+ * @brief  Line drop compensation, PWR_CTL1.LINE_DROP_COMP.
+ * @param  None
+ * @return None
+ */
+static void test_line_drop(void)
+{
+  bool written = false;
+
+  reset();
+  regs[MPQ4242_REG_PWR_CTL1] = 0xD9U; /* EN, forced PWM, 420 kHz, dither, read from the board. */
+  CHECK("line drop 300 mV: 0xD9 -> 0xDD, only PWR_CTL1 written", mpq4242_set_line_drop(2U, &written) && written &&
+        regs[MPQ4242_REG_PWR_CTL1] == 0xDDU && trace_len == 1U && trace_reg[0] == MPQ4242_REG_PWR_CTL1);
+  written = false;
+  trace_len = 0U;
+  CHECK("line drop already set: no write", mpq4242_set_line_drop(2U, &written) && !written && trace_len == 0U);
+  CHECK("line drop off: 0xDD -> 0xD9", mpq4242_set_line_drop(0U, &written) && regs[MPQ4242_REG_PWR_CTL1] == 0xD9U);
+  CHECK("line drop code out of range refused", !mpq4242_set_line_drop(4U, &written));
+  nak_reg = MPQ4242_REG_PWR_CTL1;
+  CHECK("line drop write not acknowledged: failure", !mpq4242_set_line_drop(2U, &written));
+}
+
+/**
  * @brief  CTL_SYS5.PPS_3A_5A.
  * @param  None
  * @return None
@@ -334,6 +356,7 @@ int main(void)
 {
   test_output();
   test_release();
+  test_line_drop();
   test_pps_5a();
   printf("failures: %d\n", fails);
   return fails;

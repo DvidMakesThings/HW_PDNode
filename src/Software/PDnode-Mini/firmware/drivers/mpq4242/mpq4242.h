@@ -43,7 +43,7 @@ extern "C" {
 #define MPQ4242_REG_PDO_V2_L    0x04U  /**< First of 3 registers of PDO2: V_L, V_H, I. PDO3..7 follow. */
 #define MPQ4242_REG_PDO_I7      0x15U  /**< Last register of the PDO block. */
 #define MPQ4242_REG_PD_CTL2     0x17U  /**< D7 = HDRST: send a hard reset to the sink. */
-#define MPQ4242_REG_PWR_CTL1    0x18U  /**< D7 = EN. */
+#define MPQ4242_REG_PWR_CTL1    0x18U  /**< D7 = EN, D2..D1 = LINE_DROP_COMP. */
 #define MPQ4242_REG_PWR_CTL2    0x19U  /**< D7 = EN_VBUS, over-temperature thresholds. */
 #define MPQ4242_REG_VOUT_L      0x1AU  /**< VOUT[2:0]. */
 #define MPQ4242_REG_VOUT_H      0x1BU  /**< VOUT[10:3]. */
@@ -265,6 +265,15 @@ bool mpq4242_send_hard_reset(void);
  * @return true when the controller holds the requested value.
  */
 bool mpq4242_set_pps_5a(bool enable, bool *written);
+
+/**
+ * @brief  Set the line drop compensation of the reachable controller
+ *         (PWR_CTL1.LINE_DROP_COMP). The other bits of the register are kept.
+ * @param  code     0 = off, 1 = 150 mV, 2 = 300 mV, 3 = 600 mV at 3 A.
+ * @param  written  Set to true when the register was written.
+ * @return true when the controller holds the requested value.
+ */
+bool mpq4242_set_line_drop(uint8_t code, bool *written);
 
 /**
  * @brief  Set output voltage and constant-current limit of the reachable

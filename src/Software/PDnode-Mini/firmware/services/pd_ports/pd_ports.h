@@ -38,10 +38,11 @@
  * Output control (CFG_PD_OUTPUT_I2C_CONTROL = 1). The MCU sets output voltage
  * and constant-current limit of every controller over I2C: VOUT is the voltage
  * of the selected fixed PDO, IOUT_LIM its effective advertised current (after
- * cable rating and power reduction). Nothing is written while there is no
- * contract (no sink, or a sink that has not negotiated yet). Control is taken
+ * cable rating and power reduction). Without a contract (no sink, a sink that
+ * has not negotiated yet, or one that uses QC or FCP) I2C_CTL_VOUT_EN is
+ * cleared and the controller sets VOUT itself. Control is taken
  * at the first contract with another object than PDO1, and
- * CTL_SYS2.I2C_CTL_VOUT_EN stays set from then on; while PDO1 is the first
+ * CTL_SYS2.I2C_CTL_VOUT_EN stays set until the contract ends; while PDO1 is the first
  * contract, the PD engine controls VOUT (I2C_CTL_VOUT_EN = 0). The registers
  * are compared in every poll and written with GO_BIT when the selected PDO or
  * its current changes. The sink-requested

@@ -56,6 +56,8 @@
 #define PD_CTL2_HDRST               0x80U  /**< PD_CTL2 D7: send a hard reset; cleared by the controller. */
 #define CTL_SYS17_VBUS_VOLTAGE_MASK 0x03U  /**< CTL_SYS17 D1..D0: voltage of PDO1, 5.00 V + code x 50 mV. */
 #define PDO_SET_MASK               0x3FU  /**< Bits of PDO_SET1/PDO_SET2 in use; D7..D6 are reserved. */
+#define PWR_CTL1_LINE_DROP_MASK    0x03U  /**< PWR_CTL1.LINE_DROP_COMP at bit 0. */
+#define PWR_CTL1_LINE_DROP_SHIFT   1U     /**< PWR_CTL1 D2..D1. */
 #define CTL_SYS5_PPS_3A_5A         0x40U  /**< CTL_SYS5 D6: APDO current after power reduction, 0 = 3 A, 1 = 5 A. */
 
 /**
@@ -396,6 +398,33 @@ bool mpq4242_set_pps_5a(bool enable, bool *written)
   }
   *written = true;
   return mpq4242_write_reg(MPQ4242_REG_CTL_SYS5, wanted) && mpq4242_read_reg(MPQ4242_REG_CTL_SYS5, &value) &&
+         (value == wanted);
+}
+
+/**
+ * @brief  Set the line drop compensation of the reachable controller
+ *         (PWR_CTL1.LINE_DROP_COMP). The other bits of the register are kept.
+ * @param  code     0 = off, 1 = 150 mV, 2 = 300 mV, 3 = 600 mV at 3 A.
+ * @param  written  Set to true when the register was written.
+ * @return true when the controller holds the requested value.
+ */
+bool mpq4242_set_line_drop(uint8_t code, bool *written)
+{
+  uint8_t value = 0U;
+  uint8_t wanted;
+
+  if ((written == NULL) || (code > PWR_CTL1_LINE_DROP_MASK) || !mpq4242_read_reg(MPQ4242_REG_PWR_CTL1, &value))
+  {
+    return false;
+  }
+  wanted = (uint8_t)((value & (uint8_t)~(PWR_CTL1_LINE_DROP_MASK << PWR_CTL1_LINE_DROP_SHIFT)) |
+                     (uint8_t)(code << PWR_CTL1_LINE_DROP_SHIFT));
+  if (wanted == value)
+  {
+    return true;
+  }
+  *written = true;
+  return mpq4242_write_reg(MPQ4242_REG_PWR_CTL1, wanted) && mpq4242_read_reg(MPQ4242_REG_PWR_CTL1, &value) &&
          (value == wanted);
 }
 

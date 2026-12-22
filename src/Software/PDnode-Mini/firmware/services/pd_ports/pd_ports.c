@@ -64,6 +64,7 @@ typedef struct
   uint32_t change_ms;       /**< bsp_millis() of the last change of the selected object. */
   uint8_t  fault_polls;     /**< Successful polls in a row that read the fault bit. */
   uint8_t  logged_pdo;      /**< Selected object last written to the event log, 0 = none. */
+  bool     line_drop_failed; /**< The last attempt to set PWR_CTL1.LINE_DROP_COMP failed and was logged. */
   bool     pps_failed;      /**< The last attempt to set CTL_SYS5.PPS_3A_5A failed and was logged. */
   bool     output_failed;   /**< The last output setting could not be applied; logged once. */
   uint32_t output_failed_ms; /**< bsp_millis() of the last failed output setting. */
@@ -71,6 +72,7 @@ typedef struct
   bool     output_applied;  /**< output_applied_target was applied with GO_BIT since the controller answers. */
   mpq4242_output_t output_applied_target; /**< Output setting last applied with GO_BIT. */
   bool     output_taken;    /**< An output setting was applied since the first contract of the attached sink. */
+  bool     output_check;    /**< PDO1 could not be set: VBUS decides at the next poll whether the sink restarted. */
   bool     output_engine;   /**< VOUT is left to the PD engine: PDO1 is the first contract (logged). */
   uint32_t logged_mw;       /**< Contract power last written to the event log. */
 } port_work_t;
@@ -604,6 +606,43 @@ static bool pps_step(uint8_t index, const uint8_t *advertised, bool image_read)
 }
 
 /**
+ * @brief  Keep the line drop compensation of a controller at
+ *         CFG_PD_LINE_DROP_COMP. Checked whenever the PDO registers were read:
+ *         at the first contact and every CFG_PD_PROFILE_CHECK_MS. The register
+ *         is volatile. The bus must be open on the port.
+ * @param  index       Port index.
+ * @param  image_read  The PDO registers were read in this poll.
+ * @return false while the compensation could not be set.
+ */
+static bool line_drop_step(uint8_t index, bool image_read)
+{
+  port_work_t *work = &s_work[index];
+  unsigned port = (unsigned)index + 1U;
+  bool written = false;
+
+  if (!image_read)
+  {
+    return !work->line_drop_failed;
+  }
+  if (!mpq4242_set_line_drop((uint8_t)CFG_PD_LINE_DROP_COMP, &written))
+  {
+    if (!work->line_drop_failed)
+    {
+      work->line_drop_failed = true;
+      syslog_write(SYSLOG_ERROR, "PD port %u: line drop compensation could not be set", port);
+    }
+    return false;
+  }
+  work->line_drop_failed = false;
+  if (written)
+  {
+    syslog_write(SYSLOG_INFO, "PD port %u: line drop compensation %u mV at 3 A", port,
+                 150U * (unsigned)CFG_PD_LINE_DROP_COMP);
+  }
+  return true;
+}
+
+/**
  * @brief  Current limit in effect for an IOUT_LIM setting: the setting is
  *         scaled for RSENS (CFG_MPQ4242_RSENS_UOHM, OTP), the board has
  *         CFG_PD_SHUNT_UOHM.
@@ -622,8 +661,10 @@ uint32_t pd_ports_limit_in_effect_ma(uint32_t iout_lim_ma)
  *
  * The target follows mpq4242_output_target(): voltage of the selected PDO and
  * its effective advertised current (after cable rating and power reduction).
- * Without a contract (no sink, or a sink that has not negotiated yet) nothing
- * is written.
+ * Without a contract (no sink, a sink that has not negotiated yet, or one that
+ * uses QC or FCP instead of USB PD) no setting is written and I2C_CTL_VOUT_EN
+ * is cleared: while it is set the controller acknowledges a QC or FCP request
+ * but does not change VBUS (measured on the board, 2026-12-21).
  *
  * Control is taken at the first contract with another object than PDO1. When
  * PDO1 is the first contract, the controller does not complete a GO_BIT
@@ -633,6 +674,13 @@ uint32_t pd_ports_limit_in_effect_ma(uint32_t iout_lim_ma)
  * therefore left to the PD engine, I2C_CTL_VOUT_EN is cleared when it is
  * still set from an earlier sink, and the engine makes the first change of
  * the voltage. Once a setting was applied, PDO1 is set like any other object.
+ *
+ * A sink can restart with PDO1 between two polls (a short interruption of the
+ * connection, a hard reset); PDO1 then is a first contract again although no
+ * poll read "no contract", and setting it fails. When PDO1 could not be set,
+ * the next poll therefore looks at the measured VBUS: up to
+ * CFG_PD_PDO1_VBUS_MAX_MV the sink restarted and VOUT is left to the PD
+ * engine, above it the failure is reported.
  *
  * VOUT_H/VOUT_L, IOUT_LIM and CTL_SYS2 are read with every status poll; when
  * the target is not the setting last applied with GO_BIT, or the registers differ from it,
@@ -667,17 +715,29 @@ static uint8_t output_step(uint8_t index, uint32_t now, const mpq4242_status_t *
   }
   if (status->pdo_index == 0U)
   {
-    /* No contract: nothing to set. The next contract is applied with GO_BIT
-       even when the registers already hold it. */
+    /* No contract: the controller sets VOUT, also for QC and FCP. The next
+       contract is applied with GO_BIT even when the registers already hold it. */
     work->output_applied = false;
     work->output_failed = false;
     work->output_taken = false;
+    work->output_check = false;
     work->output_engine = false;
+    if (status->vout_i2c_control && !mpq4242_release_output())
+    {
+      return (uint8_t)PD_OUTPUT_STATE_FAILED;
+    }
     return (uint8_t)PD_OUTPUT_STATE_PENDING;
+  }
+  if (work->output_check && (status->pdo_index == 1U) && s_ports[index].vbus_valid &&
+      (s_ports[index].vbus_mv <= CFG_PD_PDO1_VBUS_MAX_MV))
+  {
+    /* VBUS is at 5 V although PDO1 could not be set: the sink restarted. */
+    work->output_taken = false;
   }
   if ((status->pdo_index == 1U) && !work->output_taken)
   {
     /* PDO1 is the first contract: the PD engine keeps VOUT. */
+    work->output_check = false;
     if (status->vout_i2c_control && !mpq4242_release_output())
     {
       return (uint8_t)PD_OUTPUT_STATE_FAILED;
@@ -731,6 +791,11 @@ static uint8_t output_step(uint8_t index, uint32_t now, const mpq4242_status_t *
   work->output_applied = false;
   if (!mpq4242_set_output(&target))
   {
+    if ((status->pdo_index == 1U) && !work->output_check && !work->output_failed)
+    {
+      work->output_check = true;
+      return (uint8_t)PD_OUTPUT_STATE_PENDING;
+    }
     /* Logged once per setting; a retry of the same setting is not logged. */
     if (!work->output_failed || (work->output_failed_target.vout_mv != target.vout_mv) ||
         (work->output_failed_target.limit_ma != target.limit_ma))
@@ -756,6 +821,7 @@ static uint8_t output_step(uint8_t index, uint32_t now, const mpq4242_status_t *
     return (uint8_t)PD_OUTPUT_STATE_FAILED;
   }
   work->output_failed = false;
+  work->output_check = false;
   work->output_applied = true;
   work->output_taken = true;
   work->output_engine = false;
@@ -1110,6 +1176,7 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
   bool captured = false;
   bool image_read = false;
   bool pps_ok = true;
+  bool line_drop_ok = true;
   bool was_attached;
   fault_recovery_config_t recovery;
   uint8_t recovery_before;
@@ -1171,6 +1238,7 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
       }
       if (comm_ok)
       {
+        line_drop_ok = line_drop_step(index, image_read);
         port.output_state = output_step(index, now, &status, port.advertised_valid ? port.advertised : NULL);
       }
       if (comm_ok)
@@ -1206,6 +1274,7 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
     port.advertised_valid = false;
     work->output_applied = false;
     work->output_taken = false;
+    work->output_check = false;
     work->output_engine = false;
     port.output_state = (uint8_t)((CFG_PD_OUTPUT_I2C_CONTROL != 0U) ? PD_OUTPUT_STATE_PENDING
                                                                    : PD_OUTPUT_STATE_ENGINE);
@@ -1275,7 +1344,7 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
     }
   }
   if ((port.profile_state == (uint8_t)PD_PROFILE_STATE_FAILED) ||
-      (port.protection_state == (uint8_t)PD_PROFILE_STATE_FAILED) || !pps_ok ||
+      (port.protection_state == (uint8_t)PD_PROFILE_STATE_FAILED) || !pps_ok || !line_drop_ok ||
       (port.output_state == (uint8_t)PD_OUTPUT_STATE_FAILED))
   {
     summary->profile_fault = true;
@@ -1283,6 +1352,7 @@ static bool poll_port(uint8_t index, uint32_t now, uint8_t pins, poll_summary_t 
                   (port.profile_state == (uint8_t)PD_PROFILE_STATE_FAILED)      ? "profile not written"
                   : (port.protection_state == (uint8_t)PD_PROFILE_STATE_FAILED) ? "protection not written"
                   : (port.output_state == (uint8_t)PD_OUTPUT_STATE_FAILED)      ? "output not set"
+                  : !line_drop_ok                                               ? "line drop comp. not set"
                                                                                 : "PPS_3A_5A not set");
   }
 

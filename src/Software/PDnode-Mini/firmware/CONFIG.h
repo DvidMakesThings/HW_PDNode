@@ -523,10 +523,23 @@
  *  1 V/ms at VOUT: 3.3 V to 22.5 V takes 19.2 ms. IOUT_LIM ramps at 1 mA/us. */
 #define CFG_MPQ4242_GO_TIMEOUT_MS       50U
 /** Voltage of PDO1 written with a stored profile (CTL_SYS17.VBUS_VOLTAGE):
- *  0 = 5.00 V, 1 = 5.05 V, 2 = 5.10 V, 3 = 5.15 V. 3 is the value the
- *  MPQ4242-0001 starts with, so a stored profile behaves like the factory
- *  profile; 5.00 V was tested with the Raspberry Pi 5 and made no difference. */
-#define CFG_PD_PDO1_VOLTAGE_CODE        3U
+ *  0 = 5.00 V, 1 = 5.05 V, 2 = 5.10 V, 3 = 5.15 V. The
+ *  MPQ4242-0001 starts with 3. With the line drop compensation
+ *  (CFG_PD_LINE_DROP_COMP) 2 gives about 5.41 V at the connector at 3 A,
+ *  3 about 5.46 V. */
+#define CFG_PD_PDO1_VOLTAGE_CODE        2U
+/** Highest measured VBUS that counts as 5 V when PDO1 could not be set
+ *  (output_step()): the sink then restarted between two polls and the
+ *  controller sets VOUT. Between 5.5 V and the 9 V object, with room for the
+ *  tolerance of the uncalibrated measurement. */
+#define CFG_PD_PDO1_VBUS_MAX_MV         6000U
+/** Line drop compensation of every USB-PD port (PWR_CTL1.LINE_DROP_COMP): the
+ *  output voltage rises with the output current, to make up for the drop in
+ *  the cable. 0 = off, 1 = 150 mV, 2 = 300 mV at 3 A (datasheet, for RSENS =
+ *  10 mOhm), the same at every output voltage. With the 12 mOhm shunts 2
+ *  gives about 355 mV at 3 A (118 mV/A measured up to 2.8 A). 3 = 600 mV is refused: 5.1 V
+ *  would exceed 5.5 V at the connector. */
+#define CFG_PD_LINE_DROP_COMP           2U
 #define CFG_RESET_PULSE_MS              2U                  /**< Low time applied to MCP_RESET and TCA_RST. */
 #define CFG_RESET_RECOVERY_MS           5U                  /**< Wait after releasing MCP_RESET and TCA_RST. */
 
@@ -652,6 +665,9 @@
 
 #if (CFG_PD_OUTPUT_I2C_CONTROL != 0U) && (CFG_PD_OUTPUT_I2C_CONTROL != 1U)
 #error "CFG_PD_OUTPUT_I2C_CONTROL must be 0 or 1"
+#endif
+#if CFG_PD_LINE_DROP_COMP > 2U
+#error "CFG_PD_LINE_DROP_COMP must be 0..2"
 #endif
 #if (CFG_PD_PORT_COUNT < 1U) || (CFG_PD_PORT_COUNT > CFG_PD_PORT_MAX)
 #error "CFG_PD_PORT_COUNT must be 1..8"
