@@ -194,6 +194,10 @@
           ""
         ],
         [
+          "shorting_items|288212500|86950000|662c08f3-873a-4f52-8bfa-d417887a8d10|eaebb68c-3e97-4d05-806a-ccd26b508d36",
+          ""
+        ],
+        [
           "shorting_items|294700000|87000000|0f3be751-2334-41cc-935a-49e2042191a5|c65435f2-3beb-4ce1-87c4-6ba48892dd71",
           ""
         ],
@@ -211,10 +215,6 @@
         ],
         [
           "track_width|234755000|83167900|b0d7f1ab-b55b-46d4-a6d6-852d13e6682d|00000000-0000-0000-0000-000000000000",
-          ""
-        ],
-        [
-          "tracks_crossing|288270000|86950000|662c08f3-873a-4f52-8bfa-d417887a8d10|ee6cdc55-2ad8-4788-9419-4d2831e53bfa",
           ""
         ],
         [
@@ -1195,7 +1195,7 @@
       "plot": "Doc/",
       "pos_files": "",
       "specctra_dsn": "",
-      "step": "../../../../../HW_Christmas-tree/src/HardwareDesign/v2.0.0/Doc/PDNode_Mini.step",
+      "step": "Images/PDNode_Mini_1.0.0.step",
       "svg": "",
       "vrml": ""
     },

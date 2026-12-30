@@ -2881,6 +2881,17 @@
 					(justify left)
 				)
 			)
+			(property "ALT1" "IHLP4040DZER1R0M01"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
 			(symbol "1uH 20A_0_1"
 				(arc
 					(start -2.54 0)
@@ -25831,6 +25842,17 @@
 				(justify left)
 			)
 		)
+		(property "ALT1" "IHLP4040DZER1R0M01"
+			(at 347.98 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "4f919a5c-b5e8-4d6c-95b3-04883669fee9")
 		)
@@ -26704,6 +26726,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "ALT1" "IHLP4040DZER1R0M01"
+			(at 157.48 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "1"
